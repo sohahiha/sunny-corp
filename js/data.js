@@ -82,7 +82,7 @@ var ROLES={
 var ROLE_KEYS=Object.keys(ROLES);
 var TITLES=[[0,"實習生"],[35,"專員"],[50,"資深專員"],[65,"主管"],[80,"總監"],[92,"傳奇"]];
 function titleOf(skill){var t=TITLES[0][1];TITLES.forEach(function(x){if(skill>=x[0])t=x[1];});return t;}
-function fairWage(skill){return Math.round(1800*Math.pow(1.034,skill-30)/50)*50;}   // 月薪
+function fairWage(skill){return Math.round(1800*Math.pow(1.034,skill-30)*sty("wage",1)/50)*50;}   // 月薪
 var TRAITS={
   genius:{name:"天才",desc:"成長速度 +60%"},
   night:{name:"夜貓子",desc:"加班不太會累"},
@@ -154,10 +154,10 @@ var ROOM_DAYS=[0,3,5,8];
 
 /* ================= 公司階級 ================= */
 var STAGES=[
-  {name:"新創工作室",rent:2500,loan:20000,desc:"三個人、一間小辦公室，什麼都要自己來"},
-  {name:"小型公司",rent:9000,loan:60000,fee:15000,req:{staff:6,rep:22,products:1,revenue:18000},desc:"租下北側兩間大辦公室，可以成立各部門"},
-  {name:"中型企業",rent:26000,loan:200000,fee:60000,req:{staff:14,rep:38,products:3,revenue:120000},desc:"整層樓都在你手上，房間可以升到 3 級"},
-  {name:"大型企業",rent:70000,loan:600000,fee:220000,req:{staff:26,rep:52,products:6,revenue:450000},desc:"業界叫得出名字的公司"},
+  {name:"新創工作室",rent:2500,loan:20000,desc:"幾個人、一間小辦公室，什麼都要自己來"},
+  {name:"小型公司",rent:9000,loan:60000,fee:15000,req:{staff:6,rep:22,products:1,revenue:18000},desc:"租下北側中間兩間大辦公室和南側最左的小間，可以成立各部門"},
+  {name:"中型企業",rent:26000,loan:200000,fee:60000,req:{staff:14,rep:38,products:3,revenue:120000},desc:"租下中排左右兩間大辦公室和南側最右的小間，房間可以升到 3 級"},
+  {name:"大型企業",rent:70000,loan:600000,fee:220000,req:{staff:26,rep:52,products:6,revenue:450000},desc:"租下北側左右兩間大辦公室，整層樓都在你手上"},
   {name:"上市集團",rent:150000,loan:2000000,fee:800000,req:{staff:40,rep:66,revenue:1500000,valuation:60000000},desc:"敲鐘上市！資金與名氣都到頂"}
 ];
 function maxRoomLv(stage){return stage>=2?3:2;}
@@ -174,7 +174,7 @@ var CONTRACT_TYPES=[
   {id:"cs",name:"客服代營運",need:{sup:1},sizes:[0,1,2]},
   {id:"platform",name:"大型平台建置",need:{tech:.7,des:.3},sizes:[2,3]}
 ];
-/* pts 點數範圍、days 期限、ppp 每點報酬、lead 需要的業績點、room 會議室等級 */
+/* pts 點數範圍、days 期限、ppp 每點報酬、lead 需要的案源點數、room 會議室等級 */
 var CSIZE=[
   {name:"小型",pts:[90,170],days:[7,11],ppp:18,lead:30,room:0,stage:0,rep:1.2},
   {name:"中型",pts:[320,620],days:[14,21],ppp:20,lead:95,room:1,stage:0,rep:2.5},
@@ -205,7 +205,7 @@ var PNAME_A=["小","晴","喵","快","樂","星","雲","噗","嗨","好","泡泡
 var PNAME_B={tool:["記帳","筆記","鬧鐘","翻譯","日曆","相機","待辦"],game:["農場","冒險","消消樂","賽車","寵物","塔防","料理"],
   web:["商城","市集","好物","優選","購"],social:["圈","聊聊","日記","樹洞","Live"],saas:["雲","管家","會計","排班","雲端"],
   hw:["手環","音箱","檯燈","掃地機","耳機"],ai:["助理","小幫手","大腦","AI"]};
-function productName(cat){return pick(PNAME_A)+pick(PNAME_B[cat]);}
+function productName(cat){return uniqueName(pick(PNAME_A)+pick(PNAME_B[cat]));}   // 跟現有產品重名會加序號
 var SERVER_CAP=[0,30000,80000,170000];   // 機房各級可承載的負載
 
 /* ================= 研究 ================= */
@@ -237,14 +237,28 @@ var RIVALS=[
   {name:"巨石集團",color:"#8f8478",val:2.4e7,grow:.022,str:{hw:6.6,web:6,saas:6,tool:5.4,game:5,social:5.4,ai:6.2}}
 ];
 
-/* ================= 開局 ================= */
+/* ================= 開局 =================
+   money／rep／brand：起始值（沒寫就是 +0／8／3）；first：開局送的案子類型；tag：卡片上的短說明；
+   fx：整局有效的加成，規則用 sty("名稱",預設值) 讀取；note：文件用的補充 */
 var START_STYLES={
   tech:{name:"工程師創業",ic:"code",team:["eng","eng","des"],skill:[48,42,38],d:"三個寫程式的好朋友，技術底子扎實。",pro:"技術強，研究快",con:"不太會接案"},
   design:{name:"設計師創業",ic:"pen",team:["des","des","eng"],skill:[48,42,38],d:"設計系同學一起出來闖，作品很好看。",pro:"產品評分高",con:"技術慢"},
-  sales:{name:"業務出身",ic:"brief",team:["sal","eng","des"],skill:[50,40,38],d:"你在大公司當過頂尖業務，人脈很廣。",pro:"案子多、名聲 +",con:"團隊技術普通"},
-  rich:{name:"家裡有礦",ic:"money",team:["eng","des","mkt"],skill:[34,34,34],d:"爸媽給了一筆創業基金，但團隊都是新手。",pro:"資金 +$60,000",con:"員工能力低"},
-  serial:{name:"連續創業家",ic:"spark",team:["eng","des","sal"],skill:[44,42,42],d:"第三次創業了，業界有點名氣。",pro:"名聲與知名度起步高",con:"資金少一點"}
+  sales:{name:"業務出身",ic:"brief",team:["sal","eng","des"],skill:[50,40,38],d:"你在大公司當過頂尖業務，人脈很廣。",pro:"案子多、名聲 +",con:"團隊技術普通",rep:14},
+  rich:{name:"家裡有礦",ic:"money",team:["eng","des","mkt"],skill:[34,34,34],d:"爸媽給了一筆創業基金，但團隊都是新手。",pro:"資金 +$60,000",con:"員工能力低",money:60000},
+  serial:{name:"連續創業家",ic:"spark",team:["eng","des","sal"],skill:[44,42,42],d:"第三次創業了，業界有點名氣。",pro:"名聲與知名度起步高",con:"資金少一點",money:-12000,rep:20,brand:14},
+  data:{name:"數據分析師",ic:"chart",team:["eng","mkt"],skill:[50,46],first:"campaign",tag:"看得準、廣告有效",d:"習慣用數據說話，對市場變化特別敏銳。",
+    pro:"資金 +$10,000、看得到下一季的市場風向、行銷活動效果 +20%、快逾期的案子提早 7 天提醒",con:"產品評分 −0.2、開發新產品的工作量 +5%",money:10000,fx:{see:1,camp:1.2,warn:7,score:-.2,dev:1.05}},
+  fin:{name:"會計出身",ic:"bank",team:["sal","sup"],skill:[46,44],first:"cs",tag:"固定支出 −15%",d:"精打細算，最懂怎麼讓每一分錢都發揮價值。",
+    pro:"房租、維護、福利 −15%，貸款利率 −20%，稅 −15%，帳上負債可以多撐 1 個月",con:"第一年技術、設計與研究產出 −15%；加薪多花 30%；福利低於「員工旅遊」時士氣 −5",fx:{fix:.85,loan:.8,tax:.85,debt:1,rd:.85,raise:1.3,picky:-5}},
+  boss:{name:"前大廠主管",ic:"crown",team:["eng","des","sal"],skill:[42,41,41],tag:"士氣高、好招人",d:"帶過百人團隊，但很久沒自己動手做了。",
+    pro:"士氣 +5、離職率 −40%、每位主管多帶 3 人、第一年應徵者能力 +6",con:"全公司產出 −6%、薪水行情 +15%、沒有茶水間或休憩室時士氣 −4",fx:{mor:5,quit:.6,span:3,cand:6,out:.94,wage:1.15,room:-4}},
+  exco:{name:"離職創業",ic:"card",team:["eng","eng"],skill:[47,43],first:"site",tag:"自帶老客戶與技術",d:"從老東家出來，手裡握著一點技術和舊客戶名單。",
+    pro:"開局就有一位老客戶，每月固定付維護費；已經會「敏捷開發」",con:"名聲只有 2；前兩年老東家會來挖角、削價搶案",rep:2,note:"一位老客戶（信任 70，每月維護費 $800，一年一約）、「敏捷開發」、老東家關係 −35"},
+  star:{name:"網紅創業者",ic:"camera",team:["mkt","des"],skill:[46,44],first:"campaign",tag:"知名度高、行銷便宜",d:"產品還沒做好，粉絲已經在敲碗了。",
+    pro:"知名度 22 起跳、行銷活動費用 −30%、產品更容易意外爆紅",con:"評分太低的產品名聲扣兩倍，知名度也會掉；市場期待 +0.15，客戶的品質要求 +4",brand:22,note:"品牌好感 +6、粉絲 8,000",fx:{adcost:.7,viral:3,flop:2,hope:.15,minq:4}}
 };
+/* 目前這局的創辦人背景有沒有某項加成；沒有就回傳預設值 */
+function sty(k,d){var s=G&&START_STYLES[G.style];return s&&s.fx&&s.fx[k]!=null?s.fx[k]:d;}
 var DIFFS={
   easy:{name:"輕鬆",money:90000,rival:-.5,exp:-.3},
   normal:{name:"標準",money:60000,rival:0,exp:0},

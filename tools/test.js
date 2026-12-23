@@ -1,4 +1,4 @@
-/* 規則測試：node tools/test.js [組別]　組別：rules rules2 rules3 rules4 job save scen scen2 modes edge mods war war2 war3 war4 lay lay2 camp camp2 camp3 perf（不寫就全部跑） */
+/* 規則測試：node tools/test.js [組別]　組別：rules rules2 rules3 rules4 job save scen scen2 modes edge mods war war2 war3 war4 lay lay2 camp camp2 camp3 p0 found perf（不寫就全部跑） */
 var L=require("./load.js"),vm=require("vm"),want=process.argv.slice(2),bad=0,ok=0,store={};
 var ctx=L.load({bot:true});ctx.console={log:function(){},error:console.error};
 ctx.localStorage={getItem:function(k){return k in store?store[k]:null;},setItem:function(k,v){store[k]=String(v);},removeItem:function(k){delete store[k];}};
@@ -212,6 +212,80 @@ group("camp2",function(){
 group("camp3",function(){                // 電腦玩家亂玩
   run('runBot({strat:"random",style:"rich",diff:"normal",seed:31,years:1});G.stage=9;G.money=3e10;for(var i=0;i<450;i++){botDay();var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();if(G.money<1e9)G.money=3e10;}');
   t("亂玩園區兩年數字正常",run('campN()>3&&!scan(G,"G",0,[]).length'),run('campLine()+scan(G,"G",0,[]).join()'));t("沒有人待在不存在的大樓",run('G.staff.every(function(s){return !s.camp||campStaff(s.camp).length<=campSeats(s.camp);})'));
+});
+group("p0",function(){                   // 接案警告、名聲、階級說明、產品重名、公司史
+  run('function NG(){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:11});G.projects=[];G.offers=[];G.staff.forEach(function(s){s.sick=s.train=0;});}function OF(need,days){var o={id:G.nextPid++,tpl:"campaign",name:"行銷企劃",size:0,client:"晨光咖啡",need:need,pay:3000,days:days||9,expire:9,minQ:30,ind:"ret",p:"rel",term:"std"};G.offers.push(o);return o;}function DAY(){var d=G.day,g=0;while(G.day===d&&g++<60)stepTime(60);}');
+  // 缺職位
+  run('NG();G.staff=G.staff.filter(function(s){return ROLES[s.role].out!=="mkt";});var o=OF({mkt:120}),L=[],_l=HOOK.log;');
+  t("缺行銷會列出職位",run('needRoles(o)==="行銷人員"&&missRoles(o)==="行銷人員"'),run('needRoles(o)+"/"+missRoles(o)'));
+  t("只看標示不會扣東西",run('G.projects.length===0&&G.offers.length===1'));
+  run('G.staff[0].sick=3;');t("請假不算缺職位",run('missRoles({need:{tech:10}})')==="",run('missRoles({need:{tech:10}})'));run('G.staff[0].sick=0;');
+  run('acceptOffer(o.id);HOOK.log=function(m){L.push(m);};for(var i=0;i<20;i++){G.staff.forEach(function(s){s.fat=0;s.mor=80;});DAY();}HOOK.log=_l;');
+  t("期限前 3 天只提醒一次",run('L.filter(function(m){return m.indexOf("天到期")>=0&&m.indexOf("行銷人員")>=0;}).length')===1,run('L.join(" | ")'));
+  run('NG();var o2=OF({tech:1},9);acceptOffer(o2.id);G.projects[0].left=3;');t("來得及就不提醒",run('dueWarn(G.projects[0])')==="",run('dueWarn(G.projects[0])'));run('G.projects[0].hold=true;');t("暫停中會提醒",/暫停/.test(run('dueWarn(G.projects[0])')));
+  // 名聲
+  run('NG();');[[21.4,0],[21.5,0],[21.999,0],[22,1],[22.6,1]].forEach(function(x){run('G.rep='+x[0]+';var q=stageReqs(1).filter(function(r){return r.t.indexOf("名聲")===0;})[0];');t("名聲 "+x[0]+" 顯示與判定一致",run('q.v===repNow()&&q.ok')===!!x[1]&&run('q.v===repNow()&&(repNow()>=22)===q.ok'),run('q.v+" "+q.ok'));});
+  // 階級說明與地圖位置
+  var pos={T1:"北側左右兩間",T4:"北側左右兩間",T2:"北側中間兩間",T3:"北側中間兩間",M1:"中排左右兩間",M4:"中排左右兩間",L1:"南側最左的小間",L4:"南側最右的小間"};
+  Object.keys(pos).forEach(function(k){t("階級說明寫對位置 "+k,run('STAGES[PLOTS.'+k+'.stage].desc').indexOf(pos[k])>=0,run('STAGES[PLOTS.'+k+'.stage].desc'));});
+  t("租滿一樓的階級才寫整層樓",run('STAGES.map(function(s,i){return s.desc.indexOf("整層樓")>=0?i:"";}).join("")==String(Math.max.apply(null,PLOT_BASE.map(function(k){return PLOTS[k].stage;})))'));
+  // 產品名稱
+  run('NG();var _p=pick;pick=function(a){return a[0];};var N=[];for(var i=0;i<12;i++)N.push(startProduct({cat:"game",aud:"stu",size:0}).name);pick=_p;');
+  t("同類產品預設名不重複",run('N.filter(function(x,i){return N.indexOf(x)!==i;}).length')===0&&run('N[1]===N[0]+" 2"&&N[2]===N[0]+" 3"'),run('N.join()'));t("預設名不超過 10 字",run('N.every(function(x){return x.length<=10;})'));
+  t("重名判斷不看空白與大小寫",run('nameTaken(" "+N[0]+" ")&&!nameTaken("沒用過的名字")'));t("長名字加序號仍在 10 字內",run('G.products.push({name:"一二三四五六七八九十",status:"retired"});uniqueName("一二三四五六七八九十")')==="一二三四五六七八 2",run('uniqueName("一二三四五六七八九十")'));
+  // 公司史
+  run('NG();G.chron=[];["game","game","tool"].forEach(function(c){var p=startProduct({cat:c,aud:"stu",size:0});p.qn=1;p.qs=45;launchProduct(p);});');
+  t("每款產品上市都寫進公司史",run('G.products.every(function(p){return G.chron.filter(function(x){return x.t.indexOf("推出「"+p.name+"」")===0;}).length===1;})&&G.products.length===3'),run('G.chron.map(function(x){return x.t;}).join(" | ")'));
+  run('for(var i=0;i<400;i++)chron("雜事"+i,"deal");');t("公司史滿了也不會丟掉上市紀錄",run('G.chron.length===260&&G.chron.filter(function(x){return x.t.indexOf("推出「")===0;}).length===3'));
+  run('G.chron=[];G.rep=30;G.money=1e7;G.stats.products=9;for(var i=0;i<20;i++)G.staff.push(newStaff("eng",50));G.rev3=[1e6];G.fin.last={contract:1e6};var es=stageUp();');t("升階寫進公司史",run('es===""&&G.chron.some(function(x){return x.t==="升級為「小型公司」";})'),run('es+JSON.stringify(stageReqs(1))'));
+  run('runBot({strat:"adv",style:"tech",diff:"normal",seed:21,years:2});');t("商戰每場勝利都寫進公司史",run('G.war.hist.filter(function(h){return h.g>=3;}).every(function(h){return G.chron.some(function(x){return x.y===h.y&&x.m===h.m&&x.t.indexOf(h.f)>=0;});})'));
+});
+group("found",function(){
+  function ng(s,x){run('newGame({name:"a",color:"sun",style:"'+s+'",diff:"normal",seed:31'+(x||"")+'});');}
+  function v(s,e){ng(s);return run(e);}
+  function near(a,b){return Math.abs(a-b)<1e-6;}
+  var ks=run('Object.keys(START_STYLES)');t("有 10 種背景",ks.length===10,ks.length);
+  ks.forEach(function(k){
+    ng(k);t(k+" 團隊與說明齊全",run('G.staff.length===START_STYLES.'+k+'.team.length&&["name","ic","d","pro","con"].every(function(f){return !!START_STYLES.'+k+'[f];})'));
+    t(k+" 開局的案子自己做得來",run('G.offers.length>0&&missRoles(G.offers[0])===""'),run('G.offers.length?missRoles(G.offers[0]):"沒有案子"'));
+    t(k+" 缺工程師或設計師時應徵者裡有",run('["eng","des"].every(function(r){return staffOf(r).length||G.cands.some(function(c){return c.role===r;});})'));
+    t(k+" 應徵者編號不重複",run('G.cands.every(function(c,i){return G.cands.every(function(d,j){return i===j||c.id!==d.id;});})'));
+    run('function snap(){return JSON.stringify([G.style,G.money,G.rep,G.brand,G.trend,G.trendNext,G.flags,G.clients,G.staff,G.offers,G.research]);}var s0=snap();applySave(serialize());');t(k+" 存讀檔後相同",run('G.style')===k&&run('snap()===s0'));
+    run('runBot({strat:"adv",style:"'+k+'",diff:"normal",seed:41,years:1})');var n=run('scan(G,"G",0,[]).join()');t(k+" 玩一年數字正常",!n,n);
+  });
+  // 沒有背景加成的局：全部都是預設值
+  t("原本五種沒有持續加成",["tech","design","sales","rich","serial"].every(function(k){return run('!START_STYLES.'+k+'.fx');}));t("認不得的背景也能玩",v("xx",'sty("wage",1)')===1&&run('G.staff.length')===3);
+  // 數據分析師
+  ng("data");for(var i=0;i<4;i++){run('var nx=JSON.stringify(G.trendNext);newTrend();');t("下一季預測準確 "+(i+1),run('JSON.stringify(G.trend)===nx&&G.trendNext.hot!==G.trendNext.cold'));}
+  t("其他背景看不到預測",v("tech",'!G.trendNext'));
+  function camp(k){ng(k);return run('G.brand=20;G.trend=null;G.products=[fillProduct({id:900,name:"x",cat:"tool",aud:"work",size:1,score:7,users:0,fresh:100,launched:0,rev:0,revM:0,hype:0,updates:0,status:"live",peak:0,quality:60})];memoClear();G.money=1e6;runCampaign(900,0);[G.products[0].users,1e6-G.money]');}
+  var c0=camp("tech"),c1=camp("data"),c2=camp("star");t("數據分析師行銷效果 +20%",Math.abs(c1[0]/c0[0]-1.2)<.01,c1[0]/c0[0]);t("網紅行銷費用 −30%",Math.abs(c2[1]/c0[1]-.7)<.03,c2[1]+"/"+c0[1]);
+  function warn(k){ng(k);return run('G.projects=[];G.offers=[];var o={id:G.nextPid++,tpl:"cs",name:"客服代營運",size:0,client:"測試",need:{sup:9999},pay:900,days:9,expire:9,minQ:30,ind:"ret",p:"rel",term:"std"};G.offers=[o];acceptOffer(o.id);G.staff=G.staff.filter(function(s){return s.role!=="sup";});var L=[],_l=HOOK.log;HOOK.log=function(m){if(m.indexOf("天到期")>=0)L.push(/再 (\\d+) 天/.exec(m)[1]);};for(var i=0;i<9;i++)endDay();HOOK.log=_l;L.join()');}
+  t("數據分析師 7 天前和 3 天前各提醒一次",warn("data")==="7,3",warn("data"));t("其他背景只在 3 天前提醒",warn("tech")==="3",warn("tech"));
+  t("數據分析師評分 −0.2、工作量 +5%",near(v("data",'scoreAdd({cat:"tool"})')-v("tech",'scoreAdd({cat:"tool"})'),-.2)&&Math.abs(v("data",'productCost("tool",2)')/v("tech",'productCost("tool",2)')-1.05)<.01);
+  // 財務會計
+  t("財務：房租、維護、福利 −15%",v("fin",'rentNow()')===2125&&v("tech",'rentNow()')===2500&&near(v("fin",'upkeepMult()')/v("tech",'upkeepMult()'),.85)&&v("fin",'G.policy.perks=2;perksMonthly()/G.staff.length')===323);
+  t("財務：利率 −20%、稅 −15%",near(v("fin",'loanRate()')/v("tech",'loanRate()'),.8)&&near(v("fin",'taxRate()')/v("tech",'taxRate()'),.85));
+  function die(k){ng(k);return run('var n=0;G.staff=[];while(!G.over&&n<9){G.money=-1e6;endMonth();n++;}n');}t("財務可以多撐一個月",die("tech")===2&&die("fin")===3,die("tech")+" "+die("fin"));
+  t("財務：研發慢只有第一年",near(v("fin",'roleOut("eng")')/v("tech",'roleOut("eng")'),.85)&&near(v("fin",'G.year=2;memoClear();roleOut("eng")')/v("tech",'G.year=2;memoClear();roleOut("eng")'),1)&&near(v("fin",'roleOut("sal")')/v("tech",'roleOut("sal")'),1));
+  t("財務：福利不夠士氣 −5、加薪貴三成",near(v("fin",'var a=moraleAdd(G.staff[0]);G.policy.perks=2;memoClear();moraleAdd(G.staff[0])-a'),5)&&v("fin",'raiseCost({wage:10000})')===1300&&v("tech",'raiseCost({wage:10000})')===1000);
+  // 前大廠主管
+  t("主管：產出 −6%、離職率 −40%、多帶 3 人、薪水 +15%",near(v("boss",'roleOut("eng")')/v("tech",'roleOut("eng")'),.94)&&near(v("boss",'quitMult(G.staff[0])')/v("tech",'quitMult(G.staff[0])'),.6)&&v("boss",'mgrSpan({skill:60,traits:[]})')-v("tech",'mgrSpan({skill:60,traits:[]})')===3&&Math.abs(v("boss",'fairWage(50)')/v("tech",'fairWage(50)')-1.15)<.02);
+  t("主管：有休息空間士氣才滿",v("boss",'var a=moraleAdd(G.staff[0]);G.rooms.L3={type:"pantry",lv:1,build:null};memoClear();moraleAdd(G.staff[0])-a')>=4);
+  t("主管：應徵者加成只有第一年",near(v("boss",'var a=candBase();G.year=2;a-candBase()'),6));
+  // 離職自立門戶
+  t("離職：一位老客戶、敏捷開發、名聲 2、老東家交惡",v("exco",'G.clients.length===1&&maintMonthly()===800&&G.clients[0].name===G.offers[0].client&&done("agile")&&repNow()===2&&excoRival().rel===-35'));
+  t("離職：第二年底以後老東家就放手",v("exco",'G.year=3;excoRival()')===null&&v("tech",'excoRival()')===null);
+  ng("exco");run('G.day=30;acceptOffer(G.offers[0].id);var eP=EVENTS.filter(function(e){return e.id==="excoPoach";})[0],eC=EVENTS.filter(function(e){return e.id==="excoCut";})[0];');
+  t("離職：挖角與搶案事件會發生",run('eP.cond()&&eC.cond()'));t("跟著降價少 15%",run('var p=G.projects[0],b=p.pay;eC.make().choices[0].fn();Math.abs(p.pay/b-.85)<.02'));
+  run('var _c=chance;chance=function(){return true;};G.projects[0].got=500;var m0=G.money;eC.make().choices[1].fn();var n0=G.staff.length;eP.make().choices[1].fn();chance=_c;');t("被搶走會退訂金、被挖角會少一人",run('G.projects.length===0&&G.money===m0-500&&G.staff.length===n0-1'));
+  t("帶著傳承不會重複拿到敏捷開發",(ng("exco",",legacy:{n:2}"),run('done("agile")&&done("qa")')));
+  // 網紅
+  function flop(k){ng(k);return run('G.rep=50;G.brand=50;var p=startProduct({cat:"tool",aud:"work",size:0}),_r=reviewScore;reviewScore=function(){return 4.4;};launchProduct(p);reviewScore=_r;[50-G.rep,50-G.brand]');}
+  var f0=flop("tech"),f1=flop("star");t("網紅翻車名聲扣兩倍、知名度也掉",near(f1[0]/f0[0],2)&&f0[1]===0&&near(f1[1],2),JSON.stringify([f0,f1]));
+  t("網紅：市場期待 +0.15、知名度 22",near(v("star",'expectation()')-v("tech",'expectation()'),.15)&&v("star",'G.brand')===22);
+  // 本週挑戰
+  t("這週的挑戰背景不變，之後才會抽到新背景",run('var st=Object.keys(START_STYLES),D=864e5*7,t0=new Date(2026,11,23).getTime(),wk=[];for(var i=0;i<12;i++)wk.push(weekInfo(t0+i*D).style);wk[0]===st[2973%5]&&wk.some(function(s){return st.indexOf(s)>=5;})'),run('wk.join()'));
 });
 group("perf",function(){
   run('runBot({strat:"care",style:"design",diff:"normal",seed:314187,years:4})');var a=Date.now();run('for(var i=0;i<56;i++){var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();}');var ms=(Date.now()-a)/56;t("後期每天計算少於 25 毫秒",ms<25,ms.toFixed(1)+" ms，員工 "+run('G.staff.length'));

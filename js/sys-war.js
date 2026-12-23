@@ -405,7 +405,7 @@ function warFinish(){
   if(b.out)g=1;else if(b.end&&b.end.indexOf("我們")===0)g=Math.min(g,1);else if(b.end)g=Math.max(g,4);
   if(b.third&&!b.out){var t=foeById(b.third.id);if(t&&b.third.v>Math.max(s[0],s[1])){third=t;g=Math.min(g,2);}else if(b.third.v>s[1]&&g===4&&b.third.v>s[0]-2)g=3;}
   win=g>=3;var gap=b.po-b.pm,mul=rewardMul(f,gap),nem=isNem(f),rev=!!w.rev[f.id];
-  var rep={g:g,win:win,reg:k,foe:f.id,fn:f.n,fc:f.c,type:b.type,a:Math.round(s[0]*10)/10,z:Math.round(s[1]*10)/10,rd:b.n,out:!!b.out,end:b.end||"",cost:b.spent,sh0:R?R.me:0,fsh0:R?R.f[f.id]||0:0,rk0:b.rk,fame0:w.fame,rep0:Math.round(G.rep),br0:Math.round(G.brand),def:b.def,cup:b.cup,boss:b.boss,rev:rev,nem:nem,third:third?third.n:"",y:G.year,m:G.month,log:b.log,turn:b.turn||"",title0:warTitle(),lv0:w.lv,leg:b.leg||"",king:b.king,mel:b.mel||""};
+  var rep={g:g,win:win,reg:k,foe:f.id,fn:f.n,fc:f.c,type:b.type,a:Math.round(s[0]*10)/10,z:Math.round(s[1]*10)/10,rd:b.n,out:!!b.out,end:b.end||"",cost:b.spent,sh0:R?R.me:0,fsh0:R?R.f[f.id]||0:0,rk0:b.rk,fame0:w.fame,rep0:repNow(),br0:Math.round(G.brand),def:b.def,cup:b.cup,boss:b.boss,rev:rev,nem:nem,third:third?third.n:"",y:G.year,m:G.month,log:b.log,turn:b.turn||"",title0:warTitle(),lv0:w.lv,leg:b.leg||"",king:b.king,mel:b.mel||""};
   // 地位
   var fm=[-.32,-.1,.06,.62,1,1.45][g]*L.fame;
   if(win){fm*=mul*(b.boss?1.5:1)*(rev?1.4:1)*(nem?1.15:1)*(b.leg?2.2:1)*(b.def?.7:1)*(b.cup?.5:1);}else{fm*=b.out?.5:1;if(b.cup)fm*=.4;}
@@ -443,12 +443,12 @@ function warFinish(){
   if(G.stock&&!b.cup){var se=win?.02+(g-3)*.012+(b.king?.1:0):g===0?-.06:g===1?-.02:0;if(w.streak>=3)se+=.01;G.stock.sent+=se;if(Math.abs(se)>=.02)stockWhy(win?"商戰擊敗"+f.n:"商戰輸給"+f.n,se>0?1:-1);}
   if(!win&&g<2)G.invs.forEach(function(i){i.sat=clamp(i.sat-(g?1:4),0,100);});
   w.cur=null;w.cd=G.day+(b.cup?4:b.def?6:WAR_GAP);memoClear();if(R)regLeadCheck(k,true);warRank();warUpCheck(rep);
-  rep.fame1=w.fame;rep.sh1=R?R.me:0;rep.fsh1=R?R.f[f.id]||0:0;rep.rk1=R?myRank(k):0;rep.rep1=Math.round(G.rep);rep.br1=Math.round(G.brand);rep.title1=warTitle();rep.g1=w.rank;rep.lead=R&&R.lead?1:0;rep.why=warWhy(b,rep,s);rep.say=pick(win?WTALK.lose:WTALK.win);
+  rep.fame1=w.fame;rep.sh1=R?R.me:0;rep.fsh1=R?R.f[f.id]||0:0;rep.rk1=R?myRank(k):0;rep.rep1=repNow();rep.br1=Math.round(G.brand);rep.title1=warTitle();rep.g1=w.rank;rep.lead=R&&R.lead?1:0;rep.why=warWhy(b,rep,s);rep.say=pick(win?WTALK.lose:WTALK.win);
   var key=WMAIN_KEYS.slice().sort(function(x,y){return (b.used[y]||0)-(b.used[x]||0);})[0];
   w.hist.push({y:G.year,m:G.month,r:k,f:f.n,t:b.type,g:g,k:key,e:b.turn||"",fm:Math.round(w.fame-rep.fame0),d:b.def,o:b.out?1:0});if(w.hist.length>60)w.hist.shift();
   var line=(b.def?"守住":"在")+regName(k)+(b.def&&win?"，擊退":b.def?"失利，不敵":win?"擊敗":g===2?"與":"敗給")+f.n+(g===2&&!b.def?"打成平手":"")+"（"+WTYPE[b.type].name+"・"+WGRADE[g].k+"），關鍵是"+WMAIN[key].name+(b.turn?"，轉折是「"+b.turn+"」":"");
   if(b.def&&!win)line=regName(k)+"守擂"+(g===2?"打成平手":"失利")+"，對手是"+f.n;
-  if(b.boss||b.king||nem||rev||b.leg||lv>=4||(w.st.n||0)<=3)chron(line,"deal");HOOK.log(line,win?"good":g<2?"bad":"");
+  if(win||b.boss||b.king||nem||rev||b.leg||lv>=4||(w.st.n||0)<=3)chron(line,"deal");HOOK.log(line,win?"good":g<2?"bad":"");
   newsPush(win?(gap>6?G.name+"以小搏大，擊敗"+f.n:f.n+"敗退，"+G.name+"在"+regName(k)+"站得更穩"):g===2?G.name+"與"+f.n+"平分秋色":f.n+"在"+regName(k)+"擊退"+G.name);
   HOOK.sfx(win?"fanfare":g===2?"click":"sad");warCheckAch();
   if(b.cup)cupNote(win,g,f);

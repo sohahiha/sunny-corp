@@ -11,7 +11,7 @@ function done(k){return !!G.research.done[k];}
 function modeOf(){var m=MODES[G.mode]||MODES.normal;if(!G.cust)return m;var o=memo("mode",function(){return Object.assign({},m,G.cust);});return o;}
 function newsPush(t){G.news.unshift({d:G.day,t:t});if(G.news.length>30)G.news.pop();}
 /* 公司歷史：k 為種類（stage/product/deal/people/world/crisis/tech） */
-function chron(t,k){if(G.demo)return;G.chron.push({y:G.year,m:G.month,t:t,k:k||"deal"});if(G.chron.length>260)G.chron.splice(20,1);}
+function chron(t,k){if(G.demo)return;G.chron.push({y:G.year,m:G.month,t:t,k:k||"deal"});if(G.chron.length>260){var i=20;while(i<G.chron.length-1&&/^(stage|product)$/.test(G.chron[i].k))i++;G.chron.splice(i,1);}}   // 滿了先丟里程碑和產品以外的舊紀錄
 function liveProducts(){return G.products.filter(function(p){return p.status==="live";});}
 function productById(id){for(var i=0;i<G.products.length;i++)if(G.products[i].id===id)return G.products[i];return null;}
 
@@ -76,7 +76,7 @@ function plotOpen(k){var P=PLOTS[k];return (P.floor||1)<=(G.floors||1)&&P.stage<
 rentedPlots=function(){return PLOT_KEYS.filter(plotOpen);};
 function floorBlock(){var f=G.floors+1,F=FLOORS[f];if(!F)return "整棟都租下來了";if(G.stage<F.stage)return "要先成為"+STAGES[F.stage].name;if(G.money<F.cost)return "資金不足，需要 "+fmtMoney(F.cost);return "";}
 function rentFloor(){var e=floorBlock();if(e)return e;G.floors++;addMoney(-FLOORS[G.floors].cost,"build");chron("租下 "+G.floors+" 樓，辦公室變大了","stage");HOOK.log("租下 "+G.floors+" 樓！可以在新樓層蓋房間了","good");HOOK.sfx("build");memoClear();return "";}
-function floorRent(){return G.floors>1?Math.round(STAGES[G.stage].rent*.35*(G.floors-1)):0;}
+function floorRent(){return G.floors>1?Math.round(rentNow()*.35*(G.floors-1)):0;}
 roomsOf=function(type){return memo("r:"+type,function(){return PLOT_KEYS.filter(function(k){var r=G.rooms[k];return r&&r.lv>0&&!r.build&&r.type===type;});});};
 roomLvSum=function(type){
   var t=G.day*24+(G.clock/60|0);if(t!==memoT){MEMO.clear();RLV.clear();memoT=t;}
@@ -161,7 +161,7 @@ function mgrOf(role){
   var id=G.mgrs[role];if(!id)return null;var t=G.day*24+(G.clock/60|0);if(t!==MGRT){MGRS={};MGRT=t;}
   var c=MGRS[role];if(!c||c.id!==id)c=MGRS[role]={id:id,s:findStaff(id)};return c.s;
 }
-function mgrSpan(s){return Math.round(6+s.skill/12+(done("lead")?3:0)+(has(s,"leader")?3:0));}
+function mgrSpan(s){return Math.round(6+s.skill/12+(done("lead")?3:0)+(has(s,"leader")?3:0)+sty("span",0));}
 function promote(role,id){
   var s=findStaff(id);if(!s||s.role!==role)return "";if(s.skill<45)return "能力要 45 以上才能帶人";
   G.mgrs[role]=id;s.style=s.style||pick(Object.keys(MGR_STYLES));s.wage=Math.round(s.wage*1.12/50)*50;s.mor=clamp(s.mor+(s.goal==="promo"?20:10),0,100);
@@ -209,6 +209,7 @@ function roleOut(role){
   if(out==="tech"&&done("sp_soft"))r*=1.08;
   if(sunCover()>=3)r*=1.03;
   if(G.progs.lean)r*=1.01;
+  r*=sty("out",1);if(G.year===1&&(out==="tech"||out==="des"||out==="rp"))r*=sty("rd",1);
   return clamp(r,.6,1.5);
 }
 /* 同一間房間裡興趣相同的人越多越有默契；一次把所有房間算好，不用每間都掃過全部員工 */
@@ -227,7 +228,7 @@ staffRate=function(s){return _staffRate(s)*outMult(s);};
 var _staffQuality=staffQuality;
 staffQuality=function(s){return _staffQuality(s)+cd("qual")*2.5+(G.dgoal[s.role]==="quality"?2.5:0)+(G.progs.mentor?.5:0);};
 function moraleAdd(s){
-  var g=memo("mor",function(){return (done("exp")?3:0)+roomLvSum("garden")*2+cov("hrs")*2+cd("soc")*2-cd("pace")*3+Math.min(4,officeScore().com*.1)+(done("sp_org")?3:0)+charPerk("cofound",2)-(G.posi==="cost"?3:0)-(G.posi==="acq"?2:0)-(G.progs.lean?2:0)-Math.min(8,G.integ*.5)+roomLvSum("museum")*1;});
+  var g=memo("mor",function(){return (done("exp")?3:0)+roomLvSum("garden")*2+cov("hrs")*2+cd("soc")*2-cd("pace")*3+Math.min(4,officeScore().com*.1)+(done("sp_org")?3:0)+charPerk("cofound",2)-(G.posi==="cost"?3:0)-(G.posi==="acq"?2:0)-(G.progs.lean?2:0)-Math.min(8,G.integ*.5)+roomLvSum("museum")*1+sty("mor",0)+(G.policy.perks<2?sty("picky",0):0)+(["pantry","lounge","canteen","gym","garden"].some(function(k){return roomLvSum(k)>0;})?0:sty("room",0));});
   var v=g+(CULTURE[s.fit[0]]?cd(s.fit[0])*s.fit[1]*4:0),m=mgrOf(s.role);
   if(m&&m!==s){if(m.style==="inspire")v+=4;if(m.style==="strict")v-=4;}
   var d=G.dgoal[s.role];if(d==="stable")v+=3;if(d==="cost")v-=2;
@@ -240,7 +241,7 @@ function growMult(s){
   var m=memo("grow",function(){return 1+roomLvSum("library")*.05+cd("auth")*.08+(G.progs.mentor?.15:0)+(G.sites.some(function(t){return t.type==="train"&&!t.build;})?.08:0)+officeScore().cre*.001;}),b=mgrOf(s.role);
   if(b&&b.style==="innov")m*=1.2;if(G.dgoal[s.role]==="innov")m*=1.2;return m;
 }
-function quitMult(s){return clamp((1-cov("hrs")*.3)*(1-Math.min(.3,roomLvSum("clinic")*.08+roomLvSum("nursery")*.06))*(done("exp")?.85:1)*(G.posi==="care"?.6:1)*(s.opt>G.day?.35:1)*(G.progs.fail?.95:1),.1,1.5);}
+function quitMult(s){return clamp((1-cov("hrs")*.3)*(1-Math.min(.3,roomLvSum("clinic")*.08+roomLvSum("nursery")*.06))*(done("exp")?.85:1)*(G.posi==="care"?.6:1)*(s.opt>G.day?.35:1)*(G.progs.fail?.95:1)*sty("quit",1),.1,1.5);}
 function sickMult(){return clamp(1-roomLvSum("gym")*.15-roomLvSum("clinic")*.15,.3,1)*(G.gev&&G.gev.id==="pandemic"&&G.gev.st==="on"&&G.gev.mit==="sick"?1.6:1);}
 function restAdd(){return Math.min(14,roomLvSum("gym")*4)+(G.progs.quiet?4:0);}
 var _fatMult=fatMult;
@@ -293,7 +294,7 @@ function dressOffer(o){
   o.ind=c?c.ind:indOf(o.client);o.p=c?c.p:pick(CLIENT_PK);
   var m=(1+(c?c.trust:20)/700)*ECON[G.econ.k].pay*(1+(G.ind[o.ind]||0)/900)*(1+cov("law")*.03)*(1+G.bdim.pro/1200)*(G.posi==="ent"?1.1:1)*(modeOf().rev||1)*(1+charPerk("client",.03));
   if(o.p==="price")m*=.93;if(o.p==="quality")m*=1.05;if(o.p==="speed"){m*=1.05;o.days=Math.max(5,Math.round(o.days*.85));}
-  o.pay=Math.round(o.pay*m/100)*100;if(o.p==="quality")o.minQ+=4;
+  o.pay=Math.round(o.pay*m/100)*100;if(o.p==="quality")o.minQ+=4;o.minQ+=sty("minq",0);
   o.term="std";
   if(o.size>=2&&G.stage>=2&&chance(o.size>=4?1:.4)){o.bid=irand(2,4);o.rv=pick(G.rivals.length?G.rivals:[{name:"同業"}]).name;}
 }
@@ -375,7 +376,7 @@ function skillFit(s,p,t){var w=wantOf(p,t);if(!w||!s.sk||s.sk[w]==null)return 0;
 function skillUse(s,p,t,give){var w=wantOf(p,t);if(!w||s.sk[w]==null)return;s.sk[w]=Math.min(100,s.sk[w]+give*.0045*(1+roomLvSum("library")*.1));}
 var _productCost=productCost;
 productCost=function(cat,size){
-  var m=1;if(done("gen"))m*=.92;if(done("sp_ai"))m*=.95;if(G.posi==="inno")m*=1.05;
+  var m=1;if(done("gen"))m*=.92;if(done("sp_ai"))m*=.95;if(G.posi==="inno")m*=1.05;m*=sty("dev",1);
   if(CATS[cat].hw)m*=1-Math.min(.2,roomLvSum("proto")*.07);
   var li=liveProducts().filter(function(p){return p.cat===cat;}).length;if(li)m*=.95;     // 有相同技術基礎
   return Math.round(_productCost(cat,size)*m/10)*10;
@@ -383,7 +384,7 @@ productCost=function(cat,size){
 function devmCost(o){var D=DEVM[o.dm||"own"];return Math.round(_productCost(o.cat,o.size)*D.cost*(1+G.stage*.3)/100)*100;}
 function scoreAdd(p){
   var C=CATS[p.cat]||{},v=memo("sa:"+p.cat,function(){
-    var x=cov("pm")*.25+(done("ux")?.15:0)+Math.min(.3,roomLvSum("uxlab")*.08)+(done("sp_prod")?.25:0)+(G.posi==="inno"?.2:0)+cd("qual")*.12+(CATS[p.cat].hw?cov("scm")*.05+(staffOf("hwe").length?.15:0)+(supOf(G.sup.main).q-1)*1.2:0);
+    var x=sty("score",0)+cov("pm")*.25+(done("ux")?.15:0)+Math.min(.3,roomLvSum("uxlab")*.08)+(done("sp_prod")?.25:0)+(G.posi==="inno"?.2:0)+cd("qual")*.12+(CATS[p.cat].hw?cov("scm")*.05+(staffOf("hwe").length?.15:0)+(supOf(G.sup.main).q-1)*1.2:0);
     if(["game","video","live","gplat","cgame"].indexOf(p.cat)>=0&&done("immersive"))x+=.2;
     if(["health","car","robot"].indexOf(p.cat)>=0&&done("vision"))x+=.15;
     var k=IND_CAT[p.cat];if(k)x+=(G.ind[k]||0)*.0025;return x;});
@@ -452,7 +453,7 @@ function productLaunched(L,p){
   L.hype*=1+roomLvSum("press")*.15;
   var s=L.score;G.bdim.pro=clamp(G.bdim.pro+(s-6)*.8,0,100);G.bdim.like=clamp(G.bdim.like+(s-5.8)*1.1,0,100);if(L.price==="high"&&s>=7.5)G.bdim.lux=clamp(G.bdim.lux+3,0,100);if(L.sell==="green")G.bdim.soc=clamp(G.bdim.soc+1.5,0,100);if(L.sell==="privacy")G.bdim.trust=clamp(G.bdim.trust+1.5,0,100);if(L.dm==="open")G.bdim.like=clamp(G.bdim.like+2,0,100);
   posAdd(s>=7.5?"inno":"cost",2);if(CATS[L.cat].plat)posAdd("plat",2);if(CATS[L.cat].ent)posAdd("ent",2);if(L.price==="high")posAdd("lux",3);if(L.price==="low")posAdd("cost",3);
-  if(G.stats.products===1||s>=8)chron("推出「"+L.name+"」（"+CATS[L.cat].name+"），評分 "+s.toFixed(1),"product");
+  chron("推出「"+L.name+"」（"+CATS[L.cat].name+"），評分 "+s.toFixed(1),"product");
   if(s<4.5){chron("「"+L.name+"」評價不理想，團隊開了檢討會","product");if(!G.progs.fail)G.staff.forEach(function(x){if(!has(x,"calm"))x.mor=clamp(x.mor-3,0,100);});}
 }
 /* 每天：技術債、開發者、直播間、事故 */

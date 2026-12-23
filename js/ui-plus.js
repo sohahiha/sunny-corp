@@ -86,11 +86,11 @@ function offerPanel(){
   var cap=4+G.stage,n=G.projects.filter(function(p){return p.kind==="contract";}).length;
   return card("外包案邀約",(G.offers.length?G.offers.map(function(o){
     var e=offerBlock(o,!!o.bid),c=clientBy(o.client),need=Object.keys(o.need).map(function(t){return OUT_NAME[t]+" "+fmtNum(o.need[t]);}).join("・");
-    return '<div class="proj"><div class="proj-head"><b>'+esc(o.client)+"・"+esc(o.name)+'</b><span class="price">'+fmtMoney(o.pay)+'</span></div><div class="sub">'+CSIZE[o.size].name+"・"+INDS[o.ind]+"・"+need+"・"+o.days+" 天・"+o.expire+' 天後失效</div>'+
+    return '<div class="proj"><div class="proj-head"><b>'+esc(o.client)+"・"+esc(o.name)+'</b><span class="price">'+fmtMoney(o.pay)+'</span></div><div class="sub">'+CSIZE[o.size].name+"・"+INDS[o.ind]+"・"+need+"・"+o.days+" 天・"+o.expire+' 天後失效</div><div class="sub">需要職位：'+needRoles(o)+'</div>'+(missRoles(o)?'<p class="advice warn">⚠ 目前沒有'+missRoles(o)+'</p>':"")+
       '<div class="sub">'+CLIENT_P[o.p].name+"（"+CLIENT_P[o.p].desc+"）"+(c?"・信任 "+Math.round(c.trust):"・新客戶")+"・品質要 "+Math.round(o.minQ)+'</div>'+
       (o.bid?'<div class="sub warn-t">公開招標：連你共 '+(o.bid+1)+" 家，最強對手 "+esc(o.rv)+'</div>':o.term!=="std"?'<div class="sub good-t">條件：'+TERMS[o.term].name+'</div>':"")+(e?'<div class="sub bad-t">'+e+'</div>':"")+
       '<div class="btnrow">'+(o.bid?btn("準備投標","bidDlg",o.id,"sm",!!e):btn("接案","acceptO",o.id,"sm",!!e)+btn("談條件","termDlg",o.id,"ghost sm"))+btn("婉拒","declineO",o.id,"ghost sm")+'</div></div>';}).join(""):sub("目前沒有新案子。業務人員會帶來更多、更大的案子。"))+
-    sub("進行中 "+n+"/"+cap+" 件・業績點數 "+Math.floor(G.leads)+"（每 "+Math.round(leadCost(0))+" 點換一個小案子）"));
+    sub("進行中 "+n+"/"+cap+" 件・案源點數還剩 "+Math.floor(G.leads)+"（業務每天的業績會存進來，每 "+Math.round(leadCost(0))+" 點換一個小案子）"));
 }
 function clientPanel(){
   var l=G.clients.slice().sort(function(a,b){return b.trust-a.trust;}),t=topClientShare(),R=G.recv;
@@ -112,7 +112,7 @@ ACT.bidDlg=function(id){
   },function(){return btn("送出投標","bidGo",id,"",!offerById(id));});
 };
 ACT.bidSet=function(v){var a=v.split(":");UI.bid[a[0]]=a[1]==="true"?true:a[1]==="false"?false:+a[1];UI.dlgR();};
-ACT.bidGo=function(id){var e=placeBid(+id,UI.bid);if(e&&e!=="lost"){toast(e);sfx("error");return;}ACT.dlgX();toast(e==="lost"?"這次沒得標":"得標了！");sfx(e==="lost"?"sad":"deal");UI.render();};
+ACT.bidGo=function(id){askMissing(offerById(id),function(){var e=placeBid(+id,UI.bid);if(e&&e!=="lost"){toast(e);sfx("error");return;}ACT.dlgX();toast(e==="lost"?"這次沒得標":"得標了！");sfx(e==="lost"?"sad":"deal");UI.render();});};
 
 /* ================= 組織 ================= */
 PANELS.org=function(){
@@ -120,7 +120,7 @@ PANELS.org=function(){
   if(c==="cul")return v+culturePanel();if(c==="auto")return v+autoPanel();
   if(c==="adv"){var a=advisors();return v+card("顧問團隊",a.length?a.map(advRow).join(""):sub("目前沒有需要特別注意的事。"));}
   var rs=ROLE_KEYS.filter(function(r){return staffOf(r).length;});
-  return v+card("組織能力",'<div class="statline">'+stat2("組織能力",orgScore())+stat2("官僚程度",Math.round(bureau()))+stat2("主管覆蓋",pct(mgrCover()))+'</div>'+sub("主管、營運、高階主管和制度會提高組織能力；公司太大又沒人協調就會變官僚，全公司產出跟著下降。升級到區域企業以上時會看這個數字。"))+
+  return v+card("組織能力",'<div class="statline">'+stat2("組織能力",orgScore())+stat2("官僚程度",Math.round(bureau()))+stat2("主管覆蓋",pct(mgrCover()))+'</div>'+sub("主管、營運、高階主管和制度會提高組織能力；公司太大又沒人協調就會變官僚，全公司產出跟著下降。升級到"+STAGES[5].name+"以上時會看這個數字。"))+
     card("部門",rs.map(function(r){
       var n=staffOf(r).length,m=mgrOf(r),R=ROLES[r],g=G.dgoal[r]||"none",sp=m?mgrSpan(m):0;
       return '<div class="proj"><div class="proj-head">'+roleChip(r)+'<b>'+R.name+' '+n+' 人</b><span class="price">產出 ×'+deptMult(r).toFixed(2)+'</span></div>'+
@@ -210,7 +210,7 @@ ACT.updDlg=function(id){UI.dlg("產品更新",esc(productById(+id).name),functio
 act("updGo",function(v){var a=v.split(":"),e=startUpdate(+a[0],a[1]);if(!e)ACT.dlgX();return e;},"排進專案了","build");
 ACT.mktDlg=function(id){UI.dlg("行銷活動",esc(productById(+id).name),function(){
   var p=productById(+id),wait=p.camp?7-(G.day-p.camp):0;
-  return (wait>0?'<p class="advice warn">這款產品每週只能辦一次活動，還要 '+wait+' 天。</p>':"")+CAMPAIGNS.map(function(c,i){var e=campBlock(i),f=mktFatigue(i),cost=campaignCost(i);return item(c.name,"熱度 +"+Math.round(c.boost*100)+"%、知名度 +"+c.brand+(c.dim&&Object.keys(c.dim).length?"、"+Object.keys(c.dim).map(function(k){return BDIM[k];}).join("、")+" +":"")+(f<.98?'<br><span class="warn-t">大家看膩了，效果剩 '+pct(f)+'</span>':"")+(e?'<br><span class="bad-t">'+e+'</span>':""),btn(fmtMoney(cost),"campGo",id+":"+i,"sm",!!e||wait>0||G.money<cost));}).join("")+sub("同一種活動一直用效果會變差，換著用比較好。");});};
+  return (wait>0?'<p class="advice warn">這款產品每週只能辦一次活動，還要 '+wait+' 天。</p>':"")+CAMPAIGNS.map(function(c,i){var e=campBlock(i),f=mktFatigue(i),cost=campaignCost(i);return item(c.name,"熱度 +"+Math.round(c.boost*sty("camp",1)*100)+"%、知名度 +"+c.brand+(c.dim&&Object.keys(c.dim).length?"、"+Object.keys(c.dim).map(function(k){return BDIM[k];}).join("、")+" +":"")+(f<.98?'<br><span class="warn-t">大家看膩了，效果剩 '+pct(f)+'</span>':"")+(e?'<br><span class="bad-t">'+e+'</span>':""),btn(fmtMoney(cost),"campGo",id+":"+i,"sm",!!e||wait>0||G.money<cost));}).join("")+sub("同一種活動一直用效果會變差，換著用比較好。");});};
 act("campGo",function(v){var a=v.split(":");return runCampaign(+a[0],+a[1]);},"活動開跑！","good");
 ACT.moreDlg=function(id){UI.dlg("產品管理",esc(productById(+id).name),function(){
   var p=productById(+id);if(!p||p.status!=="live")return sub("這款產品已經結束。");var m=metricsOf(p),C=CATS[p.cat],sp=sellPrice(p);
@@ -256,7 +256,7 @@ PANELS.office=function(){
   if(c==="floor"){
     var e=floorBlock(),F=FLOORS[G.floors+1],h="";
     for(var f=1;f<=G.floors;f++){var ks=floorKeys(f).filter(plotOpen),n=ks.filter(function(k){return G.rooms[k];}).length;h+=item(f+" 樓",n+"/"+ks.length+" 間已使用",UI.floor===f?"<small>目前樓層</small>":btn("前往","floor",f,"ghost sm"),icBox("office"));}
-    return v+card("樓層",h+(F?item("租下 "+(G.floors+1)+" 樓",(e?'<span class="bad-t">'+e+'</span>':"多一整層空房間")+"・每層每月多付 "+fmtMoney(STAGES[G.stage].rent*.35),btn(fmtMoney(F.cost),"rentFloor","","sm",!!e)):sub("整棟都是你的了。")))+liftCard()+
+    return v+card("樓層",h+(F?item("租下 "+(G.floors+1)+" 樓",(e?'<span class="bad-t">'+e+'</span>':"多一整層空房間")+"・每層每月多付 "+fmtMoney(rentNow()*.35),btn(fmtMoney(F.cost),"rentFloor","","sm",!!e)):sub("整棟都是你的了。")))+liftCard()+
       card("搬動房間",sub(moveCost()?"這個月已經搬過了，再搬要 "+fmtMoney(moveCost())+"。":"這個月第一次搬房間免費。")+sub(UI.swap?"已選「"+plotName(UI.swap)+"」，再選要對調的位置：":"先選一個要搬的房間，再選要對調的位置。")+floorKeys(UI.floor).filter(plotOpen).filter(function(k){return UI.swap||G.rooms[k]&&G.rooms[k].type!=="boss";}).map(function(k){return item(plotName(k),(isBigPlot(k)?"大房間":"小房間")+(UI.swap&&UI.swap!==k?swapHint(UI.swap,k):""),btn(UI.swap===k?"取消":UI.swap?"換到這裡":"選擇","swap",k,UI.swap===k?"ghost sm":"sm"));}).join(""));
   }
   if(c==="deco"){
@@ -348,7 +348,7 @@ PANELS.market=function(){
     var S=rivalSty(r),b=CAT_KEYS.slice().sort(function(x,y){return r.str[y]-r.str[x];}).slice(0,3),w=G.day-(r.acted||-99)<MONTH_DAYS;
     return card("對手："+esc(r.name),'<div class="statline">'+stat2("估值",fmtMoney(r.val))+stat2("關係",Math.round(r.rel||0))+stat2("風格",'<small>'+S.p+'</small>')+'</div>'+sub("強項："+b.map(function(x){return CATS[x].name+" "+r.str[x].toFixed(1);}).join("、")+(r.war?'<br><span class="bad-t">正在'+CATS[r.war.cat].name+"市場打價格戰，剩 "+r.war.left+" 個月</span>":"")+(r.pact?'<br><span class="good-t">合作中，剩 '+r.pact+" 個月</span>":""))+
       '<div class="btnrow">'+Object.keys(RACT).map(function(a){return btn(RACT[a].name+" "+fmtMoney(rivalActCost(a)),"ract",i+":"+a,"ghost sm",w||G.stage<1||G.money<rivalActCost(a)||a==="sue"&&!ownPatents(),RACT[a].desc);}).join("")+'</div>'+(w?sub("每家公司一個月只能行動一次。"):""));}).join("");
-  if(c==="brand")return v+card("品牌",pline("知名度",G.brand)+Object.keys(BDIM).map(function(k){return pline(BDIM[k],G.bdim[k]);}).join("")+sub("粉絲 "+fmtNum(G.fans)+" 人・名聲 "+Math.round(G.rep))+sub("好感提高市場潛力；信任影響金融、健康與企業產品；專業提高外包報酬；精品感撐得起高價；社會形象影響危機與法規。"))+
+  if(c==="brand")return v+card("品牌",pline("知名度",G.brand)+Object.keys(BDIM).map(function(k){return pline(BDIM[k],G.bdim[k]);}).join("")+sub("粉絲 "+fmtNum(G.fans)+" 人・名聲 "+repNow())+sub("好感提高市場潛力；信任影響金融、健康與企業產品；專業提高外包報酬；精品感撐得起高價；社會形象影響危機與法規。"))+
     card("行銷熱度",CAMPAIGNS.map(function(x,i){var f=mktFatigue(i);return f<.98?item(x.name,"效果剩 "+pct(f)+"，過一陣子會恢復"):"";}).join("")||sub("目前沒有看膩的活動。"));
   if(c==="reg")return v+card("資料與隱私",'<div class="diff">'+[["少收資料","信任 +，收入 −3%"],["一般","標準"],["盡量收集","收入 +5%，信任 −、風險 +"]].map(function(x,i){return '<button type="button" class="'+(G.priv===i?"on":"")+'" data-act="priv" data-v="'+i+'">'+x[0]+'<small>'+x[1]+'</small></button>';}).join("")+'</div>')+
     card("法規",REG_KEYS.map(function(k){var r=regOf(k),h=regHot(k),R=REGS[k];return '<div class="item"><span class="who"><b>'+R.name+' <span class="tag'+(r.lv>=2?" bad-tag":"")+'">'+["沒有規定","寬鬆","一般","嚴格"][r.lv]+'</span></b><small>'+R.desc+"・跟公司的關係："+(h>.9?"很大":h>.4?"普通":"不大")+(r.due?"・"+r.due+" 個月後變嚴":"")+'</small>'+(r.lv?pline("合規",r.comp):"")+'</span><span class="price">'+(r.lv?btn("改善 "+fmtMoney(regCost(k)),"comply",k,"sm",r.comp>=100||G.money<regCost(k))+(G.stage>=3?btn("遊說","lobby",k,"ghost sm",G.money<regCost(k)*2):""):"")+'</span></div>';}).join("")+sub("規定越嚴、合規越低、關係越大，就越可能被開罰。"));

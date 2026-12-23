@@ -154,14 +154,30 @@ newGame=function(opt){
     CHAR_KEYS.forEach(function(k){G.chars[k]=k==="cofound"?55:30;});
     if(opt.cust){G.cust=opt.cust;memoClear();}
     if(modeOf().rival)G.rivals.forEach(function(r){CAT_KEYS.forEach(function(c){r.str[c]+=modeOf().rival;});});
-    var st=opt.style;if(st==="design")G.bdim.like+=8;if(st==="sales")charAdd("client",15);if(st==="serial")charAdd("mentor",20);
-    if(opt.legacy){var L=Math.min(5,opt.legacy.n||0);G.legacy=L;if(L){G.money+=8000*L;G.rep=clamp(G.rep+L,0,100);G.bdim.trust+=L*2;if(L>=2)G.research.done.agile=true;if(L>=4)G.research.done.design=true;chron("第 "+(L+1)+" 次創業，帶著上一代的經驗","stage");}}
+    var st=opt.style;if(st==="design")G.bdim.like+=8;if(st==="sales")charAdd("client",15);if(st==="serial")charAdd("mentor",20);if(st==="star"){G.bdim.like+=6;G.fans=8000;}if(st==="exco")excoStart();
+    if(opt.legacy){var L=Math.min(5,opt.legacy.n||0);G.legacy=L;if(L){G.money+=8000*L;G.rep=clamp(G.rep+L,0,100);G.bdim.trust+=L*2;if(L>=2)G.research.done[G.research.done.agile?"qa":"agile"]=true;if(L>=4)G.research.done.design=true;chron("第 "+(L+1)+" 次創業，帶著上一代的經驗","stage");}}
     if(S)applyScenario(S);
     if(opt.sand&&G.mode==="sandbox"){var q=opt.sand;if(q.money)G.money=q.money;if(q.stage){G.stage=clamp(q.stage,0,STAGES.length-1);G.floors=G.stage>=7?4:G.stage>=5?3:G.stage>=3?2:1;G.loanMax=STAGES[G.stage].loan;G.rep=clamp(20+G.stage*9,0,90);G.brand=clamp(10+G.stage*9,0,90);if(G.stage>=4)initStock();}if(q.tech)RES_KEYS.forEach(function(k){if(!RESEARCH[k].spec)G.research.done[k]=true;});if(q.era)G.era.i=clamp(q.era,0,ERAS.length-1);if(q.econ&&ECON[q.econ])G.econ.k=q.econ;refreshCands();}
     chron("「"+G.name+"」成立，"+G.staff.map(function(s){return s.name;}).join("、")+"一起出發","stage");
-    makeYearGoals();assignSeats();memoClear();
+    seedCands();makeYearGoals();assignSeats();memoClear();
   return G;
 };
+/* 離職創業：帶著一位老客戶和他的第一個案子，也得罪了老東家 */
+function excoStart(){
+  G.research.done.agile=true;
+  var o=G.offers[0],c=addClient(o?o.client:clientName(0),0),r=pick(G.rivals);
+  c.trust=70;c.sat=80;c.done=3;c.maint={m:800,left:12};
+  if(o){o.tpl="system";o.name="舊系統維護";o.need={tech:projTotal(o)};}      // 兩位工程師做得來的案子
+  if(r){r.rel=-35;G.flags.exco=r.name;}
+}
+function excoRival(){var n=G.flags.exco;return n&&G.year<=2?G.rivals.filter(function(r){return r.name===n&&!r.pact;})[0]:null;}
+/* 團隊少了工程師或設計師時，第一批應徵者一定找得到人 */
+function seedCands(){
+  ["eng","des"].forEach(function(r){
+    if(staffOf(r).length||G.cands.some(function(c){return c.role===r;}))return;
+    var c=newStaff(r,irand(38,46),{age:irand(22,32)});c.id=-(G.cands.length+1)-G.day*20;G.cands.push(c);
+  });
+}
 function applyScenario(S){
   var q=S.set;G.scen={id:S.id,st:"on"};
   (q.res||[]).forEach(function(k){G.research.done[k]=true;});
@@ -242,7 +258,7 @@ function extMonthPre(){
   monthClients();monthWorld();monthSubs();monthSupply();
   var pat=Math.round(patentIncome());if(pat)addMoney(pat,"license");
   var pc=progCost();if(pc)addMoney(-pc,"perks");var fr=floorRent();if(fr)addMoney(-fr,"rent");
-  if(G.stage>=2){var f=G.fin.cur,pf=0;Object.keys(f).forEach(function(k){if(["invest","build","stage","ma","div","site"].indexOf(k)<0)pf+=f[k];});pf-=monthlyWages()+STAGES[G.stage].rent+upkeepMonthly()+perksMonthly();if(pf>0)addMoney(-Math.round(pf*taxRate()),"tax");}
+  if(G.stage>=2){var f=G.fin.cur,pf=0;Object.keys(f).forEach(function(k){if(["invest","build","stage","ma","div","site"].indexOf(k)<0)pf+=f[k];});pf-=monthlyWages()+rentNow()+upkeepMonthly()+perksMonthly();if(pf>0)addMoney(-Math.round(pf*taxRate()),"tax");}
 }
 function extMonth(inc,exp){
   G.exp3.push(Math.round(inc-exp));if(G.exp3.length>3)G.exp3.shift();G.stats.profit=(G.stats.profit||0)+Math.round(inc-exp);
@@ -272,7 +288,7 @@ function companyCard(){return {v:1,name:G.name,color:G.color,year:G.year,month:G
 /* 本週挑戰：同一週每個人拿到同樣的種子與規則 */
 function weekInfo(t){
   var d=new Date(t||Date.now()),day=(d.getDay()+6)%7,mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-day),w=Math.round(Date.UTC(mon.getFullYear(),mon.getMonth(),mon.getDate())/6048e5),L=[{k:"cash",n:"帳上現金最多",f:function(){return Math.round(G.money-G.loan);}},{k:"prod",n:"產品最高評分",f:function(){return Math.round(G.stats.bestScore*10)*1000+Math.min(999,Math.round(G.brand*10));}},{k:"happy",n:"員工最幸福",f:function(){return Math.round(avgMorale()*G.staff.length);}},{k:"val",n:"公司估值最高",f:function(){return Math.round(valuation());}},{k:"client",n:"完成最多外包案",f:function(){return G.stats.contracts*100+Math.round(G.rep);}}];
-  var st=Object.keys(START_STYLES),g=L[w%L.length];return {id:w,seed:w*7919%2000000000,style:st[w%st.length],season:SEASONS[w%SEASONS.length].id,goal:g,years:2};
+  var st=Object.keys(START_STYLES),g=L[w%L.length];if(w<=2973)st=st.slice(0,5);/* 2026/12/21 那週以前只有五種背景，進行中的挑戰不換 */return {id:w,seed:w*7919%2000000000,style:st[w%st.length],season:SEASONS[w%SEASONS.length].id,goal:g,years:2};
 }
 
 /* ================= 模組：只收資料，不執行任何程式碼 ================= */

@@ -240,6 +240,12 @@ aside.side{background:var(--panel);border-left:1px solid var(--line);overflow-y:
 
 /* ---------- 主選單、升格 ---------- */
 .menu-sheet{max-width:560px} .menu-sheet.is-main{max-width:400px}
+/* 剛打開遊戲的主選單：左邊封面、右邊按鈕；窄螢幕改成封面在上（只露出標題和樓頂） */
+.menu-sheet.has-cover{max-width:860px}
+.has-cover #menuBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);grid-template-rows:auto 1fr;column-gap:24px}
+.has-cover .cover{grid-row:1/3;width:100%;height:auto;align-self:center;display:block;border:2px solid #4a2a14}
+.has-cover .title-logo .cross{display:none}
+@media (max-width:760px){.has-cover #menuBody{display:block} .has-cover .cover{aspect-ratio:4/3;object-fit:cover;object-position:50% 8%;margin-bottom:12px}}
 .title-logo{text-align:center;margin:4px 0 20px}
 .title-logo .cross{display:inline-grid;place-items:center;width:76px;height:76px;border-radius:26px;font-size:46px;color:#d97767;background:#fbe3de}
 .title-logo h1{font-size:38px;letter-spacing:.1em;margin:14px 0 2px;padding-left:.1em} .title-logo p{margin:0;color:var(--muted)}

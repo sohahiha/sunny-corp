@@ -55,7 +55,7 @@ function staffOf(role){return G.staff.filter(function(s){return s.role===role;})
 function present(s){return s.sick<=0&&s.train<=0;}
 function avgMorale(){return G.staff.length?sum(G.staff,function(s){return s.mor;})/G.staff.length:70;}
 function monthlyWages(){return sum(G.staff,function(s){return s.wage;});}
-function candBase(){return 30+Math.min(4,G.stage)*6+Math.max(0,G.stage-4)*1.2+G.rep*.14+G.brand*.05+roomLvSum("hr")*3+(G.research.done.talent?6:0);}
+function candBase(){return 30+Math.min(4,G.stage)*6+Math.max(0,G.stage-4)*1.2+G.rep*.14+G.brand*.05+roomLvSum("hr")*3+(G.research.done.talent?6:0)+(G.year===1?sty("cand",0):0);}
 function refreshCands(){
   var n=4+roomLvSum("hr")*2+G.stage,base=candBase(),out=[];
   for(var i=0;i<n;i++){
@@ -86,7 +86,7 @@ function fire(id){
   HOOK.log(s.name+" 離開公司（資遣費 "+fmtMoney(sev)+"）","bad");
   return "";
 }
-function raiseCost(s){return Math.round(s.wage*.1/50)*50||50;}
+function raiseCost(s){return Math.round(s.wage*.1*sty("raise",1)/50)*50||50;}
 function giveRaise(id){
   var s=findStaff(id);if(!s)return "";
   if(G.day-s.raise<MONTH_DAYS)return "這個月已經加過薪了";
@@ -109,7 +109,7 @@ function newGame(opt){
   G={v:1,started:true,demo:false,over:false,paused:false,speed:1,sound:true,
     name:opt.name||"晴光",color:(BRAND_COLORS.filter(function(b){return b.id===opt.color;})[0]||BRAND_COLORS[0]).c,style:opt.style,diff:opt.diff,
     day:0,dow:0,dom:1,month:1,year:1,clock:DAY_START,
-    money:df.money+(opt.style==="rich"?60000:opt.style==="serial"?-12000:0),loan:0,loanMax:0,equity:1,rep:opt.style==="serial"?20:opt.style==="sales"?14:8,brand:opt.style==="serial"?14:3,
+    money:df.money+(st.money||0),loan:0,loanMax:0,equity:1,rep:st.rep||8,brand:st.brand||3,
     stage:0,rooms:{},staff:[],nextId:1,cands:[],policy:{hours:0,perks:1},
     projects:[],offers:[],leads:0,products:[],nextPid:1,
     research:{done:{},cur:null,rp:0},trend:null,rivals:[],
@@ -125,7 +125,7 @@ function newGame(opt){
     CAT_KEYS.forEach(function(c){o.str[c]=(r.str[c]||5)+df.rival+rand(-.25,.25);});return o;});
   assignSeats();refreshCands();newTrend();makeObjectives();
   // 開局送一個小案子
-  addOffer(0,"site");
+  addOffer(0,st.first||"site");
   G.loanMax=STAGES[0].loan;
   HOOK.log("「"+G.name+"」正式成立！先接個小案子賺點錢吧","good");
   return G;
@@ -142,7 +142,8 @@ function upkeepMonthly(){
   var m=G.research.done.green?.8:1;
   return Math.round(sum(PLOT_KEYS,function(k){var r=G.rooms[k];if(!r||r.type==="boss"||!r.lv)return 0;return ROOMS[r.type].up*(1+.7*(r.lv-1));})*m*upkeepMult());
 }
-function perksMonthly(){return Math.round(PERKS[G.policy.perks].cost*G.staff.length*(G.posi==="care"?1.15:1));}
+function rentNow(){return Math.round(STAGES[G.stage].rent*sty("fix",1));}
+function perksMonthly(){return Math.round(PERKS[G.policy.perks].cost*G.staff.length*(G.posi==="care"?1.15:1)*sty("fix",1));}
 function lastIncome(){return incomeOf(G.fin.last);}
 function avgRevenue3(){return G.rev3.length?sum(G.rev3)/G.rev3.length:0;}
 function valuation(){
@@ -279,6 +280,26 @@ function canteenCov(){var n=G.staff.length||1;return clamp(roomLvSum("canteen")*
 function projTotal(p){return sum(Object.keys(p.need),function(t){return p.need[t];});}
 function projDone(p){return sum(Object.keys(p.need),function(t){return Math.min(p.need[t],p.prog[t]||0);});}
 function projQuality(p){return p.qn>0?p.qs/p.qn:40;}
+/* 每天產出與預計完成天數（-1 表示目前做不下去） */
+function dailyOut(out){return sum(G.staff.filter(function(s){return ROLES[s.role].out===out&&present(s);}),function(s){return staffRate(s)*(480+Math.max(0,HOURS[G.policy.hours].end-1080));});}
+function projETA(p){
+  if(p.phase==="polish")return p.polishLeft;
+  var worst=0,before={};
+  for(var i=0;i<G.projects.length;i++){var q=G.projects[i];if(q===p)break;if(q.phase!=="dev"||q.hold)continue;Object.keys(q.need).forEach(function(t){before[t]=(before[t]||0)+Math.max(0,needLeft(q,t));});}
+  var stuck=false;
+  Object.keys(p.need).forEach(function(t){var left=needLeft(p,t);if(left<=0)return;var o=dailyOut(t);if(o<=0){stuck=true;return;}worst=Math.max(worst,((before[t]||0)+left)/o*7/5);});
+  return stuck?-1:Math.ceil(worst);
+}
+/* 案子或專案（q.need）還需要哪些工作、公司缺哪些職位。只看有沒有這個職位的人，請假不算缺 */
+function needOuts(q){return Object.keys(q.need).filter(function(t){return needLeft({need:q.need,prog:q.prog||{}},t)>0;});}
+function outRole(t){var k=ROLE_KEYS.filter(function(r){return ROLES[r].out===t&&!ROLES[r].support;})[0],n=k?ROLES[k].name:t;return /師$/.test(n)?n:n+"人員";}
+function needRoles(q){return needOuts(q).map(outRole).join("、");}
+function missRoles(q){return needOuts(q).filter(function(t){return !G.staff.some(function(s){return ROLES[s.role].out===t&&!ROLES[s.role].support;});}).map(outRole).join("、");}
+/* 期限剩 3 天還做不完：回傳提醒文字，來得及就回傳空字串 */
+function dueWarn(p){
+  var m=missRoles(p),eta=projETA(p),why=m?"公司沒有"+m:p.hold?"專案還在暫停":eta<0?"能做的人都不在":eta>p.left?"照現在的進度要 "+eta+" 天":"";
+  return why?"「"+p.client+"」的"+p.name+"再 "+p.left+" 天到期，"+why+"，會逾期！":"";
+}
 function checkProjects(){
   G.projects.slice().forEach(function(p){
     if(p.phase==="dev"&&projDone(p)>=projTotal(p)-1e-6){
@@ -337,12 +358,21 @@ function finishContract(p){
   checkAch();
 }
 /* ---------- 自家產品 ---------- */
+/* 產品名稱不能重複：上架中、已結束（下架、賣掉、開源、獨立）、開發中、內部創業中的都算 */
+function nameTaken(n){
+  n=String(n).trim().toLowerCase();function same(x){return String(x.name).trim().toLowerCase()===n;}
+  return G.products.some(same)||G.projects.some(function(p){return p.kind==="product"&&same(p);})||G.inno.some(same);
+}
+function uniqueName(n){
+  if(!nameTaken(n))return n;
+  for(var b=n.replace(/ \d+$/,""),i=2;;i++){var e=" "+i,m=b.slice(0,10-e.length)+e;if(!nameTaken(m))return m;}
+}
 function catUnlocked(c){var C=CATS[c];return (!C.res||G.research.done[C.res])&&(!C.stage||G.stage>=C.stage);}
 function productCost(cat,size){return Math.round(PSIZE[size].pts*CATS[cat].pts*(1+G.stage*.1)/10)*10;}
 function startProduct(o){
   var C=CATS[o.cat],pts=productCost(o.cat,o.size),need={};
   Object.keys(C.need).forEach(function(t){need[t]=Math.round(pts*C.need[t]);});
-  var p={id:G.nextPid++,kind:"product",name:(o.name||productName(o.cat)).slice(0,10),cat:o.cat,aud:o.aud,size:o.size,need:need,prog:{},qs:0,qn:0,
+  var p={id:G.nextPid++,kind:"product",name:uniqueName((o.name||productName(o.cat)).slice(0,10)),cat:o.cat,aud:o.aud,size:o.size,need:need,prog:{},qs:0,qn:0,
     phase:"dev",polish:(o.polish||0)+(o.lm==="beta"?7:0),hype:0,started:G.day,bm:o.bm||"std",price:o.price||"mid",sell:o.sell||"quality",dm:o.dm||"own",lm:o.lm||"normal"};
   var D=DEVM[p.dm]||DEVM.own,dc=devmCost(o);Object.keys(need).forEach(function(t){need[t]=Math.round(need[t]*D.pts);});if(dc)addMoney(-dc,"rnd");p.inv=dc;
   if(G.flags.learn){p.learn=1;G.flags.learn--;}
@@ -350,7 +380,7 @@ function startProduct(o){
   HOOK.log("開始開發新產品「"+p.name+"」（"+C.name+"）","");
   return p;
 }
-function expectation(){return 4.05+.3*Math.min(9,G.year-1)+.08*Math.max(0,G.year-10)+(G.month-1)*(G.year>9?.006:.025)+(DIFFS[G.diff].exp||0)+(modeOf().exp||0)+fameExp();}
+function expectation(){return 4.05+.3*Math.min(9,G.year-1)+.08*Math.max(0,G.year-10)+(G.month-1)*(G.year>9?.006:.025)+(DIFFS[G.diff].exp||0)+(modeOf().exp||0)+fameExp()+sty("hope",0);}
 /* 做過好作品的公司，大家的期待也會比較高 */
 function fameExp(){var l=G.products.slice(-6);return l.length<3?0:clamp((sum(l,function(p){return p.score;})/l.length-7.2)*.4,0,.9);}
 function rivalBest(cat){return Math.max.apply(null,G.rivals.map(function(r){return r.str[cat];}));}
@@ -378,7 +408,8 @@ function launchProduct(p){
   G.products.push(L);G.ybest=Math.max(G.ybest||0,score);
   G.stats.products++;G.stats.cats[p.cat]=1;G.stats.bestScore=Math.max(G.stats.bestScore,score);
   G.qp=(G.qp||0)+1;G.qpBest=Math.max(G.qpBest||0,score);
-  G.rep=clamp(G.rep+(score-5.4)*1.3,0,100);
+  var flop=score<5.4?sty("flop",1):1;G.rep=clamp(G.rep+(score-5.4)*1.3*flop,0,100);
+  if(flop>1){G.brand=clamp(G.brand+(score-5.4)*2,0,100);HOOK.log("粉絲對「"+p.name+"」很失望，名聲與知名度下滑","bad");}
   G.buzz=clamp(G.buzz+(score-6)*3,-15,20);
   G.queue.push({type:"launch",pid:L.id,reviews:makeReviews(score,p.cat)});
   HOOK.log("「"+L.name+"」上市！評分 "+score.toFixed(1)+"，首日 "+fmtNum(L.users)+" 位使用者",score>=7?"good":score<5?"bad":"");
@@ -409,13 +440,13 @@ function finishUpdate(p){
 }
 function retireProduct(pid){var L=G.products.filter(function(x){return x.id===pid;})[0];if(L){L.status="retired";L.users=0;L.endY=G.year;L.open=null;memoClear();}}
 var CAMPAIGNS=[{name:"社群廣告",cost:3000,boost:.06,brand:.8},{name:"網紅合作",cost:15000,boost:.14,brand:2.5},{name:"電視廣告",cost:70000,boost:.3,brand:6}];
-function campaignCost(i){return Math.round(CAMPAIGNS[i].cost*(1+G.stage*.35)/100)*100;}
+function campaignCost(i){return Math.round(CAMPAIGNS[i].cost*(1+G.stage*.35)*sty("adcost",1)/100)*100;}
 function runCampaign(pid,i){
   var L=G.products.filter(function(x){return x.id===pid;})[0];if(!L||L.status!=="live")return "";
   var cb=campBlock(i);if(cb)return cb;
   var c=campaignCost(i);if(G.money<c)return "資金不足";
   if(L.camp&&G.day-L.camp<7)return "這週已經辦過活動了";
-  var m=(roomLvSum("media")?1.4+.1*Math.min(4,roomLvSum("media")):1)*mktFatigue(i)*(1+cov("data")*.1);
+  var m=(roomLvSum("media")?1.4+.1*Math.min(4,roomLvSum("media")):1)*mktFatigue(i)*(1+cov("data")*.1)*sty("camp",1);
   addMoney(-c,"mkt");L.camp=G.day;
   var P=potential(L);L.users=Math.round(L.users+P*CAMPAIGNS[i].boost*m);L.hype+=200*(Math.min(3,Math.round(CAMPAIGNS[i].boost*12))||1);campaignDone(L,i);
   G.brand=clamp(G.brand+CAMPAIGNS[i].brand*m,0,100);
@@ -434,7 +465,7 @@ function labRP(){
   var lv=sum(roomsOf("lab"),function(k){return LAB_RP[G.rooms[k].lv];});
   if(!lv)return 0;
   var eng=sum(staffOf("eng").filter(present),function(s){return s.skill;});
-  return lv*(1+eng/450)*(roomLvSum("dev")?1.15:1);
+  return lv*(1+eng/450)*(roomLvSum("dev")?1.15:1)*(G.year===1?sty("rd",1):1);
 }
 function tickResearch(){
   if(G.dow<5)G.research.rp+=labRP();
@@ -479,7 +510,10 @@ function endDay(){
   // 研究、施工
   tickResearch();tickBuild();
   // 外包案期限
-  G.projects.forEach(function(p){if(p.kind==="contract")p.left--;});
+  G.projects.forEach(function(p){
+    if(p.kind!=="contract")return;p.left--;
+    if(p.left===3||p.left===sty("warn",3)){var w=dueWarn(p);if(w){HOOK.log(w,"bad");HOOK.toast("⚠ "+w);HOOK.sfx("error");}}      // left 每天減 1，所以同一個時間點只會提醒一次
+  });
   G.projects.slice().forEach(function(p){
     if(p.kind==="contract"&&p.left<-12){G.projects=G.projects.filter(function(x){return x!==p;});cancelContract(p);G.rep=clamp(G.rep-CSIZE[p.size].rep*1.5,0,100);G.stats.lateC++;HOOK.log("「"+p.client+"」等不下去，取消了"+p.name+"","bad");HOOK.sfx("error");}
     if(p.phase==="polish"){p.polishLeft--;if(p.polishLeft<=0){if(p.kind==="product")launchProduct(p);else finishUpdate(p);}}
@@ -558,15 +592,17 @@ function rivalRelease(){
   r.str[cat]=Math.min(9.6,r.str[cat]+rand(.2,.55));
   G.news.unshift({d:G.day,t:r.name+" 推出新的"+CATS[cat].name+"，評價不錯"});if(G.news.length>20)G.news.pop();
 }
+function rollTrend(){var c=shuffle(CAT_KEYS.filter(function(k){return (CATS[k].stage||0)<=G.stage+1;}));return {hot:c[0],cold:c[1]};}
 function newTrend(){
-  var c=shuffle(CAT_KEYS.filter(function(k){return (CATS[k].stage||0)<=G.stage+1;}));G.trend={hot:c[0],cold:c[1]};
-  G.news.unshift({d:G.day,t:"市場風向：「"+CATS[c[0]].name+"」正夯，「"+CATS[c[1]].name+"」退燒"});if(G.news.length>20)G.news.pop();
+  var n=G.trendNext;G.trend=n&&CATS[n.hot]&&CATS[n.cold]?n:rollTrend();
+  if(sty("see",0))G.trendNext=rollTrend();         // 數據分析師：先決定下一季，介面會顯示出來
+  G.news.unshift({d:G.day,t:"市場風向：「"+CATS[G.trend.hot].name+"」正夯，「"+CATS[G.trend.cold].name+"」退燒"});if(G.news.length>20)G.news.pop();
 }
 
 /* ---------- 每月 ---------- */
 function endMonth(){
   extMonthPre();
-  var wages=monthlyWages(),rent=STAGES[G.stage].rent,up=upkeepMonthly(),perks=perksMonthly(),interest=Math.round(G.loan*loanRate());
+  var wages=monthlyWages(),rent=rentNow(),up=upkeepMonthly(),perks=perksMonthly(),interest=Math.round(G.loan*loanRate());
   addMoney(-wages,"wage");addMoney(-rent,"rent");addMoney(-up,"upkeep");if(perks)addMoney(-perks,"perks");if(interest)addMoney(-interest,"interest");
   var f=G.fin.cur,inc=0,exp=0;
   Object.keys(f).forEach(function(k){if(k==="invest"||!f[k])return;if(f[k]>0)inc+=f[k];else exp-=f[k];});
@@ -596,7 +632,7 @@ function endMonth(){
   checkScenario(true);
   G.queue.push({type:"month"});
 }
-function debtMax(){return modeOf().debt||2;}
+function debtMax(){return (modeOf().debt||2)+sty("debt",0);}
 function endYear(){
   G.staff.forEach(function(s){s.age++;if(s.age>45)s.pot=Math.max(s.skill-2,s.pot-1);});
   G.rivals.forEach(function(r){CAT_KEYS.forEach(function(c){r.str[c]=Math.min(9.6,r.str[c]+.08);});});
@@ -605,13 +641,14 @@ function endYear(){
 }
 
 /* ---------- 公司升級 ---------- */
+function repNow(){return Math.floor(G.rep);}      // 名聲有小數，畫面和升級門檻一律用這個值
 function stageReqs(i){
   var S=STAGES[i];if(!S||!S.req)return [];
   var q=S.req,out=[],rq=modeOf().req||1;
   function need(v){return Math.round(v*rq);}
   function add(t,v,n,f){out.push({t:t,ok:v>=n,v:f?f(v):Math.floor(v)});}
   if(q.staff)out.push({t:"員工 "+need(q.staff)+" 人",ok:G.staff.length>=need(q.staff),v:G.staff.length+" 人"});
-  if(q.rep)out.push({t:"名聲 "+need(q.rep),ok:G.rep>=need(q.rep),v:Math.floor(G.rep)});
+  if(q.rep)out.push({t:"名聲 "+need(q.rep),ok:repNow()>=need(q.rep),v:repNow()});
   if(q.products)out.push({t:"推出 "+q.products+" 款產品",ok:G.stats.products>=q.products,v:G.stats.products+" 款"});
   if(q.revenue)out.push({t:"上月收入 "+fmtMoney(q.revenue*rq),ok:lastIncome()>=q.revenue*rq,v:fmtMoney(lastIncome())});
   if(q.valuation)out.push({t:"估值 "+fmtMoney(q.valuation*rq),ok:valuation()>=q.valuation*rq,v:fmtMoney(valuation())});

@@ -21,7 +21,6 @@ function scoreBadge(v){var c=v>=8?"#4a806c":v>=6.5?"#7aa36a":v>=5?"#c29a4a":"#c0
 function stat2(k,v){return '<div><span>'+k+'</span><b>'+v+'</b></div>';}
 var OUT_COLOR={tech:"#7fb2d8",des:"#e9a0b8",mkt:"#f0a874",sup:"#7cc0a2",sal:"#efc160"};
 var OUT_NAME={tech:"技術",des:"設計",mkt:"行銷",sup:"服務",sal:"業績"};
-function dailyOut(out){return sum(G.staff.filter(function(s){return ROLES[s.role].out===out&&present(s);}),function(s){return staffRate(s)*(480+Math.max(0,HOURS[G.policy.hours].end-1080));});}
 
 /* ---------- 初始化 ---------- */
 UI.init=function(){
@@ -59,8 +58,8 @@ UI.hud=function(){
   $("money").textContent=fmtMoney(G.money);$("statMoney").className="stat"+(G.money<0?" bad":"");
   $("staffN").textContent=G.staff.length;
   $("usersN").textContent=fmtNum(totalUsers());
-  $("stageLabel").textContent=STAGES[G.stage].name.replace("新創工作室","新創");
-  $("rep").textContent=Math.round(G.rep);
+  $("stageLabel").textContent=STAGES[G.stage].name;
+  $("rep").textContent=repNow();
   $("btnPause").textContent=G.paused?"▶":"⏸";$("btnPause").classList.toggle("on",G.paused);
   document.querySelectorAll(".speeds [data-speed]").forEach(function(b){b.classList.toggle("on",!G.paused&&+b.dataset.speed===G.speed);});
   $("btnSound").textContent=G.sound?"聲音開":"聲音關";
@@ -122,12 +121,13 @@ PANELS.home=function(){
 function adviceList(){
   var a=[];
   if(STAGES[G.stage+1]&&!canStageUp())a.push(["good","已經符合升級條件！到「辦公室」升級為"+STAGES[G.stage+1].name+"。"]);
-  if(G.money<monthlyWages()+STAGES[G.stage].rent)a.push(["bad","現金不夠下次發薪（約 "+fmtMoney(monthlyWages()+STAGES[G.stage].rent+upkeepMonthly())+"）。多接案、或到「財務」借錢。"]);
+  if(G.money<monthlyWages()+rentNow())a.push(["bad","現金不夠下次發薪（約 "+fmtMoney(monthlyWages()+rentNow()+upkeepMonthly())+"）。多接案、或到「財務」借錢。"]);
+  ["eng","des"].forEach(function(r){if(!staffOf(r).length)a.push(["warn","公司還沒有"+ROLES[r].name+"，多數外包案和自家產品都要用到。到「員工」的應徵者裡找一位。"]);});
   if(G.idleY.tech>40||G.idleY.des>40)a.push(["warn",(G.idleY.tech>40?"工程師":"設計師")+"昨天有不少時間沒事做。接個案子，或開發新產品。"]);
   if(seatedStaff().some(function(s){return !s.seat;}))a.push(["warn","有人沒有座位，只能窩在大廳，產出大減。蓋或升級辦公區。"]);
   else if(totalSeats()-seatedStaff().length<=0&&G.cands.length)a.push(["","座位都滿了，想再聘人要先擴建辦公區。"]);
   if(!G.stats.products&&G.day>14&&!G.projects.some(function(p){return p.kind==="product";}))a.push(["","外包案只能養活公司，試著開發第一款自家產品吧。"]);
-  if(G.rep<15&&G.day>45)a.push(["warn","名聲偏低（"+Math.round(G.rep)+"）。準時完成外包案、推出高分產品能慢慢累積；評分太低的產品反而會扣名聲。"]);
+  if(G.rep<15&&G.day>45)a.push(["warn","名聲偏低（"+repNow()+"）。準時完成外包案、推出高分產品能慢慢累積；評分太低的產品反而會扣名聲。"]);
   if(!roomsOf("meeting").length&&G.day>7)a.push(["","蓋一間會議室，才能接中型以上的案子。"]);
   if(G.sat<.75&&G.ticketsY>15)a.push(["bad","客服忙不過來（處理率 "+pct(G.sat||0)+"），使用者正在流失。聘客服人員。"]);
   if(G.staff.length&&sum(G.staff,function(s){return s.fat;})/G.staff.length>55)a.push(["warn","大家都很累。減少加班、蓋茶水間或休憩室。"]);
@@ -150,18 +150,11 @@ function projBars(p){
   return Object.keys(p.need).map(function(t){var d=Math.min(p.need[t],p.prog[t]||0);
     return '<div class="pline"><span>'+OUT_NAME[t]+'</span>'+bar(d,p.need[t],OUT_COLOR[t])+'<small>'+fmtNum(d)+"/"+fmtNum(p.need[t])+'</small></div>';}).join("");
 }
-function projETA(p){
-  if(p.phase==="polish")return p.polishLeft;
-  var worst=0,before={};
-  for(var i=0;i<G.projects.length;i++){var q=G.projects[i];if(q===p)break;if(q.phase!=="dev"||q.hold)continue;Object.keys(q.need).forEach(function(t){before[t]=(before[t]||0)+Math.max(0,needLeft(q,t));});}
-  var stuck=false;
-  Object.keys(p.need).forEach(function(t){var left=needLeft(p,t);if(left<=0)return;var o=dailyOut(t);if(o<=0){stuck=true;return;}worst=Math.max(worst,((before[t]||0)+left)/o*7/5);});
-  return stuck?-1:Math.ceil(worst);
-}
+function missWarn(p){var m=missRoles(p);return m?"⚠ 目前沒有"+m+"，這部分的進度不會推進":"";}
 function projMini(p){
   var pc=projTotal(p)?projDone(p)/projTotal(p):0,eta=projETA(p);
   return '<div class="item proj-mini" data-act="tab" data-v="proj"><span class="who"><b>'+projKind(p)+esc(p.kind==="contract"?p.client+"・"+p.name:p.name)+'</b>'+bar(pc,1,p.kind==="contract"?"var(--bar-mid)":"var(--bar-info)")+
-    '<small>'+(p.phase==="polish"?"測試打磨中，"+p.polishLeft+" 天後上市":eta<0?"沒有人能做這項工作！":"預計 "+eta+" 天完成")+(p.kind==="contract"?"・期限 "+(p.left>=0?p.left+" 天":"逾期 "+(-p.left)+" 天"):"")+'</small></span></div>';
+    '<small>'+(p.phase==="polish"?"測試打磨中，"+p.polishLeft+" 天後上市":eta<0?missWarn(p)||"能做的人都不在，暫時沒有進度":"預計 "+eta+" 天完成")+(p.kind==="contract"?"・期限 "+(p.left>=0?p.left+" 天":"逾期 "+(-p.left)+" 天"):"")+'</small></span></div>';
 }
 PANELS.proj=function(){
   var h="";
@@ -171,8 +164,8 @@ PANELS.proj=function(){
       btn("↑","pUp",p.id,"ghost sm",i===0,"提高優先")+btn("↓","pDown",p.id,"ghost sm",i===G.projects.length-1,"降低優先")+btn(p.hold?"繼續":"暫停","pHold",p.id,"ghost sm")+btn("✕","pDrop",p.id,"ghost sm",false,"放棄")+'</span></div>'+
       '<div class="sub">'+(p.kind==="contract"?CSIZE[p.size].name+"案・報酬 "+fmtMoney(p.pay)+"・期限 "+(p.left>=0?"剩 "+p.left+" 天":'<span class="bad-t">逾期 '+(-p.left)+" 天</span>"):
         p.kind==="product"?CATS[p.cat].name+"・"+AUDS[p.aud]+"・"+PSIZE[p.size].name+"・熱度 "+Math.round(p.hype||0):"版本更新")+'</div>'+
-      (p.phase==="polish"?'<p class="sub">開發完成，測試打磨中（'+p.polishLeft+' 天後上市）</p>':projBars(p))+
-      '<div class="sub'+(late||eta<0?" bad-t":"")+'">'+(p.hold?"已暫停":p.phase==="polish"?"":eta<0?"公司裡沒有人能做這項工作":"預計 "+eta+" 天完成"+(late?"，會逾期！":""))+(p.qn?"・品質 "+Math.round(projQuality(p)):"")+'</div></div>';
+      (p.phase==="polish"?'<p class="sub">開發完成，測試打磨中（'+p.polishLeft+' 天後上市）</p>':projBars(p)+(missRoles(p)?'<p class="advice warn">'+missWarn(p)+'</p>':""))+
+      '<div class="sub'+(late||eta<0?" bad-t":"")+'">'+(p.hold?"已暫停":p.phase==="polish"?"":eta<0?missRoles(p)?"做不完":"能做的人都不在，暫時沒有進度":"預計 "+eta+" 天完成"+(late?"，會逾期！":""))+(p.qn?"・品質 "+Math.round(projQuality(p)):"")+'</div></div>';
   }).join("");
   h+=card("進行中的專案（由上往下優先）",(list||'<p class="sub">沒有專案。接案或開發新產品吧。</p>')+'<div class="btnrow">'+btn("開發新產品","newProd","","")+'</div>'+
     '<p class="sub">員工的工作點數會先給排在上面的專案，做完再往下。逾期的外包案報酬會打折，太久會被取消。</p>');
@@ -184,7 +177,7 @@ PANELS.proj=function(){
   }).join("");
   var nextLead=leadCost(0);
   h+=card("外包案邀約",(offers||'<p class="sub">目前沒有新案子。業務人員會帶來更多、更大的案子。</p>')+
-    '<p class="sub">進行中 '+nowC+"/"+cap+" 件・業績點數 "+Math.floor(G.leads)+"（每 "+Math.round(nextLead)+' 點換一個小案子）</p>');
+    '<p class="sub">進行中 '+nowC+"/"+cap+" 件・案源點數 "+Math.floor(G.leads)+"（每 "+Math.round(nextLead)+' 點換一個小案子）</p>');
   return h;
 };
 function projById(id){return G.projects.filter(function(p){return p.id===+id;})[0];}
@@ -194,7 +187,12 @@ ACT.pHold=function(v){var p=projById(v);if(p)p.hold=!p.hold;UI.render();};
 ACT.pDrop=function(v){var p=projById(v);if(!p)return;
   confirmBox("放棄「"+(p.client||p.name)+"」？",p.kind==="contract"?"中途放棄外包案會傷害名聲。":"已經投入的工作會白費。",function(){
     G.projects=G.projects.filter(function(x){return x!==p;});if(p.kind==="contract")G.rep=clamp(G.rep-CSIZE[p.size].rep,0,100);UI.render();});};
-ACT.acceptO=function(v){var e=acceptOffer(+v);if(e){toast(e);sfx("error");}else sfx("cash");UI.render();};
+/* 缺職位的案子要先確認；不缺就直接做。4%、12 天、1.5 倍寫在 core.js 的 finishContract 與 endDay，改規則時這裡要一起改 */
+function askMissing(o,go){
+  var m=o?missRoles(o):"",r=o?CSIZE[o.size].rep:0;if(!m)return go();
+  confirmBox("沒有"+m+"，還要接嗎？","「"+o.client+"」的"+o.name+"需要"+needRoles(o)+"，公司目前沒有"+m+"，這部分的進度不會推進。逾期後報酬每天少 4%，也會扣名聲；逾期超過 12 天客戶會取消，拿不到錢、名聲 −"+(r*1.5).toFixed(1)+"。中途放棄名聲 −"+r.toFixed(1)+"。",go);
+}
+ACT.acceptO=function(v){askMissing(G.offers.filter(function(x){return x.id===+v;})[0],function(){var e=acceptOffer(+v);if(e){toast(e);sfx("error");}else sfx("cash");UI.render();});};
 ACT.declineO=function(v){declineOffer(+v);UI.render();};
 
 /* ---------- 新產品視窗 ---------- */
@@ -213,10 +211,11 @@ UI.renderNewProduct=function(){
   var sizes=PSIZE.map(function(S,i){var lock=S.stage&&G.stage<S.stage,pts=productCost(o.cat,i),days=estDays(o.cat,i);
     return '<button type="button" class="'+(i===o.size?"on":"")+'" data-act="npSize" data-v="'+i+'"'+(lock?" disabled":"")+'>'+S.name+'<small>'+(lock?STAGES[S.stage].name+"起":fmtNum(pts)+" 點・約 "+(days<0?"?":days)+" 天")+'</small></button>';}).join("");
   var pol=[0,5,10].map(function(d){return '<button type="button" class="'+(d===o.polish?"on":"")+'" data-act="npPol" data-v="'+d+'">'+(d?"測試 "+d+" 天":"直接上市")+'<small>'+(d===10?"評分 +0.45":d===5?"評分 +0.25":"最快")+'</small></button>';}).join("");
-  var rb=rivalTop(o.cat),tr=G.trend&&G.trend.hot===o.cat?'<span class="good-t">正夯！市場 +35%</span>':G.trend&&G.trend.cold===o.cat?'<span class="bad-t">退燒中，市場 −25%</span>':"市場平穩";
+  var rb=rivalTop(o.cat),tr=G.trend&&G.trend.hot===o.cat?'<span class="good-t">正夯！市場 +35%</span>':G.trend&&G.trend.cold===o.cat?'<span class="bad-t">退燒中，市場 −25%</span>':"市場平穩",nx=sty("see",0)&&G.trendNext;
+  if(nx&&(nx.hot===o.cat||nx.cold===o.cat))tr+=nx.hot===o.cat?'・<span class="good-t">下一季會正夯</span>':'・<span class="bad-t">下一季會退燒</span>';
   var team=avgTeamSkill();
   $("productBody").innerHTML='<div class="kicker">新產品企劃</div><h1 id="prodTitle" style="font-size:25px">要做什麼產品？</h1>'+
-    '<label class="name-row">產品名稱<input id="npName" type="text" maxlength="10" value="'+esc(o.name)+'" autocomplete="off"><button type="button" class="btn ghost sm" data-act="npRand" style="margin:0">換一個</button></label>'+
+    '<label class="name-row">產品名稱<input id="npName" type="text" maxlength="10" value="'+esc(o.name)+'" autocomplete="off"><button type="button" class="btn ghost sm" data-act="npRand" style="margin:0">換一個</button></label><p class="sub bad-t" id="npDup" role="status" hidden></p>'+
     '<div class="mini strong">類型</div><div class="spec-grid np-cats">'+cats+'</div>'+
     '<div class="mini strong">目標客群</div><div class="diff seg4">'+auds+'</div>'+
     '<div class="mini strong">規模</div><div class="diff seg4">'+sizes+'</div>'+
@@ -225,7 +224,8 @@ UI.renderNewProduct=function(){
       tr+'・對手最強：'+esc(rb.name)+"（"+rb.str[o.cat].toFixed(1)+' 分）<br>團隊平均能力 '+Math.round(team)+'，預估評分約 <b>'+estScore(o).toFixed(1)+'</b>（實際看誰來做、累不累）。<br>'+
       (C.load?'這是線上服務，使用者多了要有機房，不然要付雲端費。':'')+'</div>';
   $("productFoot").innerHTML=btn("取消","npCancel","","ghost")+'<button class="big-btn" data-act="npGo">開始開發</button>';
-  $("npName").oninput=function(){o.name=$("npName").value;};
+  function dup(){var b=nameTaken(o.name);$("npDup").hidden=!b;$("npDup").textContent=b?"已經有產品叫這個名字了，請換一個。":"";}
+  $("npName").oninput=function(){o.name=$("npName").value;dup();};dup();
 };
 function avgTeamSkill(){var l=G.staff.filter(function(s){return s.role==="eng"||s.role==="des";});return l.length?sum(l,function(s){return s.skill;})/l.length:30;}
 function estScore(o){
@@ -245,6 +245,7 @@ ACT.npRand=function(){UI.np.name=productName(UI.np.cat);UI.renderNewProduct();};
 ACT.npCancel=function(){closeOverlay("productOverlay");};
 ACT.npGo=function(){
   var o=UI.np;o.name=($("npName").value||"").trim()||productName(o.cat);
+  if(nameTaken(o.name)){toast("已經有產品叫「"+o.name+"」了，請換一個名字");sfx("error");$("npName").focus();return;}
   startProduct(o);closeOverlay("productOverlay");sfx("build");toast("「"+o.name+"」開始開發！");UI.setTab("proj");
 };
 
@@ -402,7 +403,7 @@ PANELS.office=function(){
     var name=r?ROOMS[r.type].name+(r.type==="boss"?"":" Lv"+(r.build?r.build.to:r.lv)):"空房間"+(isBigPlot(k)?"（大）":"（小）");
     var sub=r?(r.build?"裝修中，剩 "+r.build.left+" 天":r.type==="boss"?"":roomEffect(k)):"點一下選要蓋什麼";
     return '<div class="item link" data-act="focusRoom" data-v="'+k+'"><span class="ic" style="background:'+(r?ROOMS[r.type].tone:"#f6efe2")+'">'+(r?icon(ROOMS[r.type].ic):"+")+'</span><span class="who"><b>'+name+'</b><small>'+sub+'</small></span></div>';}).join("");
-  h+=card("房間",'<p class="sub">房租每月 '+fmtMoney(STAGES[G.stage].rent)+"・房間維護每月 "+fmtMoney(upkeepMonthly())+"・座位 "+totalSeats()+'</p>'+rows);
+  h+=card("房間",'<p class="sub">房租每月 '+fmtMoney(rentNow())+"・房間維護每月 "+fmtMoney(upkeepMonthly())+"・座位 "+totalSeats()+'</p>'+rows);
   return h;
 };
 ACT.stageUp=function(){var e=stageUp();if(e){toast(e);sfx("error");}UI.render();};
@@ -425,7 +426,7 @@ PANELS.money=function(){
   var h=card("每月收支",G.hist.length>1?finChart(G.hist.slice(-12)):'<p class="sub">過一兩個月就會有圖表。</p>');
   var f=G.fin.last,keys=Object.keys(f);
   if(G.lastReport)h+=card("上個月帳目（"+G.lastReport.m+" 月）",finTable(f));
-  h+=card("這個月到目前",finTable(G.fin.cur)+'<p class="sub">月底還要付：薪水 '+fmtMoney(monthlyWages())+"、房租 "+fmtMoney(STAGES[G.stage].rent)+"、維護 "+fmtMoney(upkeepMonthly())+(perksMonthly()?"、福利 "+fmtMoney(perksMonthly()):"")+(G.loan?"、利息約 "+fmtMoney(G.loan*loanRate()):"")+'</p>');
+  h+=card("這個月到目前",finTable(G.fin.cur)+'<p class="sub">月底還要付：薪水 '+fmtMoney(monthlyWages())+"、房租 "+fmtMoney(rentNow())+"、維護 "+fmtMoney(upkeepMonthly())+(perksMonthly()?"、福利 "+fmtMoney(perksMonthly()):"")+(G.loan?"、利息約 "+fmtMoney(G.loan*loanRate()):"")+'</p>');
   h+=card("銀行貸款",'<p class="sub">目前借款 '+fmtMoney(G.loan)+" / 額度 "+fmtMoney(G.loanMax)+"・信用評等 "+creditOf()+"・月利率 "+(loanRate()*100).toFixed(2)+"%</p>"+
     '<div class="btnrow">'+[10000,50000,200000,1000000,5000000].filter(function(v){return v>=G.loanMax/60;}).filter(function(v){return v<=G.loanMax;}).map(function(v){return btn("借 "+fmtMoney(v),"loan",v,"ghost sm",G.loan+v>G.loanMax);}).join("")+
     btn("還 "+fmtMoney(Math.min(G.loan,Math.max(10000,Math.round(G.loan/2/1000)*1000))),"repay",Math.min(G.loan,Math.max(10000,Math.round(G.loan/2/1000)*1000)),"ghost sm",!G.loan||G.money<Math.min(G.loan,10000))+'</div>'+
@@ -462,7 +463,7 @@ ACT.repay=function(v){var e=repayLoan(+v);if(e)toast(e);else toast("還款 "+fmt
 
 /* ---------- 市場 ---------- */
 PANELS.market=function(){
-  var h=card("市場風向",G.trend?'<p><span class="tag good-tag">正夯</span> '+CATS[G.trend.hot].name+'　<span class="tag bad-tag">退燒</span> '+CATS[G.trend.cold].name+'</p><p class="sub">每季換一次。正夯的類別市場大 35%，退燒的小 25%。市場期待（平均水準）目前約 '+expectation().toFixed(1)+' 分。</p>':"");
+  var h=card("市場風向",G.trend?'<p><span class="tag good-tag">正夯</span> '+CATS[G.trend.hot].name+'　<span class="tag bad-tag">退燒</span> '+CATS[G.trend.cold].name+'</p><p class="sub">每季換一次。正夯的類別市場大 35%，退燒的小 25%。市場期待（平均水準）目前約 '+expectation().toFixed(1)+' 分。</p>'+(sty("see",0)&&G.trendNext?'<p class="sub">數據預測下一季：<b>'+CATS[G.trendNext.hot].name+'</b> 會正夯，<b>'+CATS[G.trendNext.cold].name+'</b> 會退燒。</p>':""):"");
   var rows=CAT_KEYS.map(function(c){var mine=G.products.filter(function(p){return p.status==="live"&&p.cat===c;}),best=mine.length?Math.max.apply(null,mine.map(function(p){return p.score;})):0,rb=rivalTop(c);
     return '<tr><td>'+CATS[c].name+(catLockReason(c)?' <small>🔒</small>':"")+'</td><td>'+(best?best.toFixed(1):"—")+'</td><td>'+rb.str[c].toFixed(1)+'<small> '+esc(rb.name)+'</small></td><td>'+fmtNum(sum(mine,function(p){return p.users;}))+'</td></tr>';}).join("");
   h+=card("各類產品",'<table class="lt"><tr><th>類型</th><th>我們</th><th>對手最強</th><th>使用者</th></tr>'+rows+'</table>');
@@ -547,7 +548,7 @@ UI.menu=function(view){
   var h="",started=G&&G.started&&!G.over;
   if(view==="main"){
     var a=slotInfo("auto");
-    h='<div class="title-logo"><span class="cross" style="background:var(--accent-soft);color:#d98a52">'+icon("logo")+'</span><h1>晴光小公司</h1><p>從三人工作室到百年傳奇企業</p></div><div class="menu-list">'+
+    h=(started?"":'<img class="cover" src="assets/cover.webp" width="1344" height="1792" alt="遊戲封面：夕陽下，提著公事包的年輕人站在一棟老舊紅磚樓前">')+'<div class="title-logo"><span class="cross" style="background:var(--accent-soft);color:#d98a52">'+icon("logo")+'</span><h1>晴光小公司</h1><p>從三人工作室到百年傳奇企業</p></div><div class="menu-list">'+
       (started?'<button class="menu-btn primary" data-act="menuClose">繼續經營<small>'+esc(G.name)+"・第 "+G.year+" 年 "+G.month+' 月</small></button>':"")+
       (!started&&a?'<button class="menu-btn primary" data-act="menuCont">繼續上次進度<small>'+esc(a.name)+"・第 "+a.year+" 年 "+a.month+' 月</small></button>':"")+
       '<button class="menu-btn'+(started||a?"":" primary")+'" data-act="newGame">新遊戲<small>成立一間新公司</small></button>'+
@@ -580,7 +581,7 @@ UI.menu=function(view){
   }
   else if(UI.VIEWS[view])h=UI.VIEWS[view](started);
   $("menuBody").innerHTML=h;UI.menuNow=view;
-  document.querySelector(".menu-sheet").classList.toggle("is-main",view==="main");
+  document.querySelector(".menu-sheet").classList.toggle("is-main",view==="main");document.querySelector(".menu-sheet").classList.toggle("has-cover",view==="main"&&!started);
   $("menuBody").querySelectorAll("[data-set]").forEach(function(inp){inp.oninput=function(){SETTINGS[inp.dataset.set]=+inp.value;inp.nextElementSibling.textContent=Math.round(inp.value*100);saveSettings();applyVolume();};});
   openOverlay("menuOverlay");
 };
@@ -605,9 +606,9 @@ function afterLoad(){
 UI.startScreen=function(){
   var sel={color:"sun",style:"tech",diff:"normal"};
   $("colorRow").innerHTML=BRAND_COLORS.map(function(k){return '<button type="button" data-color="'+k.id+'" aria-label="'+k.name+'" title="'+k.name+'" style="background:'+k.c+'"'+(k.id===sel.color?' class="on"':'')+'></button>';}).join("");
-  var tones=["#bcd6ea","#f3cdd9","#f4dea4","#f6cfb0","#c3e3d3"];
-  $("styleGrid").innerHTML=Object.keys(START_STYLES).map(function(k,i){var s=START_STYLES[k];return '<button type="button" class="spec-card'+(k===sel.style?" on":"")+'" data-style="'+k+'"><span class="ic" style="background:'+tones[i]+'">'+icon(s.ic)+'</span><b>'+s.name+'</b><small>'+s.pro+'</small></button>';}).join("");
-  function detail(){var s=START_STYLES[sel.style];$("styleDetail").innerHTML="<b>"+s.name+"</b>："+s.d+"開局團隊："+s.team.map(function(r){return ROLES[r].name;}).join("、")+'<br><span class="pro">優點：'+s.pro+'</span>　<span class="con">缺點：'+s.con+'</span>';}
+  var tones=["#bcd6ea","#f3cdd9","#f4dea4","#f6cfb0","#c3e3d3","#cfe0f2","#e6e0c8","#f3dfa6","#d9d0ea","#f6c9d2"];
+  $("styleGrid").innerHTML=Object.keys(START_STYLES).map(function(k,i){var s=START_STYLES[k];return '<button type="button" class="spec-card'+(k===sel.style?" on":"")+'" data-style="'+k+'"><span class="ic" style="background:'+tones[i]+'">'+icon(s.ic)+'</span><b>'+s.name+'</b><small>'+(s.tag||s.pro)+'</small></button>';}).join("");
+  function detail(){var s=START_STYLES[sel.style];$("styleDetail").innerHTML="<b>"+s.name+"</b>："+s.d+"開局團隊："+s.team.map(function(r){return ROLES[r].name;}).join("、")+'<br><span class="pro">優點：'+s.pro+'</span>'+(s.tag?"<br>":"　")+'<span class="con">缺點：'+s.con+'</span>';}
   detail();
   $("colorRow").onclick=function(e){var b=e.target.closest("[data-color]");if(!b)return;sel.color=b.dataset.color;$("colorRow").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});};
   $("styleGrid").onclick=function(e){var b=e.target.closest("[data-style]");if(!b)return;sel.style=b.dataset.style;$("styleGrid").querySelectorAll(".spec-card").forEach(function(x){x.classList.toggle("on",x===b);});detail();};

@@ -19,7 +19,8 @@ PANELS.goal=function(){
       card("結局圖鑑 "+Object.keys(L.ends).length+"/"+ENDINGS.length,ENDINGS.map(function(e){var on=L.ends[e.id];return '<div class="ach'+(on?" got":"")+'"><b>'+(on?"★ ":"")+e.name+'</b><small>'+e.d+(on?"・達成 "+on+" 次":"")+'</small></div>';}).join(""));
   }
   var y=card("年度目標",G.yearGoals.map(function(o){var q=yearProgress(o),f=o.k==="yinc"?fmtMoney:o.k==="yscore"?function(n){return (+n).toFixed(1);}:fmtNum;return '<div class="item'+(o.done?" done":"")+'"><span class="who"><b>'+(o.done?"✓ ":"")+esc(o.t)+'</b><small>'+f(q[0])+"/"+f(q[1])+'</small>'+bar(o.done?1:q[0],o.done?1:q[1],o.done?"var(--bar-good)":"var(--bar-info)")+'</span><span class="price">'+fmtMoney(o.cash)+'</span></div>';}).join("")+sub("每年一月更新。達成會有獎金和名聲。"));
-  return v+y+p.filter(function(x){return x.indexOf("ach-grid")<0;}).join("").replace(v,"");
+  var B=START_STYLES[G.style],bg=B?card("創辦人背景："+B.name,'<p class="good-t">'+B.pro+'</p><p class="bad-t">'+B.con+'</p>'):"";
+  return v+y+p.filter(function(x){return x.indexOf("ach-grid")<0;}).join("").replace(v,"")+bg;
 };
 ACT.achF=function(v){UI.achF=v;UI.render();};
 ACT.retire=function(){confirmBox("創辦人退休？","這一局會結算，公司交給 "+G.heir.name+"。之後可以選擇由接班人繼續經營。",function(){retireFounder();UI.render();});};

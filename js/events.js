@@ -16,6 +16,16 @@ var EVENTS=[
     return {title:r.name+" 想挖角",text:r.name+" 開出更高的薪水，想挖走你的"+ROLES[s.role].name+" "+s.name+"（能力 "+s.skill+"）。"+(loyal?"不過他對公司很死忠。":easy?"他本來就常換工作……":""),
      choices:[{t:"加薪留人",sub:"月薪 +"+fmtMoney(amt),fn:function(){s.wage+=amt;s.mor=clamp(s.mor+10,0,100);return s.name+" 決定留下來";}},
       {t:"相信他會留下",sub:loyal?"死忠員工不會走":"可能會失去他",fn:function(){if(!loyal&&chance(easy?.8:s.mor<60?.6:.3)){leaveCompany(s,"跳槽到 "+r.name);return s.name+" 跳槽到 "+r.name+" 了";}s.mor=clamp(s.mor+5,0,100);return s.name+" 拒絕了對方";}}]};}},
+  {id:"excoPoach",w:2,cond:function(){return !!excoRival()&&G.day>20&&G.staff.some(function(s){return s.skill>=38&&!has(s,"loyal");});},
+   make:function(){var s=topStaff(function(x){return x.skill>=38&&!has(x,"loyal");}),r=excoRival(),amt=Math.round(s.wage*.15/50)*50||50;
+    return {title:"老東家來挖角",text:r.name+" 還記得你帶走客戶的事，私下找上 "+s.name+"（"+ROLES[s.role].name+"，能力 "+s.skill+"），開出更高的薪水。",
+     choices:[{t:"加薪留人",sub:"月薪 +"+fmtMoney(amt)+"，士氣 +",fn:function(){s.wage+=amt;s.mor=clamp(s.mor+8,0,100);return s.name+" 決定留下來";}},
+      {t:"聊聊一起創業的初衷",sub:"士氣 60 以上比較留得住",fn:function(){if(chance(s.mor<60?.55:.2)){leaveCompany(s,"回到 "+r.name);return s.name+" 回老東家去了";}s.mor=clamp(s.mor+4,0,100);return s.name+" 說想看看你們能走多遠";}}]};}},
+  {id:"excoCut",w:2,cond:function(){return !!excoRival()&&G.day>20&&G.projects.some(function(p){return p.kind==="contract"&&p.left>2;});},
+   make:function(){var p=G.projects.filter(function(x){return x.kind==="contract"&&x.left>2;}).sort(function(a,b){return b.pay-a.pay;})[0],r=excoRival(),np=Math.round(p.pay*.85/10)*10;
+    return {title:"老東家削價搶案",text:r.name+" 找上「"+p.client+"」，說同樣的"+p.name+"可以做得更便宜。",
+     choices:[{t:"跟著降價",sub:"這個案子的報酬 "+fmtMoney(p.pay)+" → "+fmtMoney(np),fn:function(){p.pay=np;return "客戶留下來了";}},
+      {t:"維持原價，用品質說話",sub:"三成機率被搶走，沒搶走的話名聲 +1",fn:function(){if(chance(.3)){G.projects=G.projects.filter(function(x){return x!==p;});if(p.got)addMoney(-p.got,"contract");return "「"+p.client+"」改找 "+r.name+" 了"+(p.got?"，已收的 "+fmtMoney(p.got)+" 也退還了":"");}G.rep=clamp(G.rep+1,0,100);return "「"+p.client+"」還是選擇你們";}}]};}},
   {id:"angel",w:1,cond:function(){return G.stage<=1&&G.equity>.8&&G.day>90&&!G.flags.angel;},
    make:function(){var v=Math.max(300000,valuation()),amt=Math.round(v*.17/1000)*1000,share=.15;
     return {title:"天使投資人來敲門",text:"一位知名天使投資人很看好「"+G.name+"」，願意投資 "+fmtMoney(amt)+"，換取 15% 股份。",
@@ -110,7 +120,7 @@ function maybeEvent(){
   if(G.day-(G.lastEv||-99)<4||!chance(.1*(modeOf().ev||1)))return;
   var list=EVENTS.filter(function(e){return G.day-(G.evCool[e.id]||-999)>=50&&e.cond();});
   if(!list.length)return;
-  var e=wpick(list,function(x){return x.w;}),ev=e.make();if(!ev)return;
+  var e=wpick(list,function(x){return x.w*(x.id==="viral"?sty("viral",1):1);}),ev=e.make();if(!ev)return;
   G.evCool[e.id]=G.day;G.lastEv=G.day;
   G.queue.push({type:"event",ev:ev});
 }

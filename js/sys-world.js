@@ -46,7 +46,7 @@ function gevAnswer(e){
   return "";
 }
 function upkeepMult(){
-  var g=G.gev;return (1-Math.min(.36,roomLvSum("solar")*.06))*(G.posi==="cost"?.9:1)*(G.progs.lean?.92:1)*(ROLE_KEYS.some(function(r){return G.dgoal[r]==="cost";})?.96:1)*(gevOn("energy")?(g.mit==="save"?1.22:1.5):1)*(G.season==="s_green"?1.2:1)*(modeOf().cost||1)*modFactor("cost");
+  var g=G.gev;return sty("fix",1)*(1-Math.min(.36,roomLvSum("solar")*.06))*(G.posi==="cost"?.9:1)*(G.progs.lean?.92:1)*(ROLE_KEYS.some(function(r){return G.dgoal[r]==="cost";})?.96:1)*(gevOn("energy")?(g.mit==="save"?1.22:1.5):1)*(G.season==="s_green"?1.2:1)*(modeOf().cost||1)*modFactor("cost");
 }
 
 /* ================= 法規 ================= */
@@ -264,8 +264,8 @@ function creditOf(){
   var v=0,inc=avgRevenue3(),p=profitAvg();if(p>0)v+=2;if(G.money>inc*.5&&G.money>0)v+=1;if(G.loan<=inc*1.5)v+=1;else if(G.loan>inc*4+20000)v-=2;if(G.debtMonths)v-=2;if(cov("fin")>.6)v+=1;if(G.stock)v+=1;
   return v>=5?"A+":v>=4?"A":v>=2?"B":v>=0?"C":"D";
 }
-function loanRate(){return .012*({"A+":.6,A:.75,B:1,C:1.2,D:1.5}[creditOf()])*(1-cov("fin")*.2)*(G.posi==="acq"?1.1:1)/Math.pow(ECON[G.econ.k].fund,.4);}
-function taxRate(){return COUNTRIES.tw.tax*(1-cov("fin")*.2)*(modeOf().tax||1);}
+function loanRate(){return .012*({"A+":.6,A:.75,B:1,C:1.2,D:1.5}[creditOf()])*(1-cov("fin")*.2)*(G.posi==="acq"?1.1:1)*sty("loan",1)/Math.pow(ECON[G.econ.k].fund,.4);}
+function taxRate(){return COUNTRIES.tw.tax*(1-cov("fin")*.2)*(modeOf().tax||1)*sty("tax",1);}
 /* 現金流預測：以近三個月平均為基準，加上已知的應收與維護合約，保守時打折 */
 function forecast(n,mult){var p=profitAvg()*(mult||1),r=sum(G.recv,function(x){return x.v;});return G.money+r+p*n;}
 function runway(){var p=profitAvg();return p<0&&G.money>0?G.money/-p:p<0?0:99;}
@@ -368,7 +368,7 @@ function acquireCo(id,sub){
   G.integ=clamp(G.integ+m.gap*.14*(1-cov("law")*.25)*(1-cov("hrs")*.25)*(G.posi==="acq"?.7:1),0,30);
   if(m.type==="talent")for(var i=0;i<m.staff;i++){var s=newStaff(pick(["eng","eng","des","mkt","pm"].filter(function(r){return openRoles().indexOf(r)>=0;})),clamp(candBase()+irand(8,20),35,92));s.hired=G.day;s.mor=60;G.staff.push(s);}
   if(m.type==="tech"){G.research.rp+=Math.round(80+m.price/60000);G.patents.push({k:"ma"+m.id,name:m.name+"核心技術",q:irand(2,5),st:"own",lic:false,y:G.year});}
-  if(m.type==="market"||m.type==="pivot"){var C=CATS[m.cat],L={id:G.nextPid++,name:m.name.slice(0,4)+pick(PNAME_B[m.cat]),cat:m.cat,aud:"work",size:1,score:Math.round(clamp(expectation()+1.9+rand(0,.9),5,9)*10)/10,users:0,fresh:80,launched:G.day,rev:0,revM:0,hype:200,updates:1,status:"live",peak:0,quality:60};fillProduct(L);L.debt=irand(25,50);G.products.push(L);L.users=Math.round(potential(L)*.7);L.peak=L.users;G.stats.cats[m.cat]=1;if(m.type==="pivot"&&C.res&&!done(C.res)){G.research.done[C.res]=true;HOOK.log("因為併購，直接得到「"+RESEARCH[C.res].name+"」技術","good");}}
+  if(m.type==="market"||m.type==="pivot"){var C=CATS[m.cat],L={id:G.nextPid++,name:uniqueName(m.name.slice(0,4)+pick(PNAME_B[m.cat])),cat:m.cat,aud:"work",size:1,score:Math.round(clamp(expectation()+1.9+rand(0,.9),5,9)*10)/10,users:0,fresh:80,launched:G.day,rev:0,revM:0,hype:200,updates:1,status:"live",peak:0,quality:60};fillProduct(L);L.debt=irand(25,50);G.products.push(L);L.users=Math.round(potential(L)*.7);L.peak=L.users;G.stats.cats[m.cat]=1;if(m.type==="pivot"&&C.res&&!done(C.res)){G.research.done[C.res]=true;HOOK.log("因為併購，直接得到「"+RESEARCH[C.res].name+"」技術","good");}}
   if(m.type==="channel"){G.brand=clamp(G.brand+6,0,100);worldList().forEach(function(c){G.world[c].brand=clamp(G.world[c].brand+8,0,100);});G.sup.alt=G.sup.alt||SUPPLIERS[1].id;}
   if(m.type==="defend")G.rivals.forEach(function(r){r.str[m.cat]=Math.max(4,r.str[m.cat]-.35);r.rel=clamp((r.rel||0)-5,-100,100);});
   chron("併購 "+m.name+"（"+MATYPE[m.type].name+"），"+fmtMoney(m.price),"deal");assignSeats();return "";

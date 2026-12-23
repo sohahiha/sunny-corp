@@ -1,5 +1,5 @@
 /* 模擬用的機器人玩家：不是最佳解，只求像個正常玩家 */
-function botCosts(){return monthlyWages()+STAGES[G.stage].rent+upkeepMonthly()+perksMonthly();}
+function botCosts(){return monthlyWages()+rentNow()+upkeepMonthly()+perksMonthly();}
 function botDailyOut(out){return sum(G.staff.filter(function(s){return ROLES[s.role].out===out&&present(s);}),function(s){return staffRate(s)*480;});}
 function botBacklog(out){return sum(G.projects,function(p){return Math.max(0,needLeft(p,out));});}
 function botEmptyPlot(type){

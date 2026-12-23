@@ -1,9 +1,13 @@
 # 晴光小公司
 
+<p align="center"><a href="https://sohahiha.github.io/sunny-corp/"><img src="assets/cover.webp" width="420" alt="遊戲封面"></a></p>
+
+<p align="center"><b><a href="https://sohahiha.github.io/sunny-corp/">▶ 線上直接玩</a></b></p>
+
 從三人工作室到百年傳奇企業的 2D 公司經營遊戲。做了哪些功能，看 `已完成功能.md`；房間、樓層和據點怎麼蓋，看 `建築發展建造.md`。
 
 ## 怎麼開始
-雙擊 `index.html`，用瀏覽器（Chrome / Edge）打開就能玩，不用安裝。
+直接玩線上版：<https://sohahiha.github.io/sunny-corp/>。也可以下載後雙擊 `index.html`，用瀏覽器（Chrome / Edge）打開就能玩，不用安裝。
 字型從網路載入，離線時會換成系統字型，但遊戲照常運作。
 
 ## 玩法
