@@ -1,0 +1,70 @@
+/* ================= 2.0 新介面：小頁籤、選單、世界地圖、佈置、拍照、無障礙設定 ================= */
+.px-ui header #btnFind{padding:0 3px 2px;min-width:38px;justify-content:center} .px-ui header #btnFind :is(img,.px-ico,.icon,span){width:20px!important;height:20px!important;padding:0;box-shadow:none;background-color:transparent;border:0}
+@media (max-width:1420px) and (min-width:861px){.px-ui header .hbtn:is(#btnSound,#btnMenu){font-size:0;gap:0;padding:0 5px 2px} .px-ui header .hud{gap:6px}}
+/* 功能列有 13 個分頁，高度不夠時縮小 */
+@media (min-width:861px){
+  .px-demo nav.tools,.px-ui nav.tools{overflow-y:auto;scrollbar-width:none}
+  .px-ui.px-demo nav.tools button,.px-ui nav.tools button{flex:0 0 auto}
+}
+@media (max-height:900px) and (min-width:861px){.px-demo.px-demo nav.tools button{min-height:0;flex:1 1 0;padding:3px 0 4px;gap:1px} .px-demo.px-demo nav.tools button .px-ico{width:22px;height:22px}}
+@media (max-height:640px) and (min-width:861px){.px-demo.px-demo nav.tools button .px-ico{width:16px;height:16px} .px-demo.px-demo nav.tools button{font-size:12px}}
+.px-ui :is(aside.side,.sheet) .vseg{display:flex;flex-wrap:wrap} .px-ui :is(aside.side,.sheet) .vseg button{flex:1 1 auto;min-width:54px}
+.px-ui .world-chips{margin:0 2px 8px!important} .px-ui .world-chips .tag{border:0;font-family:inherit;cursor:default;background:#fdeec6} .px-ui .world-chips button.tag{cursor:pointer} .px-ui .world-chips button.tag:hover{background:#fde0a0}
+.px-ui .tag.bad-tag{background:#f4c4bc}
+.good-t{color:#23602c} .bad-t{color:#9a2f33} .warn-t{color:#85440c}
+.px-ui .adv .adv-who{display:block;width:fit-content;color:#fff;background:#6b4a2e;padding:0 6px;font-weight:700} .px-ui .adv.lv2 .adv-who{background:#b5601f} .px-ui .adv.lv3 .adv-who{background:#b3383a}
+.px-ui .adv .who small{display:block}
+.frow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:14px;font-weight:500} .frow>.psel{flex:1 1 130px;min-width:0}
+.psel{min-height:38px;border:2px solid var(--ui-edge,#3b2417);background:#fffaf0;color:var(--ui-ink,#3b2417);font:500 14px var(--ui-font,sans-serif);padding:4px 6px;border-radius:0;box-shadow:inset 0 2px 0 0 #e6cf9f}
+.psel:focus-visible,.code:focus-visible,.chk input:focus-visible{outline:2px solid #2f6fb0;outline-offset:1px}
+.chk{display:flex;align-items:center;gap:10px;padding:7px 2px;font-weight:700;font-size:14.5px;cursor:pointer;min-height:40px} .chk small{display:block;font-weight:500;color:var(--ui-sub,#6b4a2e);font-size:12.5px} .chk input{width:20px;height:20px;accent-color:#37793f;flex:none}
+.axis{margin:0 0 10px} .axis>div:first-child{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ui-sub)} .axis b{color:var(--ui-ink)}
+.axis-bar{position:relative;height:12px;background:#f7e6c8;box-shadow:0 0 0 2px var(--ui-edge),inset 0 -2px 0 0 #e6cd9d;margin:4px 2px} .axis-bar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:#cc9a5e} .axis-bar i{position:absolute;top:-3px;width:10px;height:18px;margin-left:-5px;background:#e97b34;border:2px solid var(--ui-edge)}
+.tscroll{overflow-x:auto} .tscroll table{min-width:100%} .tscroll th,.tscroll td{white-space:nowrap}
+.spark{width:100%;height:74px;background:#fffaf0;box-shadow:0 0 0 2px var(--ui-edge);margin:4px 2px 0;width:calc(100% - 4px)}
+.px-ui :is(aside.side,.sheet) .btnrow{display:flex;flex-wrap:wrap}
+.px-ui :is(aside.side,.sheet) .seg-bar{min-width:0}
+.px-ui .item .who small br+span{display:inline}
+/* 世界地圖 */
+.mapbtn{display:block;width:100%;border:2px solid var(--ui-edge);padding:0;background:#8fc3e6;cursor:pointer;margin:2px 0 10px} .mapbtn canvas,#bigMap{display:block;width:100%;height:auto;image-rendering:pixelated} .mapbtn:focus-visible{outline:2px solid #2f6fb0;outline-offset:2px}
+#bigMap{border:2px solid var(--ui-edge);cursor:pointer;margin:8px 0}
+.px-ui .sheet.wide{max-width:980px} .ctry-row button{flex:0 0 auto!important;padding-left:4px!important;padding-right:4px!important}
+.dlg-h2{font-size:20px;margin:10px 0 6px;font-weight:900} .dlg-h2 small{font-size:13px;font-weight:500;margin-left:10px;color:var(--ui-sub)}
+.sky{display:block;width:100%;height:96px;object-fit:cover;image-rendering:pixelated;border:2px solid var(--ui-edge);margin:4px 0 8px}
+/* 佈置 */
+.deco-grid,.deco-now{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:8px 0}
+.deco-cell{border:2px solid var(--ui-edge);background:#fffaf0;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font:500 13px var(--ui-font);color:var(--ui-ink);cursor:pointer;min-height:116px;box-shadow:inset 0 -4px 0 0 #ecd9b0} .deco-cell:hover{background:#fdeec6} .deco-cell:disabled{opacity:.55;cursor:not-allowed}
+.deco-cell small{font-size:12px;color:var(--ui-sub);text-align:center} .deco-img{image-rendering:pixelated;max-height:64px;max-width:90px;object-fit:contain}
+/* 樓層、提示、拍照 */
+.px-ui .floorctl{position:absolute;left:12px;right:auto;top:12px;display:flex;flex-direction:column;gap:4px;z-index:6} .px-ui .floorctl button{min-width:0;padding:0 0 3px;border-radius:0;width:46px;height:38px;border:2px solid var(--ui-edge,#3b2417);background:#fbf0d6;color:#3b2417;font:800 15px var(--num,sans-serif);cursor:pointer;box-shadow:inset 0 -4px 0 0 #e0c48e} .px-ui .floorctl button:hover{background:#fdeec6} .px-ui .floorctl button.on{border-color:#3b2417;color:#3b2417;background:#f0b840;box-shadow:inset 0 4px 0 0 #c5872a} .floorctl button:focus-visible{outline:2px solid #2f6fb0;outline-offset:1px}
+.tipbox{position:absolute;right:12px;top:62px;width:min(290px,calc(100% - 90px));z-index:7;background:#fffaf0;border:2px solid #3b2417;box-shadow:inset 0 0 0 2px #f0b840,4px 4px 0 0 rgba(47,30,20,.45);padding:10px 14px 10px;color:#3b2417;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif} .tipbox b{font-size:15.5px;font-weight:900} .tipbox p{margin:4px 0 8px;font-size:14px;line-height:1.6}
+:is(.tipbox,.photobar) .btn{border:2px solid #3b2417;border-radius:0;background:#4c9746;color:#fff;font:700 14px "Noto Sans TC",sans-serif;padding:6px 12px;min-height:36px;margin:0;box-shadow:inset 0 -3px 0 0 #2f6b3a} :is(.tipbox,.photobar) .btn.ghost{background:#fbf0d6;color:#3b2417;box-shadow:inset 0 -3px 0 0 #e0c48e}
+.photobar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);gap:10px;z-index:20}
+body.photo header,body.photo nav.tools,body.photo aside.side,body.photo .ticker,body.photo .zoomctl,body.photo .floorctl,body.photo .tipbox{display:none!important} body.photo main{grid-template-columns:1fr!important;max-width:none} body.photo .stage{height:100dvh}
+.poster{display:block;max-width:100%;max-height:62dvh;margin:6px auto;border:2px solid var(--ui-edge)}
+#cueBox{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#2f1a0e;color:#fff7e3;font-weight:700;padding:6px 14px;z-index:140;opacity:0;pointer-events:none} #cueBox.show{opacity:1}
+/* 公司史、結局 */
+.chron{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:5px 0;position:relative} .chron::before{content:"";position:absolute;left:10px;top:28px;bottom:-4px;width:2px;background:var(--ui-line)} .chron:last-of-type::before{display:none} .chron b{display:block;font-size:14px;font-weight:500;line-height:1.5} .chron small{font-size:12px;color:var(--ui-sub)}
+.score-total{display:flex;align-items:baseline;gap:8px} .score-total b{font:800 40px var(--ui-num);color:#85440c} .score-total span{font-weight:700}
+/* 開局 */
+.px-ui .sheet .diff.seg2{grid-template-columns:1fr 1fr} .px-ui .sheet .diff.modes{grid-template-columns:repeat(4,1fr)} .scen-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.px-ui.px-ui .sheet .scen-list button{border:8px solid transparent;border-image:var(--f-cream) 8 fill stretch;background:none;text-align:left;font:700 14.5px var(--ui-font);color:var(--ui-ink);cursor:pointer;image-rendering:pixelated;padding:0 4px 4px} .px-ui.px-ui .sheet .scen-list button:hover{border-image-source:var(--f-cream-h)} .px-ui.px-ui .sheet .scen-list button.on{border-image-source:var(--f-on)} .scen-list small{display:block;font-weight:500;color:var(--ui-sub);line-height:1.5;margin-top:2px} .px-ui .scen-list button.on small{color:#4a2a14}
+.more-opt{margin:12px 0 4px} .more-opt summary{cursor:pointer;font-weight:900;font-size:14.5px;padding:8px 0} .frow>span{flex:0 0 86px;font-weight:700}
+.np-cats.hide-lock .locked{display:none}
+.code{width:100%;box-sizing:border-box;border:2px solid var(--ui-edge);background:#fffaf0;font:12.5px/1.5 Consolas,monospace;padding:8px;color:var(--ui-ink);border-radius:0;resize:vertical;word-break:break-all} .code.big{min-height:300px;white-space:pre;overflow:auto}
+.visit-map{position:relative;aspect-ratio:46/32;background:#8cc462;border:2px solid var(--ui-edge);margin:8px 0} .visit-map div{position:absolute;box-shadow:inset 0 0 0 2px var(--ui-edge);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;color:#3b2417;overflow:hidden}
+/* 設定：文字大小、對比、色盲友善、減少動畫 */
+:is(aside.side,.sheet,.tipbox){zoom:var(--fz,1)} .overlay .sheet{max-height:calc(92dvh/var(--fz,1))} .overlay .sheet.start-sheet{max-height:calc(94dvh/var(--fz,1))}
+body.hc{--ui-ink:#1c0f07;--ui-sub:#3f2814;--ui-line:#a77c48} body.hc :is(aside.side,.sheet){--good:#0f4719;--bad:#7d1518;--warn:#5e2c04}
+body.cb{--bar-c:1} body.cb :is(aside.side,.sheet){--good:#1c5a92;--bad:#a84300} body.cb .good-t{color:#1c5a92} body.cb .bad-t{color:#a84300} body.cb .bad-t::before{content:"▼ "} body.cb .good-t::before{content:"▲ "} body.cb .feed li.bad::after{content:" ▼"} body.cb .feed li.good::after{content:" ▲"}
+body.cb :is(p.advice.bad,.alert-item)::before{content:"！ "}
+body.calm *{animation:none!important;transition:none!important}
+@media (max-width:860px){
+  .px-ui .sheet .diff.modes{grid-template-columns:1fr 1fr} .scen-list{grid-template-columns:1fr} .dlg-h2 small{display:block;margin:0}
+  .px-ui.px-demo nav.tools button{flex:1 1 13%;min-height:50px;font-size:11.5px} .px-ui.px-demo nav.tools button .px-ico{width:24px;height:24px}
+  .tipbox{top:58px;right:8px} .floorctl{left:8px;top:8px} .px-ui header #btnFind{padding:0 2px 2px}
+}
+.px-ui aside.side .diff button.on{--k:var(--f-on);--kh:var(--f-on-h);--kd:var(--f-on);border-image-source:var(--f-on)!important;color:#2f1a0e;background:none} .px-ui aside.side .diff button.on small{color:#4a2a14}
+.px-ui .px-i.s{width:20px;height:20px} .px-ui header #btnFind .px-i{width:20px;height:20px}
+.px-ui .tag .px-i.s{margin-right:4px;vertical-align:middle}
+.px-ui .pline{grid-template-columns:minmax(52px,auto) minmax(40px,1fr) minmax(30px,auto)} .px-ui .pline>span{white-space:nowrap}

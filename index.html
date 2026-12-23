@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<title>晴光小公司｜從三人工作室到百年傳奇企業</title>
+<meta name="description" content="2D 公司經營遊戲：從三個人的小工作室開始，接案、開發產品、聘人、擴建辦公室、敲鐘上市，再走向全球。">
+<meta name="theme-color" content="#fffdf8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23fdf0d6'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23f0a874'/%3E%3Cpath d='M16 5v3M16 24v3M5 16h3M24 16h3M8.2 8.2l2.1 2.1M21.7 21.7l2.1 2.1M8.2 23.8l2.1-2.1M21.7 10.3l2.1-2.1' stroke='%23d98a52' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pixel.css">
+<link rel="stylesheet" href="css/pixel-ui.css">
+<link rel="stylesheet" href="css/plus.css">
+<link rel="stylesheet" href="css/war.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/campus.css">
+</head>
+<body>
+
+<header>
+  <div class="hud">
+    <div class="brand"><span class="mark" id="brandMark"></span><span><span id="brandName">晴光</span><small id="brandSub">SUNNY CORP</small></span></div>
+    <div class="clockbox"><b id="clock">07:30</b><span id="dayLabel">第 1 年 1 月・週一</span></div>
+    <div class="stat" id="statMoney"><b id="money">$0</b><span>資金</span></div>
+    <div class="stat"><b id="staffN">0</b><span>員工</span></div>
+    <div class="stat hide-m"><b id="usersN">0</b><span>使用者</span></div>
+    <div class="stat good"><b id="stageLabel">新創</b><span>公司階級</span></div>
+    <div class="stat hide-m" id="statRep"><b id="rep">0</b><span>名聲</span></div>
+    <div class="spacer"></div>
+    <div class="speeds" role="group" aria-label="遊戲速度">
+      <button id="btnPause" aria-label="暫停／繼續">⏸</button>
+      <button data-speed="1">1×</button>
+      <button data-speed="2">2×</button>
+      <button data-speed="4">4×</button>
+    </div>
+    <button class="hbtn amber" id="btnSkip" title="快轉到明天早上">快轉到明天</button>
+    <button class="hbtn" id="btnFind" data-act="search" title="搜尋（快捷鍵 /）">搜尋</button>
+    <button class="hbtn" id="btnSound">聲音開</button>
+    <button class="hbtn" id="btnMenu">選單</button>
+  </div>
+</header>
+
+<main>
+  <nav class="tools" id="toolbar" aria-label="管理工具列"></nav>
+
+  <section class="stage" id="stage" aria-label="辦公室">
+    <canvas id="game"></canvas>
+    <div class="zoomctl" id="zoomCtl">
+      <button id="zoomOut" aria-label="縮小">−</button>
+      <button id="zoomFit" class="wide">全區</button>
+      <button id="zoomIn" aria-label="放大">＋</button>
+    </div>
+    <div class="floorctl" id="floorCtl" role="group" aria-label="樓層" style="display:none"></div>
+    <div class="tipbox" id="tipBox" role="status" style="display:none"></div>
+    <div class="photobar" id="photoBar" style="display:none"><button class="btn" data-act="photoGo">拍照</button><button class="btn ghost" data-act="photoX">離開拍照模式</button></div>
+    <div class="ticker">
+      <div class="msg" id="tickerMsg">拖曳移動視角，點房間或員工可以查看。</div>
+      <div class="objective-chip" id="objectiveChip"></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div id="inspector"></div>
+    <div id="tabContent"></div>
+  </aside>
+</main>
+
+<div class="overlay" id="menuOverlay">
+  <div class="sheet menu-sheet" role="dialog" aria-modal="true" aria-label="主選單"><div id="menuBody"></div></div>
+</div>
+
+<div class="overlay" id="startOverlay">
+  <div class="sheet start-sheet" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+   <div class="sheet-scroll">
+    <h1 id="startTitle" style="font-size:27px">成立你的公司</h1>
+    <p>一間小辦公室、三個信得過的夥伴、一筆不算多的資金。先接案養活自己，再做出自己的產品，目標是敲鐘上市，再把公司帶向世界。</p>
+    <label class="name-row">公司名稱<input id="corpName" type="text" maxlength="6" placeholder="晴光" autocomplete="off"></label>
+    <div class="mini strong">代表色</div>
+    <div class="kit-row" id="colorRow" role="group" aria-label="代表色"></div>
+    <div class="mini strong">創辦人背景</div>
+    <div class="spec-grid" id="styleGrid" role="group" aria-label="創辦人背景"></div>
+    <div class="spec-detail" id="styleDetail"></div>
+    <div class="mini strong" style="margin-top:14px">難度</div>
+    <div class="diff" id="diffRow" role="group" aria-label="難度">
+      <button type="button" data-diff="easy">輕鬆<small>資金 $90,000・對手較弱</small></button>
+      <button type="button" data-diff="normal" class="on">標準<small>資金 $60,000</small></button>
+      <button type="button" data-diff="hard">挑戰<small>資金 $42,000・市場更挑剔</small></button>
+    </div>
+    <div id="startPlus"></div>
+   </div>
+   <div class="sheet-foot foot-row"><button type="button" class="btn ghost" id="btnStartBack">返回</button><button class="big-btn" id="btnStart">開張！</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="eventOverlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="eventTitle"><div id="eventBody"></div></div>
+</div>
+<div class="overlay" id="productOverlay">
+  <div class="sheet start-sheet" role="dialog" aria-modal="true" aria-labelledby="prodTitle"><div id="productBody" class="sheet-scroll"></div><div class="sheet-foot foot-row" id="productFoot"></div></div>
+</div>
+<div class="overlay" id="reportOverlay">
+  <div class="sheet promo-sheet" role="dialog" aria-modal="true" aria-labelledby="reportTitle"><div id="reportBody"></div></div>
+</div>
+
+<div id="toast" role="status"></div>
+<div id="cueBox" aria-hidden="true"></div>
+<input type="file" id="importFile" accept="application/json,.json" style="display:none">
+
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/data2.js"></script>
+<script src="js/events.js"></script>
+<script src="js/sys-core.js"></script>
+<script src="js/sys-world.js"></script>
+<script src="js/sys-story.js"></script>
+<script src="js/data-war.js"></script>
+<script src="js/sys-war.js"></script>
+<script src="js/sys-layout.js"></script>
+<script src="js/sys-campus.js"></script>
+<script src="js/save.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/office.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/pixel-scene.js"></script>
+<script src="js/pixel-ui.js"></script>
+<script src="js/pixel-plus.js"></script>
+<script src="js/ui-plus.js"></script>
+<script src="js/ui-world.js"></script>
+<script src="js/ui-more.js"></script>
+<script src="js/ui-war.js"></script>
+<script src="js/ui-layout.js"></script>
+<script src="js/pixel-campus.js"></script>
+<script src="js/ui-campus.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

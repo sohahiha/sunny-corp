@@ -1,0 +1,12 @@
+/* 在 Node 裡載入遊戲規則（不含畫面）。sim.js 與 test.js 共用；bot:true 會一起載入機器人 */
+var fs=require("fs"),vm=require("vm"),path=require("path");
+var FILES=["data","core","data2","events","sys-core","sys-world","sys-story","data-war","sys-war","sys-layout","sys-campus"];
+exports.FILES=FILES;
+exports.load=function(o){
+  var ctx={console:console,Math:Math,JSON:JSON,Date:Date,Buffer:Buffer};vm.createContext(ctx);
+  function run(f){vm.runInContext(fs.readFileSync(path.join(__dirname,f),"utf8"),ctx,{filename:f});}
+  FILES.forEach(function(f){run("../js/"+f+".js");});
+  if(o&&o.bot)run("bot.js");
+  if(o&&o.save)run("../js/save.js");
+  return ctx;
+};

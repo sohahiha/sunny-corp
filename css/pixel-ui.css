@@ -1,0 +1,213 @@
+/* ================= 像素介面：上方控制列、右側面板、彈出視窗、地圖上的小控制 =================
+   外框圖（--f-*）與小符號（--g-*）由 js/pixel-ui.js 產生。一格 = 2px，沒有圓角、模糊陰影與漸層。
+   正文與數字用一般黑體。 */
+:root{--ui-edge:#3b2417;--ui-ink:#3b2417;--ui-sub:#6b4a2e;--ui-line:#dcbb84;
+  --ui-font:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--ui-num:"Archivo","Noto Sans TC","Microsoft JhengHei",sans-serif}
+/* 共用外框 */
+/* 用 :where 讓權重固定偏低，後面各元件才好覆蓋 */
+.px-ui.px-ui :where(header :is(.clockbox,.stat,.speeds button,.hbtn),
+  aside.side,.sheet,:is(aside.side,.sheet) :is(.card,.btn,.big-btn,.seg button,.chip-row button,.choice,.statline>div,p.advice,.ach,.alert-item,.spec-card,.spec-detail,.menu-btn,.diff button,.name-row input),
+  .zoomctl button,.ticker :is(.msg,.objective-chip)){
+  border:8px solid transparent;border-radius:0;background:none;box-shadow:none;image-rendering:pixelated;border-image:var(--fr) 8 fill stretch;transition:none}
+.px-ui .px-i{width:36px;height:36px;flex:none;display:block}
+.px-ui .px-i.s{width:18px;height:18px}
+
+/* ---------- 按鈕：一般、懸停、按下、選取、停用 ---------- */
+.px-ui.px-ui :where(header .speeds button,header .hbtn,:is(aside.side,.sheet) .btn,:is(aside.side,.sheet) .big-btn,:is(aside.side,.sheet) .seg button,:is(aside.side,.sheet) .chip-row button,:is(aside.side,.sheet) .choice,.sheet .menu-btn,.sheet .spec-card,.sheet .diff button,.zoomctl button){
+  --k:var(--f-cream);--kh:var(--f-cream-h);--kd:var(--f-cream-d);--fr:var(--k);color:var(--ui-ink);font-family:var(--ui-font);font-weight:700;transform:none}
+.px-ui :is(header .hbtn.amber){--k:var(--f-orange);--kh:var(--f-orange-h);--kd:var(--f-orange-d);color:#fff}
+.px-ui :is(aside.side,.sheet) :is(.btn,.big-btn){--k:var(--f-green);--kh:var(--f-green-h);--kd:var(--f-green-d);color:#fff}
+.px-ui :is(aside.side,.sheet) .btn.ghost{--k:var(--f-cream);--kh:var(--f-cream-h);--kd:var(--f-cream-d);color:var(--ui-ink)}
+.px-ui :is(aside.side,.sheet) .btn.danger{--k:var(--f-red);--kh:var(--f-red-h);--kd:var(--f-red-d);color:#8a2a22}
+.px-ui :is(header .speeds button,:is(aside.side,.sheet) .seg button,:is(aside.side,.sheet) .chip-row button,:is(aside.side,.sheet) .choice,.sheet .spec-card,.sheet .diff button).on{--k:var(--f-on);--kh:var(--f-on-h);--kd:var(--f-on);color:#2f1a0e;background:none}
+.px-ui.px-ui :where(header .speeds button,header .hbtn,:is(aside.side,.sheet) .btn,:is(aside.side,.sheet) .big-btn,:is(aside.side,.sheet) .seg button,:is(aside.side,.sheet) .chip-row button,:is(aside.side,.sheet) .choice,.sheet .menu-btn,.sheet .spec-card,.sheet .diff button,.zoomctl button):hover{--fr:var(--kh);background:none}
+.px-ui.px-ui :where(header .speeds button,header .hbtn,:is(aside.side,.sheet) .btn,:is(aside.side,.sheet) .big-btn,:is(aside.side,.sheet) .seg button,:is(aside.side,.sheet) .chip-row button,:is(aside.side,.sheet) .choice,.sheet .menu-btn,.sheet .spec-card,.sheet .diff button,.zoomctl button):active{--fr:var(--kd);background:none}
+/* 按下與選取：內容跟著往下移 */
+.px-ui :is(header .speeds button,header .hbtn,:is(aside.side,.sheet) .btn,:is(aside.side,.sheet) .big-btn,:is(aside.side,.sheet) .seg button,:is(aside.side,.sheet) .chip-row button,:is(aside.side,.sheet) .choice,.sheet .menu-btn,.sheet .spec-card,.sheet .diff button,.zoomctl button):active:not(:disabled),
+.px-ui :is(header .speeds button,:is(aside.side,.sheet) .seg button,:is(aside.side,.sheet) .chip-row button,:is(aside.side,.sheet) .choice,.sheet .spec-card,.sheet .diff button).on{padding-top:3px;padding-bottom:0}
+.px-ui :is(aside.side,.sheet) :is(.btn,.big-btn):disabled{--fr:var(--f-off);color:#7d6748;opacity:1;filter:none;cursor:not-allowed}
+.px-ui :is(header,aside.side,.sheet,.zoomctl) button:focus-visible{outline:2px solid #2f6fb0;outline-offset:0}
+
+/* ---------- 上方控制列 ---------- */
+.px-ui header{background:var(--f-paper);border-bottom:0;font-family:var(--ui-font);color:var(--ui-ink);image-rendering:pixelated;padding-bottom:8px;
+  box-shadow:inset 0 -2px 0 0 var(--ui-edge),inset 0 -6px 0 0 #9c6838,inset 0 -8px 0 0 #cc9a5e,inset 0 -10px 0 0 var(--ui-edge)}
+.px-ui header .hud{padding:3px 12px 5px}
+.px-ui header .brand{font-family:var(--ui-font);font-weight:900}
+.px-ui header .brand small{color:var(--ui-sub);font-weight:700}
+.px-ui header .mark{border-radius:0;border:2px solid var(--ui-edge);width:40px;height:40px;box-shadow:2px 2px 0 0 #cc9a5e}
+.px-ui header .mark .px-i{width:36px;height:36px}
+.px-ui header .stat{--fr:var(--f-well);padding:0 5px;min-width:64px}
+.px-ui header .clockbox{--fr:var(--f-mint);padding:0 5px}
+.px-ui header :is(.stat,.clockbox) b{font-family:var(--ui-num);line-height:1.2}
+.px-ui header .clockbox b{font-size:19px;color:#23532b;display:block}
+.px-ui header :is(.stat,.clockbox) span{font-size:11.5px;font-weight:500;color:var(--ui-sub);line-height:1.3}
+.px-ui header .speeds{background:none;border-radius:0;padding:0;gap:0}
+.px-ui header .speeds button{min-width:46px;min-height:42px;padding:0 4px 2px;font:700 15px var(--ui-num)}
+.px-ui header .speeds button+button{margin-left:-2px}
+.px-ui header #btnPause{font-size:0;margin-right:8px}
+.px-ui header .hbtn{min-height:42px;padding:0 6px 2px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.px-ui header :is(#btnPause,#btnSkip,#btnSound,#btnMenu)::before{content:"";display:inline-block;width:16px;height:16px;flex:none;background:var(--g) center/100% 100% no-repeat}
+.px-ui #btnPause{--g:var(--g-pause)} .px-ui #btnPause.on{--g:var(--g-play)}
+.px-ui #btnSkip{--g:var(--g-skip)} .px-ui #btnMenu{--g:var(--g-menu)} .px-ui #btnSkip.on{--k:var(--f-orange-d);--kh:var(--f-orange-d)}
+.px-ui header #btnSound{--g:var(--g-sound)} .px-ui header #btnSound::before{width:20px} .px-ui header #btnSound.mute{--g:var(--g-mute)}
+
+/* ---------- 地圖上的縮放與訊息條 ---------- */
+.px-ui .zoomctl button{padding:0 0 2px;width:42px;height:42px} .px-ui .zoomctl button.wide{width:auto;white-space:nowrap;padding:0 6px 2px}
+.px-ui .ticker :is(.msg,.objective-chip){--fr:var(--f-card);padding:0 6px 2px;color:var(--ui-ink);font-family:var(--ui-font);font-weight:500}
+.px-ui .ticker .objective-chip{--fr:var(--f-honey);font-weight:700}
+.px-ui .ticker .msg.good{color:#23602c} .px-ui .ticker .msg.bad{color:#9a2f33}
+
+/* ---------- 右側面板與捲軸 ---------- */
+.px-ui aside.side{--fr:var(--f-wood);padding:4px 4px 0;font-family:var(--ui-font);color:var(--ui-ink);scrollbar-width:auto;scrollbar-color:auto;
+  background:var(--f-paper) padding-box;border-image:var(--f-wood) 8 stretch;
+}
+.px-ui :is(aside.side,.sheet){--ink:var(--ui-ink);--muted:var(--ui-sub);--line:var(--ui-line);--good:#23602c;--bad:#9a2f33;--warn:#85440c;--num:var(--ui-num);--font:var(--ui-font)}
+.px-ui :is(aside.side,.feed,.sheet,.sheet-scroll)::-webkit-scrollbar{width:14px}
+.px-ui :is(aside.side,.feed,.sheet,.sheet-scroll)::-webkit-scrollbar-track{background:#e6cf9f;box-shadow:inset 2px 0 0 0 var(--ui-edge),inset 4px 0 0 0 #cc9a5e}
+.px-ui :is(aside.side,.feed,.sheet,.sheet-scroll)::-webkit-scrollbar-thumb{background:#cc9a5e;border:2px solid var(--ui-edge);min-height:40px;
+  box-shadow:inset 2px 2px 0 0 #ebd2a6,inset -2px -2px 0 0 #9c6838}
+.px-ui :is(aside.side,.feed,.sheet,.sheet-scroll)::-webkit-scrollbar-thumb:hover{background:#e0b57c}
+.px-ui :is(aside.side,.feed,.sheet,.sheet-scroll)::-webkit-scrollbar-thumb:active{background:#e97b34}
+@supports not selector(::-webkit-scrollbar){.px-ui :is(aside.side,.feed,.sheet,.sheet-scroll){scrollbar-color:#9c6838 #e6cf9f}}
+.px-ui .feed{scrollbar-width:auto}
+
+.px-ui :is(aside.side,.sheet) .card{--fr:var(--f-card);padding:4px 6px 6px;margin:0 0 8px}
+.px-ui :is(aside.side,.sheet) :is(.advice-card,.goal-card,.stage-card){--fr:var(--f-honey)}
+.px-ui :is(aside.side,.sheet) .card h2{font-family:var(--ui-font);font-weight:900;font-size:17.5px;gap:8px;margin:0 0 4px;line-height:1.35}
+.px-ui :is(aside.side,.sheet) .card h2 .px-i{margin:-2px 0}
+.px-ui :is(aside.side,.sheet) .sub{font-size:13px;font-weight:500;color:var(--ui-sub)}
+.px-ui :is(aside.side,.sheet) .card>:last-child{margin-bottom:0}
+/* 分隔線：像素虛線 */
+.px-ui :is(aside.side,.sheet) :is(.item,.proj,.prow,.feed li,.settle td,table.lt td,table.lt th){border-bottom:0;
+  background:repeating-linear-gradient(90deg,var(--ui-line) 0 6px,transparent 6px 10px) left bottom/100% 2px no-repeat}
+.px-ui :is(aside.side,.sheet) :is(.item:last-child,.proj:last-of-type,.prow:last-child,.feed li:last-child){background:none}
+.px-ui :is(aside.side,.sheet) .item .who b,.px-ui :is(aside.side,.sheet) .proj-head b,.px-ui :is(aside.side,.sheet) .prow .nm b{font-weight:700}
+.px-ui :is(aside.side,.sheet) small{font-weight:500}
+.px-ui :is(aside.side,.sheet) .item .price{font-weight:700;font-size:14px;color:var(--ui-ink)}
+.px-ui :is(aside.side,.sheet) .goal-card .item{padding:8px 0 9px}
+.px-ui :is(aside.side,.sheet) .goal-card .price{display:flex;align-items:center;gap:5px;min-width:72px}
+.px-ui :is(aside.side,.sheet) .advice-card>.sub{color:var(--ui-ink);font-size:14px;display:flex;align-items:center;gap:6px}
+.px-ui :is(aside.side,.sheet) .item.proj-mini:hover .who b,.px-ui :is(aside.side,.sheet) .item.link:hover .who b{color:#b5501f}
+
+/* 卡片之間的按鈕列 */
+.px-ui :is(aside.side,.sheet) #tabContent>.btnrow{margin:0 0 8px}
+/* 說明文字和上面的按鈕、清單留一點距離 */
+.px-ui :is(aside.side,.sheet) :is(.btnrow,.item,.bar)+.sub{margin-top:8px}
+/* 按鈕尺寸沿用原本的高度 */
+.px-ui :is(aside.side,.sheet) .btn{padding:0 5px 2px;font-size:14px;line-height:1.2}
+.px-ui :is(aside.side,.sheet) .btn.sm{min-height:36px;font-size:13.5px}
+.px-ui :is(aside.side,.sheet) .proj-btns .btn.sm,.px-ui :is(aside.side,.sheet) .insp-head .btn.sm{min-height:30px;padding:0 0 2px;font-size:12.5px}
+.px-ui :is(aside.side,.sheet) .big-btn{padding:4px 6px 6px;font-size:16px;font-weight:900;min-height:48px}
+.px-ui :is(aside.side,.sheet) .btn[data-act=newProd]::before{content:"";width:16px;height:16px;background:var(--g-add) center/100% 100% no-repeat}
+.px-ui :is(aside.side,.sheet) .seg{background:none;padding:0;gap:4px;margin:0 0 8px} .px-ui :is(aside.side,.sheet) .seg button{min-height:38px;padding:0 0 2px;font-size:14px}
+.px-ui :is(aside.side,.sheet) .chip-row{gap:3px;margin:8px 0} .px-ui :is(aside.side,.sheet) .chip-row button{min-height:34px;padding:0 1px 2px;font-size:12.5px}
+.px-ui :is(aside.side,.sheet) .choice{padding:0 6px 2px;margin-top:6px;font-size:14.5px}
+.px-ui :is(aside.side,.sheet) .choice.on small{color:#4a2a14}
+
+/* 標籤 */
+.px-ui :is(aside.side,.sheet) .chips{gap:8px;margin:6px 2px 4px}
+.px-ui :is(aside.side,.sheet) .tag{border-radius:0;font-weight:700;font-size:12px;color:var(--ui-ink);line-height:18px;margin:2px 8px 2px 2px;padding:0 6px;
+  box-shadow:0 -2px 0 0 #9c6838,0 2px 0 0 #9c6838,-2px 0 0 0 #9c6838,2px 0 0 0 #9c6838,inset 0 -2px 0 0 rgba(107,67,39,.22)}
+.px-ui :is(aside.side,.sheet) .chips .tag{margin:0;padding:3px 8px 5px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.px-ui :is(aside.side,.sheet) .card.insp .tag{line-height:1.5}
+.px-ui :is(aside.side,.sheet) :is(.pos-chip,.st-chip){border-radius:0;font-weight:700;color:var(--ui-ink);font-size:11px;box-shadow:inset 0 -2px 0 0 rgba(107,67,39,.22)}
+.px-ui :is(aside.side,.sheet) .score-badge{border-radius:0;box-shadow:0 -2px 0 0 var(--ui-edge),0 2px 0 0 var(--ui-edge),-2px 0 0 0 var(--ui-edge),2px 0 0 0 var(--ui-edge),inset 0 -4px 0 0 rgba(0,0,0,.2);margin-right:2px}
+
+/* 分段進度條 */
+.px-ui :is(aside.side,.sheet) .seg-bar{display:flex;gap:2px;height:14px;padding:2px;margin:7px 2px 6px;border-radius:0;overflow:visible;background:#a77c48;
+  box-shadow:0 -2px 0 0 var(--ui-edge),0 2px 0 0 var(--ui-edge),-2px 0 0 0 var(--ui-edge),2px 0 0 0 var(--ui-edge)}
+.px-ui :is(aside.side,.sheet) .seg-bar i{flex:1 1 0;min-width:3px;height:auto;border-radius:0;background:#f7e6c8;box-shadow:inset 0 -2px 0 0 #e6cd9d;transition:none}
+.px-ui :is(aside.side,.sheet) .seg-bar i.f{background:var(--c);box-shadow:inset 0 2px 0 0 var(--h),inset 0 -2px 0 0 var(--l)}
+.px-ui :is(aside.side,.sheet) .seg-bar i.h{background:var(--h);box-shadow:inset 0 -2px 0 0 var(--c)}
+.px-ui :is(aside.side,.sheet) .pline{color:var(--ui-sub);font-weight:500}
+.px-ui :is(aside.side,.sheet) .prow .mid{display:none}      /* 原本寬度就是 0，看不到；維持相同版面 */
+
+/* 最近消息 */
+.px-ui :is(aside.side,.sheet) .feed li{padding:7px 0 8px;font-weight:500;line-height:1.55}
+.px-ui :is(aside.side,.sheet) .feed li small{font:600 12px/1.7 var(--ui-num);color:var(--ui-sub);padding:0 6px 0 0;
+  background:repeating-linear-gradient(180deg,var(--ui-line) 0 4px,transparent 4px 6px) right top/2px 100% no-repeat}
+
+/* 建議、數字格、名單、檢視卡 */
+.px-ui :is(aside.side,.sheet) p.advice{--fr:var(--f-well);padding:0 4px;margin:4px 0;font-size:13.5px;font-weight:500;color:var(--ui-ink)}
+.px-ui :is(aside.side,.sheet) p.advice.good{--fr:var(--f-mint);color:#23532b} .px-ui :is(aside.side,.sheet) p.advice.bad{color:#9a2f33} .px-ui :is(aside.side,.sheet) p.advice.warn{color:#85440c}
+.px-ui :is(aside.side,.sheet) .alert-item{--fr:var(--f-red);padding:0 4px}
+.px-ui :is(aside.side,.sheet) .statline>div{--fr:var(--f-well);padding:0 1px}
+.px-ui :is(aside.side,.sheet) .statline span{color:var(--ui-sub);font-weight:500}
+.px-ui :is(aside.side,.sheet) .prow{border-radius:0} .px-ui :is(aside.side,.sheet) .prow:hover{background-color:#fdeec6}
+.px-ui :is(aside.side,.sheet) .prow.sel{background:#fde0a0;box-shadow:inset 0 0 0 2px #c5872a}
+.px-ui :is(aside.side,.sheet) .prow .num{border-radius:0;border:2px solid var(--ui-edge);width:28px;height:28px;font-weight:900}
+.px-ui :is(aside.side,.sheet) :is(.item,.insp-head,.prod-head) .ic{border-radius:0;width:40px;height:40px;border:2px solid var(--ui-edge);color:var(--ui-ink);font-weight:900;box-shadow:2px 2px 0 0 #cc9a5e}
+.px-ui :is(aside.side,.sheet) .ic .px-i{width:36px;height:36px}
+.px-ui :is(aside.side,.sheet) .insp-head{gap:10px} .px-ui :is(aside.side,.sheet) .insp-head .who b{font-size:16px;font-weight:900}
+
+/* 目標、市場 */
+.px-ui :is(aside.side,.sheet) .step .n{border-radius:0;font-weight:900;box-shadow:inset 0 0 0 2px var(--ui-edge);background:#f7e6c8;color:var(--ui-ink)}
+.px-ui :is(aside.side,.sheet) .steps.road .step.done .n{background:#5fae4d;color:#16331b} .px-ui :is(aside.side,.sheet) .steps.road .step.now .n{background:#f39a45;color:#2f1a0e}
+.px-ui :is(aside.side,.sheet) .steps.road .step.now{border-radius:0;margin:0;background:#fde8b4;box-shadow:inset 0 0 0 2px #c5872a}
+.px-ui :is(aside.side,.sheet) .ach{--fr:var(--f-well);padding:0 2px;font-size:13.5px} .px-ui :is(aside.side,.sheet) .ach.got{--fr:var(--f-honey)} .px-ui :is(aside.side,.sheet) .ach.got b{color:#85440c}
+.px-ui :is(aside.side,.sheet) .dot{border-radius:0;box-shadow:0 0 0 2px var(--ui-edge);margin:0 6px 0 2px}
+.px-ui :is(aside.side,.sheet) table.lt tr.me td{background-color:#fde0a0;font-weight:700}
+
+/* ---------- 彈出視窗 ---------- */
+.px-ui .overlay{background:rgba(47,30,20,.6)}
+.px-ui .sheet{--fr:var(--f-wood);padding:16px 18px;color:var(--ui-ink);font-family:var(--ui-font);font-weight:500;background:var(--f-paper) padding-box;border-image:var(--f-wood) 8 stretch;
+  scrollbar-width:auto;scrollbar-color:auto;box-shadow:6px 6px 0 0 rgba(47,30,20,.55);animation-timing-function:steps(4)}
+.px-ui .sheet-scroll{padding:16px 18px 10px;scrollbar-width:auto;scrollbar-color:auto}
+.px-ui .sheet.start-sheet{padding:0}
+.px-ui .sheet-foot{padding:10px 18px 12px;border-top:0;background:#f2dfb8;box-shadow:inset 0 2px 0 0 var(--ui-edge),inset 0 4px 0 0 #fffaf0}
+.px-ui .sheet h1{font-weight:900}
+.px-ui .sheet .kicker{border-radius:0;background:#37793f;color:#fff;font-weight:700;padding:2px 10px 4px;margin:2px;
+  box-shadow:0 -2px 0 0 var(--ui-edge),0 2px 0 0 var(--ui-edge),-2px 0 0 0 var(--ui-edge),2px 0 0 0 var(--ui-edge),inset 0 -2px 0 0 #275a30}
+.px-ui .sheet .mini.strong{font-weight:900;font-size:14px;color:var(--ui-ink)}
+.px-ui .sheet :is(.spec-card,.diff button){padding:2px 3px 4px;font-size:14.5px}
+.px-ui .sheet :is(.spec-card,.diff button) small{font-weight:500;color:var(--ui-sub)}
+.px-ui .sheet :is(.spec-card,.diff button).on small{color:#4a2a14}
+.px-ui .sheet .diff button{padding-left:0;padding-right:0}
+.px-ui .sheet .statline b span{display:inline;font:inherit}
+.px-ui .sheet .spec-card b{font-weight:700}
+.px-ui .sheet .spec-card .ic{border-radius:0;width:40px;height:40px;border:2px solid var(--ui-edge);box-shadow:2px 2px 0 0 #cc9a5e}
+.px-ui .sheet :is(.spec-card,.diff button):disabled{--fr:var(--f-off);opacity:1;color:#7d6748;cursor:not-allowed}
+.px-ui .sheet :is(.spec-card,.diff button):disabled small{color:#7d6748}
+.px-ui .sheet .spec-card:disabled .ic{border-color:#b89a6c;box-shadow:none}
+.px-ui .sheet .spec-detail{--fr:var(--f-mint);padding:2px 6px 4px;font-weight:500} .px-ui .sheet .spec-detail b{color:#23532b}
+.px-ui .sheet .spec-detail .pro{color:#23602c} .px-ui .sheet .spec-detail .con{color:#9a2f33}
+.px-ui .sheet .name-row{font-weight:700}
+.px-ui .sheet .name-row input{--fr:var(--f-field);min-height:44px;padding:0 6px;font:700 16px var(--ui-font);color:var(--ui-ink)}
+.px-ui .sheet .name-row input::placeholder{color:#8a7150;font-weight:500}
+.px-ui .sheet .name-row input:focus-visible{outline:2px solid #2f6fb0;outline-offset:0}
+.px-ui .sheet .foot-row .btn{min-width:88px} .px-ui .sheet .big-btn{min-height:50px}
+.px-ui .sheet .kit-row{gap:12px;padding:2px}
+.px-ui .sheet .kit-row button{border-radius:0;border:2px solid var(--ui-edge);box-shadow:inset 2px 2px 0 0 rgba(255,255,255,.55),inset -2px -2px 0 0 rgba(59,36,23,.3),2px 2px 0 0 #cc9a5e}
+.px-ui .sheet .kit-row button:hover{box-shadow:inset 2px 2px 0 0 rgba(255,255,255,.55),inset -2px -2px 0 0 rgba(59,36,23,.3),2px 2px 0 0 #9c6838}
+.px-ui .sheet .kit-row button.on{box-shadow:inset 0 0 0 2px #fff7e3,0 0 0 2px #fff7e3,0 0 0 5px #e97b34}
+/* 主選單 */
+.px-ui .sheet .title-logo .cross{border-radius:0;border:2px solid var(--ui-edge);box-shadow:4px 4px 0 0 #cc9a5e}
+.px-ui .sheet .title-logo .cross .px-i{width:72px;height:72px}
+.px-ui .sheet .menu-btn{padding:2px 8px 4px;font-weight:700}
+.px-ui .sheet .menu-btn small{font-weight:500}
+.px-ui .sheet .menu-btn.primary{--k:var(--f-green);--kh:var(--f-green-h);--kd:var(--f-green-d);color:#fff}
+.px-ui .sheet .menu-head h2{font-weight:900}
+.px-ui .sheet .save-slot .btn{margin:0}
+/* 滑桿 */
+.px-ui .sheet .slider{font-weight:700}
+.px-ui .sheet .slider input{appearance:none;-webkit-appearance:none;background:none;height:34px;margin:0}
+.px-ui .sheet .slider input::-webkit-slider-runnable-track{height:10px;background:#e6cf9f;border:2px solid var(--ui-edge);box-shadow:inset 0 2px 0 0 #cc9a5e}
+.px-ui .sheet .slider input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:26px;margin-top:-10px;border-radius:0;background:#e97b34;border:2px solid var(--ui-edge);box-shadow:inset 2px 2px 0 0 #f8bc8e,inset -2px -2px 0 0 #b5501f}
+.px-ui .sheet .slider input::-moz-range-track{height:6px;background:#e6cf9f;border:2px solid var(--ui-edge)}
+.px-ui .sheet .slider input::-moz-range-thumb{width:12px;height:22px;border-radius:0;background:#e97b34;border:2px solid var(--ui-edge)}
+.px-ui .sheet .slider input:hover::-webkit-slider-thumb{background:#f39a45}
+/* 報告、評論 */
+.px-ui .sheet .review{border-bottom:0;padding:8px 0 10px;background:repeating-linear-gradient(90deg,var(--ui-line) 0 6px,transparent 6px 10px) left bottom/100% 2px no-repeat}
+.px-ui .sheet .review:last-child{background:none} .px-ui .sheet .review b{color:#85440c}
+.px-ui .sheet .promo-badge{color:#f0b840;-webkit-text-stroke:0;text-shadow:2px 0 0 var(--ui-edge),-2px 0 0 var(--ui-edge),0 2px 0 var(--ui-edge),0 -2px 0 var(--ui-edge)}
+.px-ui .sheet .step{font-weight:500} .px-ui .sheet .step b{font-weight:900}
+/* 提示訊息 */
+.px-ui #toast{border:8px solid transparent;border-image:var(--f-dark) 8 fill stretch;image-rendering:pixelated;background:none;border-radius:0;box-shadow:none;padding:2px 10px 4px;color:#fff7e3;font-family:var(--ui-font);font-weight:700;transition:none}
+
+@media (max-width:1240px) and (min-width:861px){
+  .px-ui header .hud{gap:6px} .px-ui header .stat{min-width:54px;padding:0 1px} .px-ui header .speeds button{min-width:38px;padding:0 0 2px} .px-ui header .hbtn{padding:0 2px 2px}
+}
+@media (max-width:860px){
+  .px-ui .sheet:not(.start-sheet){padding:12px} .px-ui .sheet-scroll{padding:12px 12px 8px} .px-ui .sheet-foot{padding:8px 12px 10px}
+  .px-ui header .mark{width:40px} .px-ui header .hud .stat{padding:0} .px-ui header #btnSound,.px-ui .ticker .objective-chip{display:none}
+}

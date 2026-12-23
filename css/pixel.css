@@ -1,0 +1,49 @@
+/* ================= 像素介面 =================
+   顏色全部來自 js/pixel.js 的共用色票（--px-色系-深淺），這裡只定義外框、陰影與元件。
+   作用範圍：body.px-demo 的左側功能列、.px 包住的財務圖表。正文與數字用一般黑體，保持清楚。 */
+:root{
+  --px-out:var(--px-grey-7); --px-paper:var(--px-gold-0); --px-ink:var(--px-grey-7);
+  --px-font:"Noto Sans TC",system-ui,sans-serif;
+  /* 缺角外框：上下左右各推出 2px，四個角自然留空 */
+  --px-edge:0 -2px 0 0 var(--px-out),0 2px 0 0 var(--px-out),-2px 0 0 0 var(--px-out),2px 0 0 0 var(--px-out);
+  /* 階梯式陰影：兩階，沒有模糊 */
+  --px-stair:2px 5px 0 0 var(--px-wood-2),4px 3px 0 0 var(--px-wood-2);
+}
+canvas#game,.px-ico{image-rendering:pixelated}
+
+/* ---------- 左側功能列：一般、懸停、按下、已選取、停用 ---------- */
+.px-demo nav.tools{background:var(--px-grey-6);border-right:0;padding:0 4px 0 0;gap:0;box-shadow:inset -2px 0 0 0 var(--px-out),inset -4px 0 0 0 var(--px-grey-4)}
+.px-demo nav.tools button{border-radius:0;background:transparent;color:var(--px-grey-0);font-family:var(--px-font);font-weight:700;font-size:13px;line-height:1.2;
+  padding:7px 0 6px;gap:3px;min-height:62px;transition:none;
+  box-shadow:inset 0 -2px 0 0 var(--px-out),inset 0 -4px 0 0 var(--px-grey-5)}
+.px-demo nav.tools button .px-ico{width:32px;height:32px}
+.px-demo nav.tools button:hover{background:var(--px-grey-5);box-shadow:inset 0 -2px 0 0 var(--px-out),inset 4px 0 0 0 var(--px-gold-2)}
+.px-demo nav.tools button.on{background:var(--px-leaf-3);
+  box-shadow:inset 0 0 0 2px var(--px-out),inset 0 0 0 4px var(--px-leaf-1),inset 0 -7px 0 0 var(--px-leaf-2)}
+.px-demo nav.tools button:active{background:var(--px-out)} .px-demo nav.tools button:active>*{transform:translateY(2px)}
+.px-demo nav.tools button.on:active{background:var(--px-green-4)}
+.px-demo nav.tools button:disabled{color:var(--px-grey-3);background:transparent;cursor:not-allowed} .px-demo nav.tools button:disabled .px-ico{filter:grayscale(1) brightness(.6)}
+.px-demo nav.tools button:focus-visible{outline:2px solid var(--px-gold-2);outline-offset:-2px}
+.px-demo nav.tools .badge-n{border-radius:0;top:4px;right:3px;background:var(--px-red-0);color:#fff;font:700 12px/16px var(--num);min-width:16px;height:16px;padding:0 4px;box-shadow:var(--px-edge),inset 0 -2px 0 0 var(--px-red-1)}
+.px-demo nav.tools .badge-n.gold{background:var(--px-gold-2);color:var(--px-ink);box-shadow:var(--px-edge),inset 0 -2px 0 0 var(--px-gold-3)}
+@media (max-height:640px) and (min-width:861px){.px-demo nav.tools button{min-height:0;flex:1 1 0;padding:3px 0 4px;gap:0} .px-demo nav.tools button .px-ico{width:16px;height:16px}}
+
+/* ---------- 財務圖表與帳目（卡片、按鈕、捲軸在 css/pixel-ui.css） ---------- */
+.px .legend{font-weight:700;font-size:14px;color:var(--px-ink);margin:0 0 8px;gap:18px}
+.px .legend i{width:18px;height:5px;border-radius:0;vertical-align:3px;margin-right:7px}
+.px .chart svg{border-radius:0;margin-left:-4px}
+.px .chart text{font:700 11.5px var(--num);fill:var(--px-ink)}
+.px .chart .tip{border:0;border-radius:0;background:var(--px-grey-0);color:var(--px-ink);box-shadow:var(--px-edge),var(--px-stair);font-weight:500}
+:is(.px,.sheet) .settle{font-size:15px;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+:is(.px,.sheet) .settle td{border-bottom:0;padding:7px 2px;font-weight:500}
+:is(.px,.sheet) .settle td:last-child{text-align:right;font:700 15.5px var(--num)}
+:is(.px,.sheet) .settle td.pos{color:var(--px-blue-3)} :is(.px,.sheet) .settle td.neg{color:var(--px-orange-3)}
+:is(.px,.sheet) .settle tr.total td{background:var(--px-leaf-0);border:0;color:var(--px-ink);font-size:17px;font-weight:900;padding:9px 8px 10px;
+  box-shadow:inset 0 2px 0 0 var(--px-leaf-2),inset 0 -4px 0 0 var(--px-leaf-1)}
+:is(.px,.sheet) .settle tr.total td:last-child{font:800 18px var(--num)}
+:is(.px,.sheet) .settle tr.total td span{color:inherit!important}
+
+@media (max-width:860px){
+  .px-demo nav.tools{padding:2px;box-shadow:inset 0 2px 0 0 var(--px-grey-4)}
+  .px-demo nav.tools button{min-height:56px} .px-demo nav.tools .badge-n{right:18%}
+}

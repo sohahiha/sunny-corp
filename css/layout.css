@@ -1,0 +1,15 @@
+/* ================= 辦公室佈局 ================= */
+.ltags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.who small>.ltag{margin-left:6px}
+.ltag{display:inline-block;padding:1px 6px;font-size:12px;font-weight:700;border:2px solid var(--ui-edge,#3b2417);background:#d3e8bd;color:#2c4a1c} .ltag.bad{background:#f2c4b8;color:#7a2716}
+.lrow{border-left:4px solid #6da34d;background:#eff6e2;padding:6px 10px;margin:6px 0} .lrow.bad{border-color:#c2563d;background:#fbe6df} .lrow b{display:block;font-size:14.5px} .lrow small{display:block;font-size:13px}
+.lmap{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr 26px 1fr;gap:0;align-items:stretch;margin:8px 0}
+.lcell{min-width:0;min-height:58px;border:2px solid var(--ui-edge,#3b2417);padding:3px;font:inherit;color:#2f1a0e;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.lcell b{font-size:12.5px;overflow-wrap:anywhere} .lcell small{font-size:12px;font-weight:700} .lcell.on{box-shadow:inset 0 0 0 3px #f0b429} .lcell.lock{opacity:.65;cursor:default}
+.lgap{display:flex;align-items:center;justify-content:center;font-style:normal;padding:0;border:0;background:none;color:#fff;font:900 14px/1 var(--ui-num,var(--num,sans-serif))}
+.lgap.v{min-height:26px} button.lgap{cursor:pointer;position:relative} button.lgap::before{content:"";position:absolute;left:50%;top:50%;width:24px;height:22px;transform:translate(-50%,-50%);border:2px solid var(--ui-edge,#3b2417);box-sizing:border-box;background:#5c9440;z-index:0} button.lgap.bad::before{background:#c2563d}
+button.lgap{text-indent:0;isolation:isolate} button.lgap::before{z-index:-1}
+.lgap.lob{font-size:12px;color:var(--ui-sub,#6b5236);writing-mode:vertical-rl;font-weight:700}
+.statline.three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ltable{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px} .ltable th,.ltable td{text-align:left;padding:4px 4px;border-bottom:1px solid rgba(59,36,23,.25)}
+.lcell:focus-visible,button.lgap:focus-visible{outline:3px solid #2a78b8;outline-offset:1px;z-index:1}

@@ -1,0 +1,220 @@
+/* 規則測試：node tools/test.js [組別]　組別：rules rules2 rules3 rules4 job save scen scen2 modes edge mods war war2 war3 war4 lay lay2 camp camp2 camp3 perf（不寫就全部跑） */
+var L=require("./load.js"),vm=require("vm"),want=process.argv.slice(2),bad=0,ok=0,store={};
+var ctx=L.load({bot:true});ctx.console={log:function(){},error:console.error};
+ctx.localStorage={getItem:function(k){return k in store?store[k]:null;},setItem:function(k,v){store[k]=String(v);},removeItem:function(k){delete store[k];}};
+ctx.window=ctx;ctx.toast=function(){};ctx.document={createElement:function(){return {};}};ctx.SETTINGS={};
+vm.runInContext(require("fs").readFileSync(__dirname+"/../js/save.js","utf8"),ctx,{filename:"save.js"});
+function run(s){return vm.runInContext(s,ctx);}
+function t(name,cond,info){if(cond)ok++;else{bad++;console.log("✗ "+name+(info!==undefined?"　→ "+info:""));}}
+function group(n,f){if(want.length&&want.indexOf(n)<0)return;var a=Date.now();try{f();}catch(e){bad++;console.log("✗ "+n+" 中斷："+e.stack.split("\n").slice(0,4).join("\n"));}console.log(n+" 完成（"+((Date.now()-a)/1000).toFixed(1)+" 秒）");}
+/* 掃過整個 G，找 NaN、無限大 */
+run('function scan(o,p,d,out){if(d>7||out.length>5)return out;if(typeof o==="number"){if(!isFinite(o))out.push(p+"="+o);return out;}if(o&&typeof o==="object")Object.keys(o).forEach(function(k){if(k!=="queue")scan(o[k],p+"."+k,d+1,out);});return out;}');
+function sims(l){
+  l.forEach(function(a){
+    run('runBot({strat:"'+a[0]+'",style:"'+a[1]+'",diff:"normal",seed:'+(a[2]*104729)+',years:3})');var n=run('scan(G,"G",0,[]).join()');t(a[0]+" 三年後數字都正常",!n,n);
+    t(a[0]+" 資金與員工合理",run('isFinite(G.money)&&G.staff.length>=1&&G.staff.every(function(s){return s.skill>=1&&s.skill<=100&&ROLES[s.role];})'));
+    t(a[0]+" 房間都在租到的格子",run('PLOT_KEYS.every(function(k){return !G.rooms[k]||ROOMS[G.rooms[k].type];})'));
+    t(a[0]+" 股份沒有負數",run('G.equity>=0&&G.equity<=1'),run('G.equity'));
+  });
+}
+group("rules",function(){sims([["care","design",3]]);});
+group("rules4",function(){sims([["merge","rich",4]]);});
+group("rules2",function(){sims([["random","serial",5],["random","sales",6]]);});
+group("rules3",function(){
+  sims([["product","tech",7],["contract","sales",8]]);
+  run('runBot({strat:"adv",style:"tech",diff:"normal",seed:4242,years:1.5})');var A=run('serialize()');run('runBot({strat:"adv",style:"tech",diff:"normal",seed:4242,years:1.5})');t("同種子同操作結果相同",A===run('serialize()'));
+});
+group("job",function(){                  // 接案型真的靠接案吃飯
+  run('var INC={},_am0=addMoney;addMoney=function(v,k){if(v>0)INC[k]=(INC[k]||0)+v;return _am0.apply(this,arguments);};runBot({strat:"contract",style:"sales",diff:"normal",seed:77,years:3});addMoney=_am0;');
+  t("接案型的接案收入比產品多",run('(INC.contract||0)>(INC.product||0)+(INC.overseas||0)'),run('JSON.stringify(INC)'));
+  t("接案型不會倒閉，也會投標",run('!G.over&&(G.stats.bidWon||0)>0'));
+});
+group("save",function(){
+  run('runBot({strat:"care",style:"design",diff:"normal",seed:314187,years:2.5});var J1=serialize();var e1="";try{applySave(JSON.parse(J1));}catch(x){e1=x.message;}var J2=serialize();');
+  t("存檔讀得回來",!run('e1'),run('e1'));run('function NS(j){var l=[];(function f(o,p){if(o&&typeof o==="object"){Object.keys(o).forEach(function(k){if(k!=="seat")f(o[k],p+"."+k);});}else if(o!=null)l.push(p+"="+o);})(JSON.parse(j),"");return l.sort().join("\\n");}');t("讀檔前後相同（座位重排除外）",run("NS(J1)===NS(J2)"));
+  run('var a1=G.money;for(var i=0;i<30;i++){var g=0;while(!stepTime(60)&&g++<50);}var m1=G.money;applySave(JSON.parse(J1));for(i=0;i<30;i++){g=0;while(!stepTime(60)&&g++<50);}');t("讀檔後再玩 30 天結果一樣",run('Math.abs(G.money-m1)<1'),run('G.money+"/"+m1'));
+  // save-1.0.json 是用 1.0 版真的玩兩年半存下來的
+  ctx.OLD=require("fs").readFileSync(__dirname+"/save-1.0.json","utf8");run('var e2="";try{applySave(OLD);}catch(x){e2=x.stack;}');
+  t("1.0 舊存檔可以升級",!run('e2'),run('e2'));t("升級後數字正常",!run('scan(G,"G",0,[]).join()'),run('scan(G,"G",0,[]).join()'));
+  run('for(var i=0;i<400;i++){botDay();var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();}');t("舊存檔的產品欄位完整",run('G.products.every(function(p){return BMODELS[p.bm]&&PRICES[p.price]&&SELLS[p.sell];})'));t("舊存檔升級後再玩一年多",!run('scan(G,"G",0,[]).join()'));
+  ['{}','null','{"ver":1}','{"ver":99,"name":"x"}','[]','{"ver":2,"staff":"x"}'].forEach(function(j){run('var bk=G.name,e3;try{applySave(JSON.parse('+JSON.stringify(j)+'));e3="";}catch(e){e3=e.message;}');t("壞存檔會被擋下 "+j,run('typeof e3==="string"&&e3.length>0&&G.name===bk'),run('e3'));});
+});
+["scen","scen2"].forEach(function(gn,gi){group(gn,function(){
+  run('SCENARIOS.map(function(s){return s.id;})').filter(function(x,i){return i%2===gi;}).forEach(function(id){run('runBot({strat:"adv",style:"tech",diff:"normal",seed:99,years:1.2,scen:"'+id+'"})');var n=run('scan(G,"G",0,[]).join()');t("劇本 "+id,!n,n);});
+});});
+group("modes",function(){
+  run('Object.keys(MODES)').forEach(function(m){run('runBot({strat:"adv",style:"design",diff:"normal",seed:15,years:1,mode:"'+m+'"})');var n=run('scan(G,"G",0,[]).join()');t("模式 "+m,!n,n);});
+  run('SEASONS.map(function(s){return s.id;})').forEach(function(m){run('runBot({strat:"basic",style:"sales",diff:"hard",seed:16,years:.6,season:"'+m+'"})');t("主題季 "+m,!run('scan(G,"G",0,[]).join()'));});
+});
+group("edge",function(){
+  function days(n){run('for(var i=0;i<'+n+'&&!G.over;i++){var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();}');}
+  run('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:5});G.money=0;');days(200);t("什麼都不做會倒閉",run('G.over==="bankrupt"'),run('G.over+" Y"+G.year+"M"+G.month'));t("倒閉後數字正常",!run('scan(G,"G",0,[]).join()'));t("倒閉可以算分",run('isFinite(finalScore())&&!!endingOf()'));
+  run('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:6});G.money=1e6;G.staff=[];G.projects=[];');days(90);t("沒有員工不會壞",!run('scan(G,"G",0,[]).join()'));
+  run('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:7});G.money=1e14;G.rep=100;G.brand=100;');days(60);t("超多錢不會壞",!run('scan(G,"G",0,[]).join()'));
+  run('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:8,mode:"sandbox",sand:{money:1e8,stage:9,tech:true,era:3,econ:"boom"}});');days(90);t("沙盒最高階級",run('G.stage===9')&&!run('scan(G,"G",0,[]).join()'),run('scan(G,"G",0,[]).join()'));
+  run('runBot({strat:"care",style:"design",diff:"normal",seed:314187,years:3});var P=liveProducts()[0];if(P){P.users=0;P.price="low";}G.staff.forEach(function(s){s.mor=1;s.fat=99;});');days(60);t("全公司爆肝不會壞",!run('scan(G,"G",0,[]).join()'),run('scan(G,"G",0,[]).join()'));
+});
+group("mods",function(){
+  t("範本模組合格",run('modCheck(MOD_TPL).length')===0,run('modCheck(MOD_TPL).join()'));
+  run('var M=JSON.parse(JSON.stringify(MOD_TPL)),n0=CAT_KEYS.length;loadMods([M]);');run('runBot({strat:"adv",style:"tech",diff:"normal",seed:3,years:1.5})');t("掛著模組能玩",!run('scan(G,"G",0,[]).join()'));run('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:5});unloadMods()');t("卸下模組會還原",run('CAT_KEYS.length===n0'));
+  ['{"name":"x","products":[{"id":"__proto__"}]}','{"name":"<img src=x onerror=1>","products":[{"id":"zz","name":"a","tech":1e99}]}','{}','{"name":"a","products":"x"}'].forEach(function(j){t("壞模組會被擋下 "+j.slice(0,40),run('modCheck('+j+').length>0'));});
+  run('var C1=makeCode("CARD",companyCard()),R1=readCode(C1);');t("分享碼可以還原",run('R1&&R1.kind==="CARD"&&R1.data.name===G.name'));t("改過的分享碼會被擋下",run('!readCode(C1.slice(0,-3)+"AAA")&&!readCode("")&&!readCode("亂打")'));
+});
+/* ---------- 商戰 ---------- */
+function days(n){run('for(var i=0;i<'+n+'&&!G.over;i++){var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();}');}
+function warBase(y,seed){run('runBot({strat:"adv",style:"tech",diff:"normal",seed:'+seed+',years:'+y+'});G.queue=[];G.over=null;var w=W();w.cur=w.pend=w.inc=w.cup=w.leg=null;w.cd=0;w.foes.forEach(function(f){f.cd=0;});G.money=Math.max(G.money,5e6);memoClear();');}
+run('function fightOut(m,s){var g=0;while(G.war.cur&&g++<20){if(G.war.cur.ev){if(warEvent(0).indexOf("ok")!==0)warEvent(1);continue;}var a=warAdvice(G.war.cur,0);if(warRound(m||a[0],s||null)&&warRound("soc",null))warRetreat();}var q=G.queue.filter(function(x){return x.type==="wend";}).pop();return q?q.r:null;}function shareOk(){return WREG_KEYS.every(function(k){var R=G.war.reg[k],t=R.me;Object.keys(R.f).forEach(function(i){t+=R.f[i];if(R.f[i]<0||!foeById(+i))t+=9;});return R.me>=0&&t<=1.0001;});}');
+group("war",function(){
+  t("商戰資料互相對得起來",run('WTYPE_KEYS.every(function(k){var T=WTYPE[k];return T.fav.every(function(s){return WSCH[s];})&&T.roles.every(function(r){return ROLES[r];})&&Object.keys(T.w).every(function(c){return WCOMP[c];})&&Math.abs(sum(Object.keys(T.ix),function(x){return T.ix[x];})-1)<.02;})&&WMAIN_KEYS.every(function(k){var M=WMAIN[k];return WSCH[M.s]&&WCOMP[M.c];})&&WREG_KEYS.every(function(k){return !WREG[k][2]||WREG[WREG[k][2]]&&regLv(WREG[k][2])===regLv(k)+1;})&&WPERS_KEYS.every(function(k){return WPERS[k].weak.concat(WPERS[k].strong,Object.keys(WPERS[k].pf)).every(function(s){return WSCH[s];});})'));
+  t("每個流派都有剋星",run('WSCH_KEYS.every(function(s){return WSCH_KEYS.some(function(x){return WBEAT[x].indexOf(s)>=0;});})'));
+  t("四個層級以前就有 5 種商戰類型",run('WTYPE_KEYS.filter(function(k){return WTYPE[k].lv<=3;}).length>=5'));
+  warBase(1.5,77);t("兩年內能打小鎮與城市",run('G.war.st.n>=3&&G.war.lv>=2'),run('G.war.st.n+"/"+G.war.lv'));t("市占加總不超過 100%",run('shareOk()'));t("商戰數字都正常",!run('scan(G.war,"war",0,[]).join()'),run('scan(G.war,"war",0,[]).join()'));
+  run('var x=warTargets().filter(function(q){return !q.bl;})[0],o1={reg:x.reg,foe:x.f.id,type:x.type,main:x.main,bud:1},m0=G.money,c0=warCost(x.reg,x.f,1,o1),e1=warStart(o1);');t("可以開戰並付四成",run('e1===""&&Math.abs(m0-G.money-Math.round(c0*.4))<1'),run('e1+" "+(m0-G.money)+" "+c0'));
+  t("同時只能打一場",run('!!warStart(o1)'));run('var J=serialize(),mv=JSON.stringify(G.war.cur);applySave(JSON.parse(J));');t("商戰打到一半可以存讀檔",run('JSON.stringify(G.war.cur)===mv'));
+  run('var r1=fightOut()');t("打完會有結算與說明",run('!!r1&&r1.why.length>0&&!G.war.cur&&G.war.hist.length>0'));t("打完有冷卻",run('!!foeBlock(x.reg,foeById(x.f.id)||x.f)||!foeById(x.f.id)'));
+  run('G.war.pend=null;G.war.cd=0;foeById(x.f.id)&&(foeById(x.f.id).cd=0);G.queue=[];memoClear();var f0=G.war.fame,e2=warStart(o1),rr=e2?null:(warRetreat(),G.queue.filter(function(q){return q.type==="wend";})[0].r);');t("撤退算小輸並冷卻更久",run('!e2&&rr.g===1&&rr.out&&foeById(rr.foe).cd-G.day===WAR_BACK_GAP&&G.war.rev[rr.foe]'),run('e2'));
+  run('G.money=100;G.war.cd=0;foeById(rr.foe).cd=0;memoClear();');t("沒錢不能開戰",/資金/.test(run('warStart(o1)')),run('warStart(o1)'));
+  run('G.money=5e6;var fz=foeById(rr.foe);fz.rw=0;var a0=rewardMul(fz,0);fz.rw=3;fz.last=G.day;var a1=rewardMul(fz,0);');t("一直打同一位對手，獎勵會變少",run('a1<a0*.35'),run('a0+" "+a1'));t("打比自己強的對手獎勵更多",run('fz.rw=0,rewardMul(fz,15)>rewardMul(fz,-15)*1.5'));
+});
+group("war2",function(){
+  warBase(1.4,88);run('var S0=JSON.stringify(G);function trial(gap,pol,n){var win=0,k=0;for(var i=0;i<n;i++){G=JSON.parse(S0);memoClear();var T=warTargets().filter(function(q){return !q.boss;}),q=T[i%T.length];q.f.cd=0;G.war.streak=0;for(var z=0;z<3;z++){memoClear();var o=warOdds(q.type,q.reg,q.f,{bud:1,main:q.main});q.f.pw=clamp(q.f.pw+(o.me.v-o.op.v)-gap,5,130);}if(warStart({reg:q.reg,foe:q.f.id,type:q.type,bud:1,main:q.main}))continue;var g=0,last=null,wf=G.war.st.win||0;while(G.war.cur&&g++<20){if(G.war.cur.ev){if(warEvent(0).indexOf("ok")!==0)warEvent(1);continue;}var A=warAdvice(G.war.cur,0),m=pol==="adv"?A[0]:pol==="rand"?pick(WMAIN_KEYS.filter(function(x){return !mainBlock(x);})):"soc";if(warRound(m,pol==="adv"?A[1]:null))warRetreat();}k++;if((G.war.st.win||0)>wf)win++;}return win/k;}var wA=trial(0,"adv",90),wR=trial(0,"rand",90),wS=trial(0,"same",90),wU=trial(-7,"adv",90),wX=trial(-24,"adv",60),wB=trial(22,"rand",60);');
+  t("實力相當時，策略正確明顯比亂選好",run('wA>wR+.25'),run('wA+" "+wR'));t("一直用同一招比策略正確差",run('wA>wS+.2'),run('wA+" "+wS'));t("以弱勝強有機會",run('wU>.08&&wU<.7'),run('wU'));t("差太多時贏不了",run('wX<.08'),run('wX'));t("實力遠遠領先時不容易輸",run('wB>.85'),run('wB'));console.log("  勝率：策略正確 "+run('wA.toFixed(2)')+"、亂選 "+run('wR.toFixed(2)')+"、只用一招 "+run('wS.toFixed(2)')+"、以弱打強 "+run('wU.toFixed(2)'));run('G=JSON.parse(S0);memoClear()');
+});
+group("war3",function(){
+  warBase(2.5,99);
+  run('var rs=[];Object.keys(WREW).forEach(function(x){G.queue=[];G.money=5e7;var f=G.war.foes.filter(function(z){return !z.boss&&!z.rv&&G.war.reg[z.r]&&G.war.reg[z.r].in;})[0];if(!f){f=respawn(WREG_KEYS.filter(function(k){return G.war.reg[k].in;})[0]);f.boss=0;}G.war.pend={foe:f.id,reg:f.r,type:"prod",g:5,mul:1,lv:regLv(f.r),pay:9000,opts:Object.keys(WREW)};var e=warReward(x);if(e.indexOf("ok")!==0||G.war.pend)rs.push(x+":"+e);});');t("11 種獎勵都能拿",run('rs.length===0'),run('rs.join()'));
+  run('G.war.pend={foe:-5,reg:"t1",type:"prod",g:5,mul:1,lv:4,pay:9000,opts:Object.keys(WREW)};var e5=warReward("patent")');t("對手剛好倒閉也能領獎",run('e5.indexOf("ok")===0'));
+  t("獎勵後市占正常",run('shareOk()'));
+  run('var cs=[];Object.keys(WFMT).forEach(function(fm){var w=W();w.cur=w.pend=null;w.cd=0;w.cup=null;var p=liveProducts()[0],c=w.foes.filter(function(f){return f.lv===1;}).slice(0,WFMT[fm].n);while(c.length<WFMT[fm].n)c.push(respawn("t1"));w.cup={id:fm==="ind"?"inno":"town",fm:fm,lv:1,cat:fm==="ind"?p.cat:null,foes:c.map(function(f){return f.id;}),i:0,w:0,pt:0,left:200,join:0,reg:fm==="reg"?"t1":null,fee:100};var e=cupJoin(),g=0;while(G.war.cup&&g++<9){G.day+=5;var x=cupFight({type:"prod",main:"up"});if(x){cs.push(fm+":"+x);break;}fightOut();G.war.pend=null;}if(e||G.war.cup)cs.push(fm+" 沒結束 "+e);});');t("5 種賽制都打得完",run('cs.length===0'),run('cs.join()'));
+  run('var ls=[];Object.keys(WLEG).forEach(function(id){var w=W();w.cur=w.pend=w.leg=null;w.cd=0;var f=newFoe("t1",{n:"傳奇"+id,p:WLEG[id].p,pw:5,lv:1,leg:id});w.reg.t1.in=1;w.reg.t1.f[f.id]=.05;normReg("t1");w.leg={id:id,foe:f.id,left:50};var e=legStart({main:"up"}),r=e?null:fightOut();if(e||!r||!r.win||!r.legN)ls.push(id+":"+e);});G.war.pend=null;');t("5 位傳奇對手都能挑戰並給獎勵",run('ls.length===0&&!G.war.leg'),run('ls.join()'));
+  run('var ms=[];Object.keys(WMEL).forEach(function(id){var w=W();w.cur=w.pend=null;w.cd=0;var a=respawn("t1"),b=respawn("t1");w.reg.t1.in=1;normReg("t1");var e=warStart({reg:"t1",foe:a.id,third:b.id,type:typeBlock(WMEL[id].type)?"prod":WMEL[id].type,mel:id,main:"soc",bud:1});if(e){ms.push(id+e);return;}if(!G.war.cur.third)ms.push(id);fightOut();G.war.pend=null;});');t("5 種多公司混戰都打得完",run('ms.length===0'),run('ms.join()'));
+  run('var w=W();w.cur=w.pend=null;w.ally=[];w.cd=0;var fa=w.foes.filter(function(f){return f.lv<=w.lv&&!f.rv&&f.r!=="x";})[0];fa.rel=60;var ea=allyMake(fa.id,"chan"),ps=Object.keys(WPROXY).map(function(k){var f=w.foes.filter(function(q){return !allyBy(q.id)&&w.reg[q.r]&&w.reg[q.r].in;})[0];f.px=0;f.in=3;return proxyGo(f.id,k);});');t("可以結盟",run('ea===""&&W().ally.length===1'),run('ea'));t("盟友不能互打",/盟友/.test(run('fa.cd=0,foeBlock(fa.r,fa)')));t("5 種借力打力",run('ps.filter(function(e){return e&&!/專利|上限/.test(e);}).length===0'),run('ps.join()'));
+  run('w.lose=3;w.come=null;var ce=Object.keys(WCOME).map(function(k){w.lose=3;w.come=null;return comeGo(k);});');t("5 種東山再起",run('ce.every(function(e){return !e;})'),run('ce.join()'));
+  run('w.lv=Math.max(2,w.lv);var ip=liveProducts()[0],fi=w.foes.filter(function(f){return f.rv;})[0];w.cur=w.pend=null;w.cd=0;fi.cd=0;var ie=indStart({cat:ip.cat,foe:fi.id}),ir=ie?null:fightOut();w.pend=null;');t("產業戰打得完",run('!ie&&!!ir'),run('ie'));
+  run('var sc=companyCard();sc.name="朋友";w.reg.t1.in=1;var se=shadowAdd(JSON.parse(JSON.stringify(sc))),se2=shadowAdd(sc),se3=shadowAdd({name:"x",wc:[1,2]});');t("朋友名片變成對手",run('se===""&&!!se2&&!!se3'),run('se'));
+  run('memoClear();w.cur=w.pend=w.inc=null;w.reg.t1.in=1;w.reg.t1.me=.5;w.reg.t1.lead=1;normReg("t1");var th=threatOf("t1");w.inc={foe:th.id,reg:"t1",type:"prod",left:5,up:0};var E=incEvent(),n=E.choices.length,s0=w.reg.t1.me;E.choices[n-1].fn();');t("被挑戰時撤退會少市占",run('w.reg.t1.me<s0&&!w.inc'));run('w.inc={foe:th.id,reg:"t1",type:"prod",left:5,up:0};incEvent().choices[0].fn();');t("被挑戰時可以迎戰",run('!!w.cur&&w.cur.def===1'));run('fightOut();w.pend=null;G.queue=[];');
+  days(60);t("之後繼續玩數字正常",!run('scan(G,"G",0,[]).join()')&&run('shareOk()'),run('scan(G,"G",0,[]).join()'));
+});
+group("war4",function(){
+  warBase(1.2,55);
+  run('var w=W(),lv0=w.lv,l=upReq(lv0);');t("條件沒達成不會晉級",run('!l.every(function(x){return x[1];})&&(warUpCheck(),w.lv===lv0)'));
+  run('w.lv=9;w.rank=2;var k0=foeById(w.king);k0.pw=10;w.cd=0;var tb=foeBlock("x",k0);');t("沒達成條件不能挑戰王座",run('!!tb'));
+  run('var _tr=throneReq;throneReq=function(){return [["ok",true]];};G.money=1e9;memoClear();var ke=warStart({reg:"x",foe:k0.id,type:"prod",bud:2,main:"up"}),kst=G.war.cur?G.war.cur.stages.length:0,kr=ke?null:fightOut();');t("王座戰有六階段，贏了成為第一",run('!ke&&kst===6&&kr.win&&w.king==="me"&&warTitle()==="全球第一企業"'),run('ke+" "+kst'));
+  run('w.pend=null;G.queue=[];w.kingN=G.day;w.cd=0;w.cur=null;throneDefend();var kq=G.queue.filter(function(q){return q.type==="event";})[0];');t("王座會有挑戰者",run('!!kq&&kq.ev.choices.length===3'));run('if(kq){kq.ev.choices[0].fn();var cf=foeById(w.cur.foe);cf.pw=130;w.cur.po=130;w.cur.pm=5;var dr=fightOut("soc");}');t("守擂失敗會讓出王座",run('dr&&!dr.win?w.king!=="me"&&w.exking===1:true'),run('dr&&dr.g'));run('throneReq=_tr;');
+  days(40);t("王座之後數字正常",!run('scan(G,"G",0,[]).join()')&&run('shareOk()&&!!foeById(w.king)||w.king==="me"'));
+  run('G.war=null;var J2=JSON.parse(serialize());delete J2.G;applySave(JSON.parse(serialize()));W();');t("沒有商戰資料的舊存檔會補上",run('!!G.war.reg&&G.war.foes.length>60'));days(30);t("補上後繼續玩正常",!run('scan(G,"G",0,[]).join()'));
+  run('runBot({strat:"nowar",style:"design",diff:"normal",seed:71,years:1});G.auto.war=true;enterReg("t1");');days(200);t("完全不管商戰也能玩",!run('scan(G,"G",0,[]).join()')&&run('shareOk()'));
+  run('var M=JSON.parse(JSON.stringify(MOD_TPL)),z0=WREG_KEYS.length;loadMods([M]);');t("模組可以加地區",run('WREG_KEYS.length>z0'),run('WREG_KEYS.length+" "+z0'));run('runBot({strat:"adv",style:"tech",diff:"normal",seed:13,years:.8})');t("有模組地區時正常",run('shareOk()')&&!run('scan(G,"G",0,[]).join()'));run('unloadMods()');t("卸下模組後地區會拿掉",run('W(),warFix(),WREG_KEYS.length===z0&&shareOk()'));
+});
+/* ---------- 辦公室佈局 ---------- */
+group("lay",function(){
+  run('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:5});G.money=1e8;G.stage=9;G.floors=4;function R(o){Object.keys(G.rooms).forEach(function(k){if(k!=="L2"&&k!=="M2")delete G.rooms[k];});Object.keys(o).forEach(function(k){G.rooms[k]={type:o[k][0],lv:o[k][1],build:null};});assignSeats();}');
+  t("搭配表的房間都存在",run('LAYS_KEYS.every(function(k){return LAYS[k].a.concat(LAYS[k].b).every(function(t){return ROOMS[t];});})&&LAY_LOUD.concat(LAY_QUIET).every(function(t){return ROOMS[t];})'));
+  t("沒有房間自己又吵又要安靜",run('LAY_LOUD.every(function(x){return LAY_QUIET.indexOf(x)<0;})'));
+  t("隔壁關係是雙向的，每層 16 組",run('LAY_EDGE.length===64&&PLOT_KEYS.every(function(k){return LAY_NB[k].every(function(n){return LAY_NB[n].indexOf(k)>=0&&floorOf(n)===floorOf(k);});})'));
+  t("大廳兩側不算隔壁",run('LAY_NB.L2.indexOf("L3")<0'));
+  t("每種搭配都有辦法蓋出來",run('LAYS_KEYS.every(function(id){return LAYS[id].a.some(function(a){return LAYS[id].b.some(function(b){var P=a==="boss"?["L2"]:PLOT_BASE.filter(function(k){return k!=="L2"&&(!ROOMS[a].big||isBigPlot(k));});return P.some(function(k){return LAY_NB[k].some(function(n){return !ROOMS[b].big||isBigPlot(n);});});});});})'));
+  run('R({M3:["dev",1],M4:["studio",1]});');t("隔壁有搭配，產出增加",run('Math.abs(layNow().rooms.M3-.05)<1e-9&&Math.abs(layNow().rooms.M4-.05)<1e-9'),run('JSON.stringify(layNow().rooms)'));
+  run('R({M3:["dev",3],M4:["studio",3]});');t("兩間都升級，加成變大",run('Math.abs(layNow().rooms.M3-.075)<1e-9'));
+  run('R({M3:["dev",1],T4:["studio",1]});');t("沒有相鄰就沒有加成",run('!layNow().rooms.M3'));
+  run('R({M3:["dev",1],M4:["studio",1]});G.rooms.M4.build={to:2,left:3,total:5};assignSeats();');t("施工中不算搭配",run('!layNow().rooms.M3'));
+  run('R({L3:["library",1],L4:["gym",1]});');t("太吵會扣分",run('layNow().bad===1&&layNow().mor<0'),run('layNow().mor'));
+  run('R({T1:["dev",1],T2:["server",1],T3:["lab",1],T4:["pmroom",1],M3:["datalab",1]});');t("同層 5 間同類房間成為科技樓",run('layNow().floors[1].g==="tech"&&layNow().floors[1].lv===1'));
+  t("單間加成有上限",run('(function(){var o=layCalc({M2:{type:"dev",lv:3},M1:{type:"studio",lv:3},M3:{type:"server",lv:3},T2:{type:"support",lv:3},L2:{type:"pmroom",lv:3}});return o.rooms.M2;})()')===0.15);
+  t("預覽跟實際蓋好後相同",run('(function(){R({M3:["dev",1]});var a=layTry("M4","studio").map(function(x){return x.id;}).join();R({M3:["dev",1],M4:["studio",1]});return a&&a===layOfRoom("M4",layNow()).map(function(x){return x.id;}).join();})()'));
+  // 升級預覽不能改到遊戲
+  run('R({M3:["open",2]});var S0=JSON.stringify(G),u=upImpact("M2"),S1=JSON.stringify(G);');t("升級預覽不會改到存檔",run('S0===S1'));t("升級預覽算得出座位",run('u.office&&u.s1>u.s0&&u.lost>=0&&u.drop>=0'),run('JSON.stringify(u)'));
+  run('R({});var u2=upImpact("M2"),n0=G.staff.length;upgradeRoom("M2");');t("預覽的沒座位人數跟實際一樣",run('u2.lost===G.staff.filter(function(s){return !s.seat;}).length&&u2.lost===n0'),run('u2.lost+"/"+n0'));
+  // 拆除、倉庫
+  run('R({M3:["dev",2]});G.money=1e8;G.store={};addDeco("M3","sofa");addDeco("M3","plant");var m0=G.money,rf=demolishRefund("M3");demolishRoom("M3");');t("拆除退三成",run('rf>0&&G.money-m0===rf&&rf<=(roomCost("dev",1)+roomCost("dev",2))*.31'));t("裝飾回到倉庫",run('G.store.sofa===1&&G.store.plant===1&&!G.decor.M3'));
+  run('var m1=G.money;addDeco("M2","sofa");');t("倉庫的裝飾擺回去免費",run('G.money===m1&&!G.store.sofa&&G.decor.M2.length===1'));run('var m2=G.money;sellDeco("plant");');t("倉庫可以賣掉",run('G.money>m2&&storeCount()===0&&!!sellDeco("plant")'));
+  t("買了再賣不會賺錢",run('(function(){var a=G.money;addDeco("M2","game");removeDeco("M2",G.decor.M2.length-1);sellDeco("game");return G.money<a;})()'));t("蓋了再拆不會賺錢",run('(function(){var a=G.money;buildRoom("M4","dev");G.rooms.M4.lv=1;G.rooms.M4.build=null;demolishRoom("M4");return G.money<a;})()'));
+  // 搬房間
+  run('R({M3:["dev",1]});G.flags.mvM=0;G.money=500;G.fin.cur.build=0;var e1=swapRooms("M3","M4");');t("每月第一次搬房間免費",run('!e1&&G.money===500&&G.fin.cur.build===0&&G.rooms.M4.type==="dev"'),run('e1+" "+G.money+" "+G.fin.cur.build'));
+  t("同一個月再搬要付錢",run('!!swapRooms("M4","M3")&&G.money===500'));run('G.money=1e6;var e3=swapRooms("M4","M3");');t("付錢可以再搬",run('!e3&&G.money<1e6'));
+});
+group("lay2",function(){
+  t("事件代號沒有重複",run("(function(){var o={};return EVENTS.every(function(e){if(o[e.id])return false;return o[e.id]=1;});})()"));
+  // 電梯
+  run('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:9});');t("只有一樓不用電梯",run('liftSlow()===0&&!!liftBlock()'));
+  run('G.floors=4;G.stage=9;G.money=1e8;["F2T1","F2T2","F2T3","F2T4","F2M1","F2M2","F2M3"].forEach(function(k){G.rooms[k]={type:"open",lv:3,build:null};});for(var i=0;i<100;i++)G.staff.push(newStaff("eng",50,{}));delete G.rooms.M2;assignSeats();');
+  t("樓上人太多要排隊",run('liftUse()>55&&liftSlow()>0&&liftSlow()<=.05'),run('liftUse()+" "+liftSlow()'));run('var m0=G.money;liftUp();');t("電梯升級後順暢",run('G.lift.lv===2&&liftSlow()===0&&G.money<m0'));run('G.lift.down=2;memoClear();');t("故障會變慢",run('liftSlow()===.06'));run('layDay();layDay();');t("過幾天會修好",run('G.lift.down===0'));
+  // 心願
+  run('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:9});G.money=1e7;G.rooms.M3={type:"open",lv:1,build:null};G.rooms.L3={type:"lab",lv:1,build:null};assignSeats();G.lay.wish={a:"open",b:"meeting",who:"小明",left:5,cash:1000};layDay();');t("心願還沒完成",run('!!G.lay.wish&&G.lay.wish.left===4'));
+  run('G.rooms.L3={type:"meeting",lv:1,build:null};memoClear();var c0=G.money;layDay();');t("擺對位置心願就實現",run('!G.lay.wish&&G.stats.wish===1&&G.money===c0+1000'));t("第一次搭配會記進圖鑑",run('!!G.lay.seen.talk'));
+  run('G.lay.wish={a:"open",b:"pantry",who:"小明",left:1,cash:1000};layDay();');t("心願過期就消失",run('!G.lay.wish'));
+  t("心願都做得到",run('(function(){runBot({strat:"adv",style:"tech",diff:"normal",seed:77,years:2});for(var i=0;i<200;i++){G.lay.wish=null;wishNew();var w=G.lay.wish;if(!w)continue;if(!LAY_PAIR[w.a+"|"+w.b]||ROOMS[w.b].stage>G.stage||ROOMS[w.b].res&&!done(ROOMS[w.b].res))return false;}return true;})()'));
+  // 每個新事件的每個選項
+  run('G.floors=2;G.stage=6;G.lift={lv:1,down:0};G.sites=[{id:900,city:"tokyo",type:"general",lv:1,build:0,y:1}];addClient("測試超市",1);["M3","M4","T2","T3","L3"].forEach(function(k){if(!G.rooms[k])G.rooms[k]={type:k==="L3"?"pantry":"open",lv:1,build:null};});memoClear();var EV=["lift","leak","acwar","tour","roomvote","safety","cityfest","citydis"],bad=[];');
+  run('EV.forEach(function(id){var e=EVENTS.filter(function(x){return x.id===id;})[0];for(var i=0;i<3;i++){G.lift.down=0;if(!e.cond()){bad.push(id+" 沒發生");continue;}var v=e.make();if(!v){bad.push(id+" 空的");continue;}if(/undefined|NaN/.test(v.title+v.text+v.choices.map(function(c){return c.t+c.sub;}).join()))if(!/undefined/.test(String(v.choices.map(function(c){return c.sub||"";}).join()))&&!v.choices.some(function(c){return c.sub===undefined;}))bad.push(id+" 文字");if(v.choices[i]){var r=v.choices[i].fn();if(typeof r!=="string"||/undefined|NaN/.test(r))bad.push(id+i+r);}}});');t("新事件每個選項都能選",!run('bad.join()'),run('bad.join()'));t("事件後數字正常",!run('scan(G,"G",0,[]).join()'));
+  // 存檔
+  run('G.store={sofa:2,constructor:3,plant:-1};G.lift={lv:9,down:-4};G.lay.wish={a:"xx",b:"dev",who:"q",left:3,cash:1};var J=JSON.parse(serialize());applySave(J);');t("壞掉的佈局資料會被修好",run('G.store.sofa===2&&Object.keys(G.store).length===1&&G.lift.lv===3&&G.lift.down===0&&!G.lay.wish'),run('JSON.stringify([G.store,G.lift,G.lay.wish])'));
+  run('var J=JSON.parse(serialize());delete J.lay;delete J.lift;delete J.store;J.floors=4;var e="";try{applySave(J);}catch(x){e=x.message;}');t("上一版的存檔可以讀，電梯夠用",run('!e&&G.lift.lv===3&&!!G.lay.seen&&!!G.store'),run('e'));
+  run('var J=JSON.parse(serialize());J.lay="x";J.lift=[];J.store=5;var e="";try{applySave(J);}catch(x){e=x.message;}');t("佈局欄位型別錯誤也能讀",run('!e&&typeof G.lay==="object"&&G.lift.lv>=1'),run('e'));days(20);t("讀檔後可以繼續玩",!run('scan(G,"G",0,[]).join()'));
+});
+run('function camp0(st,open){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:5});G.money=2e10;G.stage=st;CZ_KEYS.forEach(function(z){if(open)buyLand(z);});}function putC(o){G.camp.b={};Object.keys(o).forEach(function(k){G.camp.b[k]={t:o[k][0],lv:o[k][1]||1,build:null,g:0};if(o[k][0]==="mark")G.camp.b[k].s="sky";});memoClear();}');
+group("camp",function(){
+  // 所有檔案共用同一個命名空間：同名的函式會互相蓋掉
+  (function(){var fs=require("fs"),d=__dirname+"/../js/",o={},dup=[];fs.readdirSync(d).filter(function(f){return /\.js$/.test(f);}).forEach(function(f){fs.readFileSync(d+f,"utf8").split("\n").forEach(function(l){
+    var m=/^function ([\w$]+)\s*\(/.exec(l),v=/^var (.+)$/.exec(l),n=m?[m[1]]:[];if(v){var q=0,cur="",x="";for(var i=0;i<v[1].length;i++){var ch=v[1][i];if(x){if(ch==="\\")i++;else if(ch===x)x="";continue;}if(ch==='"'||ch==="'"){x=ch;continue;}if("([{".indexOf(ch)>=0)q++;else if(")]}".indexOf(ch)>=0)q--;else if(ch===";"&&!q)break;if(!q&&ch===","){n.push(cur);cur="";}else if(!q||q===0)cur+=ch;}n.push(cur);n=n.map(function(z){return z.split("=")[0].trim();});}
+    n.forEach(function(k){if(!/^[\w$]+$/.test(k))return;if(o[k])dup.push(k+"（"+o[k]+"、"+f+"）");else o[k]=f;});});});t("不同檔案沒有同名的函式或變數",!dup.length,dup.join(" "));t("撞名檢查有掃到東西",Object.keys(o).length>800,Object.keys(o).length);})();
+  t("地圖：14 塊地、22 組隔壁、雙向",run('LOT_KEYS.length===14&&LOT_EDGE.length===22&&Object.keys(LOTS).every(function(k){return LOT_NB[k].every(function(n){return LOT_NB[n].indexOf(k)>=0;});})'));
+  t("搭配表的大樓都存在，也沒有重複",run('CL_KEYS.every(function(k){return CL[k].a.concat(CL[k].b).every(function(t){return t==="hq"||CB[t];});})')&&run('(function(){var o={};return CL_KEYS.every(function(k){return CL[k].a.every(function(a){return CL[k].b.every(function(b){var q=[a,b].sort().join();if(o[q])return false;return o[q]=1;});});});})()'));
+  t("每種大樓都有搭配",run('CB_KEYS.filter(function(t){return !CL_KEYS.some(function(k){return CL[k].a.indexOf(t)>=0||CL[k].b.indexOf(t)>=0;});}).join()')==="",run('CB_KEYS.filter(function(t){return !CL_KEYS.some(function(k){return CL[k].a.indexOf(t)>=0||CL[k].b.indexOf(t)>=0;});}).join()'));
+  t("會搭配的兩棟不會同時太吵",run('CL_KEYS.every(function(k){return CL[k].a.every(function(a){return CL[k].b.every(function(b){return !(campLoud(a,b)||campLoud(b,a));});});})'));
+  t("大樓說明都看得懂",run('CB_KEYS.every(function(t){return [1,2,3].every(function(l){var d=campDesc(t,l,1.2,"sky");return d&&!/undefined|NaN/.test(d);});})'));
+  // 買地
+  run('camp0(5);');t("跨國企業之前不能買地",run('!campOn()&&!!landBlock("core")'));run('G.stage=6;var m0=G.money;');t("要先買中庭區",run('!!landBlock("west")&&!!landBlock("east")&&!!campBuild("B2","rd","std")'));
+  run('buyLand("core");');t("買地扣錢、只能買一次",run('m0-G.money===CZ.core.cost&&!!buyLand("core")&&lotFree().length===4'));t("壞的代號會被擋下",run('!!landBlock("x")&&!!lotBlock("C2","rd")&&!!lotBlock("B2","x")&&!!lotBlock("Z9","rd")'));
+  // 蓋與擴建
+  run('var m1=G.money,e=campBuild("B2","rd","std");');t("蓋大樓扣錢並開始施工",run('!e&&m1-G.money===campCost("rd",1,"std")&&G.camp.b.B2.lv===0&&G.camp.b.B2.build.left===14'));t("施工中沒有效果、不能拆也不能搬",run('campNow().n===0&&!!campDemolish("B2")&&!!campSwap("B2","C1")&&campSeats("B2")===0'));
+  run('for(var i=0;i<14;i++)campDay();');t("時間到就完工",run('G.camp.b.B2.lv===1&&!G.camp.b.B2.build&&campNow().n===1'));t("在總部旁邊有搭配",run('campNow().good===1&&!!Object.keys(G.camp.seen).length'));
+  run('campUp("B2","fast");');t("擴建時照常使用",run('G.camp.b.B2.lv===1&&G.camp.b.B2.build.to===2&&campSeats("B2")===CB.rd.seats[1]'));run('for(var i=0;i<30;i++)campDay();');t("擴建完成",run('G.camp.b.B2.lv===2'));
+  t("趕工比較貴也比較快，綠建材比較貴但省維護",run('campCost("rd",1,"fast")>campCost("rd",1,"std")&&campDays("rd",1,"fast")<campDays("rd",1,"std")&&campCost("rd",1,"green")>campCost("rd",1,"std")'));
+  run('putC({B2:["rd",2]});var u1=campUpkeep();G.camp.b.B2.g=1;memoClear();');t("綠建材維護費少三成",run('Math.abs(campUpkeep()/u1-.7)<.01'));
+  // 上限、賺錢漏洞
+  run('camp0(9,1);putC({B2:["rd",1],B1:["rd",1]});');t("同一種有上限",run('!!lotBlock("A1","rd")&&!lotBlock("A1","cre")'));
+  t("蓋了再拆不會賺錢",run('["std","fast","green"].every(function(w){return CB_KEYS.filter(function(t){return !CB[t].one;}).every(function(t){delete G.camp.b.E3;var a=G.money,e=campBuild("E3",t,w);if(e)return t==="rd";G.camp.b.E3.lv=1;G.camp.b.E3.build=null;campUp("E3",w);G.camp.b.E3.lv=2;G.camp.b.E3.build=null;var r=!campDemolish("E3")&&G.money<a;delete G.camp.b.E3;return r;});})'));
+  t("對調來回只會花錢",run('(function(){var a=G.money;campSwap("B2","C1");campSwap("B2","C1");return G.money<a&&G.camp.b.B2.t==="rd"&&!G.camp.b.C1;})()'));
+  // 效果
+  run('putC({D2:["fab",1],D1:["dorm",1]});');t("太吵會讓安靜的大樓變弱",run('campNow().bad===1&&Math.abs(campNow().pw.D1-.85)<1e-9&&campNow().pw.D2===1'));
+  run('putC({A1:["rd",1],B1:["inst",1],A3:["cloud",1]});');t("同類三棟成為特色",run('campNow().spec.tech===1'));run('putC({A1:["rd",1],B1:["inst",1],A3:["cloud",1],D1:["rd",1],E3:["fab",1]});');t("同類五棟加倍",run('campNow().spec.tech===2'));
+  t("預覽跟實際蓋好後相同",run('(function(){putC({B2:["rd",1]});var a=campTry("B1","inst").score;putC({B2:["rd",1],B1:["inst",1]});return a===campNow().score;})()'));
+  t("全部蓋滿最高級時，加成都在上限內",run('(function(){for(var i=0;i<300;i++){var o={},T=CB_KEYS.slice();LOT_KEYS.forEach(function(k){var l=T.filter(function(t){return Object.keys(o).filter(function(q){return o[q][0]===t;}).length<CB[t].max;});o[k]=[pick(l),3];});putC(o);var n=campNow();if(n.out>.12||n.mor>9||n.quit<-.4||n.up<-.35||n.sick<-.4||n.star>5||Object.keys(n.pw).some(function(k){return n.pw[k]>1.48||n.pw[k]<.55;}))return false;}return true;})()'));
+  // 地標
+  run('putC({});');t("沒有三顆星不能蓋地標",run('!!lotBlock("C1","mark")'));run('putC({B2:["rd",3],C1:["biz",3],D2:["cre",3],C3:["hub",3],B1:["inst",3],B3:["park",3],D1:["hall",3],D3:["visit",3],E1:["expo",3],E2:["food",3],E3:["dorm",3]});');
+  t("三顆星可以蓋，要選造型，只能一座",run('campNow().star>=3&&!!campBuild("A1","mark","std")&&!!campBuild("A1","mark","std","xx")&&!campBuild("A1","mark","std","dome")&&!!campBuild("A2","mark","std","sky")'),run('campNow().star+"/"+campNow().score'));t("地標不能擴建",run('G.camp.b.A1.lv=1,G.camp.b.A1.build=null,memoClear(),!!campUp("A1","std")'));
+});
+group("camp2",function(){
+  run('camp0(9,1);for(var i=0;i<60;i++){var s=newStaff(["eng","des","mkt"][i%3],50);s.id=G.nextId++;G.staff.push(s);}putC({B2:["rd",2],D2:["cre",1],C1:["biz",1],D3:["visit",1],B3:["park",1],E2:["food",1]});assignSeats();');
+  // 進駐
+  run('var n0=campFill("B2");');t("自動派人不會超過座位，專長優先",run('n0>0&&campStaff("B2").length<=campSeats("B2")&&campStaff("B2").every(function(s){return CB.rd.roles.indexOf(s.role)>=0||!s.seat;})'));
+  t("過去的人不佔總部座位",run('G.staff.every(function(s){return !s.camp||!s.seat;})&&seatedStaff().every(function(s){return !s.camp;})'));t("專長對的人產出比較好",run('(function(){var a=campStaff("B2").filter(function(s){return CB.rd.roles.indexOf(s.role)>=0;})[0];return roomMult(a)>1.05;})()'));
+  t("坐滿了不能再派",run('(function(){var x=G.camp.b.C1;while(campStaff("C1").length<campSeats("C1")){var s=G.staff.filter(function(q){return !q.camp;})[0];if(!s||sendToCamp(s.id,"C1"))break;}var r=G.staff.filter(function(q){return !q.camp;})[0];return campStaff("C1").length<campSeats("C1")||!r||!!sendToCamp(r.id,"C1");})()'));
+  t("去據點或遠端會離開園區",run('(function(){var s=campStaff("B2")[0];setRemote(s.id,true);var a=!s.remote||!s.camp;setRemote(s.id,false);s.camp=null;sendToCamp(s.id,"B2");return a&&s.camp==="B2"&&!s.remote;})()'));
+  run('campSwap("B2","A1");');t("搬大樓時裡面的人跟著搬",run('campStaff("A1").length>0&&!campStaff("B2").length'));run('campDemolish("A1");');t("拆掉後大家回總部",run('G.staff.every(function(s){return s.camp!=="A1";})'));
+  // 訪客
+  run('G.camp.open=0;G.dow=6;G.brand=60;tickVisit();');t("不開放就沒有訪客",run('G.camp.vd===0'));run('G.camp.open=1;var m0=G.money;tickVisit();');t("週末開放有訪客和門票",run('G.camp.vd>0&&G.money-m0===G.camp.vd*CTICKET.paid&&G.camp.vd<=campCap()'));
+  run('G.dow=2;tickVisit();');t("只開週末時平日沒人",run('G.camp.vd===0'));run('G.camp.open=2;tickVisit();var v1=campDemand(false,true);G.camp.free=1;');t("每天開放平日也有人，免費人更多",run('G.camp.vd>0&&campDemand(false,true)>v1'));
+  run('delete G.camp.b.D3;memoClear();tickVisit();');t("沒有訪客中心就不能開放",run('campOpenNow()===0&&G.camp.vd===0'));run('G.camp.b.D3={t:"visit",lv:1,build:null,g:0};memoClear();');
+  // 每個事件的每個選項
+  run('G.camp.b.C3={t:"energy",lv:0,build:{to:1,left:12,total:14},g:0};G.camp.b.D1={t:"fab",lv:1,build:null,g:0};G.camp.b.E1={t:"sport",lv:1,build:null,g:0};memoClear();var cb=[],EC=["crun","cbird","cfilm","cfire","cnoise","cblack","cclass"];');
+  run('EC.forEach(function(id){var e=EVENTS.filter(function(x){return x.id===id;})[0];[0,1].forEach(function(w){if(w){G.camp.b.E3={t:"energy",lv:1,build:null,g:0};G.camp.b.B1={t:"school",lv:1,build:null,g:0};}else{delete G.camp.b.E3;delete G.camp.b.B1;}memoClear();for(var i=0;i<3;i++){if(!e.cond()){cb.push(id+" 沒發生");continue;}var v=e.make();if(!v.choices[i])continue;if(/undefined|NaN/.test(v.title+v.text+v.choices[i].t+(v.choices[i].sub||"")))cb.push(id+" 文字");var o=v.choices[i].fn();if(/undefined|NaN/.test(String(o||"")))cb.push(id+" 結果");if(scan(G,"G",0,[]).length)cb.push(id+" 數字");}});});');t("園區事件每個選項都正常",!run('cb.join()'),run('cb.join()'));
+  run('G.queue=[];visitParty(100000);var pv=G.queue[0].ev;pv.choices.forEach(function(c){c.fn();});');t("訪客慶祝正常",run('pv.choices.length===3&&!scan(G,"G",0,[]).length'));run('G.queue=[];');
+  // 存檔
+  run('delete G.camp.b.E3;memoClear();var A=JSON.stringify(G.camp),J=JSON.parse(serialize());applySave(J);');t("園區存檔讀回來一樣",run('JSON.stringify(G.camp)===A'),run('(function(){var a=JSON.parse(A);return Object.keys(a).filter(function(k){return JSON.stringify(a[k])!==JSON.stringify(G.camp[k]);}).map(function(k){return k+":"+JSON.stringify(a[k])+"→"+JSON.stringify(G.camp[k]);}).join(" ");})()'));
+  run('var J=JSON.parse(serialize());delete J.camp;J.staff.forEach(function(s){delete s.camp;});var e="";try{applySave(J);}catch(x){e=x.message;}');t("上一版的存檔可以讀",run('!e&&!!G.camp&&!campN()&&G.staff.every(function(s){return !s.camp;})'),run('e'));
+  ['"x"','[]','5','null','{"z":"q","b":[1,2]}','{"z":{"core":1,"xx":2},"b":{"C2":{"t":"rd","lv":1},"B2":{"t":"zz","lv":1},"C1":{"t":"biz","lv":99},"D2":{"t":"mark","lv":1,"s":"no"},"E3":5,"Q":{}},"seen":7,"open":9,"free":-3,"vt":"a","vm":-5,"star":44,"ms":"x"}'].forEach(function(j){
+    run('var J=JSON.parse(serialize());J.camp='+j+';J.staff[0].camp="Q9";J.staff[1].camp={};var e="";try{applySave(J);for(var i=0;i<9;i++){var g=0;while(!stepTime(60)&&g++<50);}campMonth();}catch(x){e=x.stack;}');
+    t("壞掉的園區資料會被修好 "+j.slice(0,18),run('!e&&!scan(G,"G",0,[]).length&&!G.camp.b.C2&&campNow().star<=5&&G.staff.every(function(s){return !s.camp||!!LOTS[s.camp];})&&(!G.camp.b.C1||G.camp.b.C1.lv<=3)&&!(G.camp.b.B2&&!CB[G.camp.b.B2.t])'),run('e||JSON.stringify(G.camp).slice(0,300)'));
+  });
+});
+group("camp3",function(){                // 電腦玩家亂玩
+  run('runBot({strat:"random",style:"rich",diff:"normal",seed:31,years:1});G.stage=9;G.money=3e10;for(var i=0;i<450;i++){botDay();var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();if(G.money<1e9)G.money=3e10;}');
+  t("亂玩園區兩年數字正常",run('campN()>3&&!scan(G,"G",0,[]).length'),run('campLine()+scan(G,"G",0,[]).join()'));t("沒有人待在不存在的大樓",run('G.staff.every(function(s){return !s.camp||campStaff(s.camp).length<=campSeats(s.camp);})'));
+});
+group("perf",function(){
+  run('runBot({strat:"care",style:"design",diff:"normal",seed:314187,years:4})');var a=Date.now();run('for(var i=0;i<56;i++){var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();}');var ms=(Date.now()-a)/56;t("後期每天計算少於 25 毫秒",ms<25,ms.toFixed(1)+" ms，員工 "+run('G.staff.length'));
+  var kb=run('serialize().length')/1024;t("存檔小於 700 KB",kb<700,kb.toFixed(0)+" KB");console.log("  後期每天 "+ms.toFixed(1)+" ms、存檔 "+kb.toFixed(0)+" KB、員工 "+run('G.staff.length'));
+});
+console.log((bad?"有 "+bad+" 項沒過":"全部通過")+"，通過 "+ok+" 項");process.exitCode=bad?1:0;

@@ -1,0 +1,125 @@
+/* 從程式碼產生 已完成功能.md：node tools/doc.js　（文字說明寫在這裡，表格和數字都由程式碼算出來） */
+var L=require("./load.js"),vm=require("vm"),fs=require("fs"),path=require("path"),c=L.load();
+vm.runInContext('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:1});',c);
+function v(s){return vm.runInContext(s,c);}
+var o=[],K=Object.keys;function w(){for(var i=0;i<arguments.length;i++)o.push(arguments[i]);}
+function n(x){return Number(x).toLocaleString("en-US");}function $(x){return "$"+n(x);}
+function T(h,rows){w("| "+h.join(" | ")+" |","|"+h.map(function(){return "---|";}).join(""));rows.forEach(function(r){w("| "+r.map(function(x){return x===undefined||x===null||x===""?"—":String(x).replace(/\|/g,"／");}).join(" | ")+" |");});w("");}
+function names(s){var x=v(s);return K(x).map(function(k){return x[k].name;}).join("、");}
+var ST=v("STAGES"),RO=v("ROLES"),RM=v("ROOMS"),C=v("CATS"),RE=v("RESEARCH"),CO=v("COUNTRIES"),CI=v("CITIES"),BR=v("BRANCH");
+function resName(k){return k?RE[k].name:"";}
+function req(q){if(!q)return "起點";var m={staff:"員工 {}",rep:"名聲 {}",revenue:"上月收入 ${}",products:"產品 {} 款",valuation:"估值 ${}",org:"組織能力 {}",floors:"樓層 {}",cities:"{} 個城市有據點",countries:"{} 個海外市場",overseas:"海外收入 {}%",subs:"子公司 {} 家",patents:"專利 {} 項",standards:"產業標準 {} 項",trust:"品牌信任 {}",first:"估值超越所有對手",morale:"平均士氣 {}",museum:"有企業博物館",heir:"有接班人",years:"經營滿 {} 年"};
+  return K(q).map(function(k){if(!m[k])throw new Error("沒有說明的升級條件："+k);return m[k].replace("{}",n(q[k]));}).join("、");}
+var evN=v("EVENTS.length"),chN=K(v("CHAINS")).length;
+w("# 晴光小公司：已完成功能清單（2.0）","","整理日期：2026-12-23。表格和數字由 `node tools/doc.js` 直接從程式碼產生。","",
+"2.0 是照《晴光小公司-全球經營大作-未來功能設計規劃》做的大改版，之後再加上《晴光小公司-商戰系統與全球排名設計規劃》的商戰系統。以前的存檔都可以直接讀。","","## 一眼看完","");
+T(["項目","1.0","2.0","項目","1.0","2.0"],[["公司階級",5,ST.length,"自家產品類型",7,K(C).length],["員工職位",5,K(RO).length,"研究項目",14,K(RE).length],["員工特質",10,K(v("TRAITS")).length,"可蓋的房間",14,K(RM).length],["樓層",1,v("FLOORS.length-1"),"外包案類型",9,v("CONTRACT_TYPES.length")],["國家與地區","台灣",K(CO).length,"城市","—",K(CI).length],["隨機事件",20,evN,"連續故事","—",chN],["成就",24,v("ACH.length"),"結局",1,v("ENDINGS.length")],["遊戲模式",1,K(v("MODES")).length,"劇本","—",v("SCENARIOS.length")],["管理分頁",9,13,"存檔欄位","1 自動＋3 手動","3 自動＋5 手動"]]);
+w("遊戲仍然是純網頁，雙擊 `index.html` 就能玩，不用安裝，也沒有圖檔或音檔。","","---","",
+"## 規劃書對照","","✔ 已完成　◐ 做了精簡版　✘ 沒有做","");
+T(["規劃章節","狀態","說明"],[
+["7 公司成長階段","✔",ST.length+" 個階級、成長的代價（組織能力與官僚）、8 種公司定位"],
+["8 世界地圖與市場","✔","像素世界地圖、7 種圖層、"+K(CO).length+" 個國家、"+K(CI).length+" 個城市、6 種進入方式、在地化、時區"],
+["9 多辦公室與集團","✔","10 種據點、部門主管、子公司、內部創業"],
+["10 員工與文化","◐","職位、技能、目標、關係、主管、6 個文化軸都有；技能是數值成長，沒有可以點的技能樹畫面"],
+["11 辦公室","◐","4 層樓、"+K(RM).length+" 種房間、裝飾、主題、搬動房間、遠端、隔壁搭配、樓層特色、電梯、公司園區。裝飾是選好就自動擺放，不能自由拖曳"],
+["12 外包與客戶","✔","客戶關係、投標、談條件、5 種合約、產業專長、維護收入"],
+["13 產品與平台","✔","生命週期、商業模式、定價、賣點、技術債、7 種更新、平台生態"],
+["14 研發與專利","✔","6 個科技分支、專利、授權、產業標準、8 個時代"],
+["15 製造與供應鏈","✔","8 家供應商、代工與工廠、庫存、物流"],
+["16、17 行銷、公關、客服","✔","6 項品牌資產、10 種行銷、8 種危機、粉絲、隱私政策"],
+["18 財務與資本","✔","現金流預測、信用、投資人、股市財報、股利、增資、併購、創投"],
+["19、20 對手與大環境","✔","對手人格與 5 種互動、景氣循環、10 類法規、9 種全球事件"],
+["21 劇情","✔","10 個角色、"+chN+" 條多段故事、公司年表、歷史書"],
+["22、23 目標與模式","✔","年度目標、"+v("ACH.length")+" 個成就、10 個劇本、4 個主題季、7 種模式、12 種結局、傳承"],
+["24 非同步競爭","◐","分享碼、參訪、本週挑戰、本機排行。沒有伺服器，所以沒有線上排行榜與共同專案"],
+["25 模組","◐","可新增產品、客戶、科技、對手、事件，有編輯器和檢查。沒有工作坊平台"],
+["26 介面","✔","顧問提醒、自動化、分段教學、全域搜尋、員工篩選與比較"],
+["27 美術與聲音","✔","四季、天氣、節慶、新房間家具、情境音樂、拍照、海報"],
+["28、29 技術與測試","✔","舊存檔升級、損壞存檔復原、世界種子、自動測試、多策略模擬"],
+["31 在地化與無障礙","◐","文字大小、色盲友善、高對比、減少動畫、音效文字都有。語言只提供文字包匯出匯入，沒有內建翻譯"],
+["30 發行與商業模式","✘","Steam、手機、主機上架與擴充包不屬於遊戲程式，沒有做"]]);
+w("---","","## 1. 開局","","- 自訂公司名稱（最多 6 個字）和 "+v("BRAND_COLORS.length")+" 種代表色："+v('BRAND_COLORS.map(function(b){return b.name;}).join("、")')+"。","- 可以選自由經營、劇本，或從「紀錄與排行」開始本週挑戰。","- 「更多設定」可調對手強度、事件頻率、負債寬限、主題季與世界種子。同一個種子、同樣的操作會得到同樣的結果。","- 有過完整紀錄後，可以帶著傳承開局。","");
+T(["創辦人背景","優點","缺點"],K(v("START_STYLES")).map(function(k){var s=v("START_STYLES")[k];return [s.name,s.pro,s.con];}));
+T(["難度","起始資金"],K(v("DIFFS")).map(function(k){var d=v("DIFFS")[k];return [d.name,$(d.money)];}));
+T(["模式","說明"],K(v("MODES")).map(function(k){var d=v("MODES")[k];return [d.name,d.desc];}));
+T(["劇本","開局狀況","目標"],v("SCENARIOS").map(function(s){return [s.name,s.d,s.goal];}));
+T(["主題季","效果"],v("SEASONS").map(function(s){return [s.name,s.d];}));
+w("## 2. 時間","","- 一個月 28 天，一年 12 個月。平日 09:00 上班，12:00～13:00 午餐，週末休息。","- 速度有暫停、1×、2×、4×，也能快轉到明天。下班後和週末會自動加快。","- 每月結算，每季換任務與市場風向，每年換年度目標。","");
+w("## 3. 公司階級","");T(["階級","升級條件","升級費","月租","貸款額度"],ST.map(function(s){return [s.name,req(s.req),s.fee?$(s.fee):"—",$(s.rent),$(s.loan)];}));
+w("公司越大越需要管理。**組織能力**來自主管、營運人員、高階主管、制度與研究；**官僚程度**會拖慢所有人的產出。","","**公司定位**（中型企業後選一個，要跟實際作風相符）","");
+T(["定位","好處","代價"],K(v("POSI")).map(function(k){var p=v("POSI")[k];return [p.name,p.good,p.bad];}));
+w("## 4. 員工與組織","");T(["職位","用途"],K(RO).map(function(k){return [RO[k].name,RO[k].desc];}));
+T(["特質","效果"],K(v("TRAITS")).map(function(k){var t=v("TRAITS")[k];return [t.name,t.desc];}));
+w("- **個人檔案**：能力、潛力、技能、職涯目標（"+names("GOALS")+"）、興趣、學歷、經歷與同事關係。","- **招募管道**："+names("CH_REC")+"。","- **管理**：加薪、全體加薪、上課、稱讚、股票選擇權、遠端工作、外派、資遣、培養接班人。離職的人會進校友名單，之後可以找回來。","- **名單**：依職位、狀態篩選，依能力、士氣、疲勞等排序，並比較兩個人。","- **主管**：人多的部門要有主管，風格有"+names("MGR_STYLES")+"。部門可以設定目標："+names("DEPT_GOALS")+"。","- **公司文化**：6 個軸（"+names("CULTURE")+"），由工時、福利、制度和你的選擇慢慢形成。","");
+T(["管理制度","每人每月","效果"],K(v("PROGRAMS")).map(function(k){var p=v("PROGRAMS")[k];return [p.name,$(p.cost),p.desc];}));
+T(["工時","下班"],v("HOURS").map(function(h){return [h.name,v("fmtClock("+h.end+")")];}));w("福利（每人每月）："+v("PERKS").map(function(p){return p.cost?p.name+" $"+p.cost:p.name;}).join("、")+"。","");
+w("**自動化**（預設都關，會記錄做了什麼，也能設每月上限）："+K(v("AUTO")).map(function(k){return v("AUTO")[k];}).join("、")+"。","");
+w("## 5. 辦公室","","- 一樓有 12 個空位，之後可以再租 2～4 樓。左上角的按鈕切換樓層。","- 房間可以蓋、升級（最高 3 級）、拆除（退三成裝修費），也能跟其他位置對調，每月第一次免費。升級前會先看到影響。",
+"- **佈局**：上下左右的房間算隔壁。有 "+v("LAYS_KEYS.length")+" 種房間搭配、吵鬧與安靜的房間，以及 "+v("LAY_GRP_KEYS.length")+" 種樓層特色。員工會提出佈局心願。詳細數字在 `建築發展建造.md`。",
+"- **公司園區**：成為「"+ST[v("CZ.core.stage")].name+"」後可以買總部旁邊的 "+v("LOT_KEYS.length")+" 塊地，蓋 "+(v("CB_KEYS.length")-1)+" 種大樓和 "+K(v("MARKS")).length+" 選 1 的地標。有 "+v("CL_KEYS.length")+" 種大樓搭配、園區特色、星級、員工進駐和開放參觀。","- 二樓以上要顧電梯載客量，電梯會故障，也能升級。新樓層和大型設施完工時可以辦開幕活動。","- 每個房間最多放 "+v("DECO_MAX")+" 件裝飾。裝飾和主題會影響舒適、效率、創意、品牌、永續五種分數，總分決定辦公室評級。收起來的裝飾會進倉庫，可以免費再擺。","");
+T(["房間","基礎造價","開放階級","空間","作用"],v("ROOM_KEYS").filter(function(k){return RM[k].cost;}).map(function(k){var r=RM[k];return [r.name,$(r.cost),ST[r.stage].name,r.big?"大":"不限",r.desc];}));
+w("**裝飾（"+K(v("DECO")).length+" 種）**："+names("DECO")+"。","","**主題（"+K(v("THEMES")).length+" 種）**："+names("THEMES")+"。","");
+w("## 6. 外包案與客戶","");T(["規模","工作點數","期限","會議室"],v("CSIZE").map(function(s){return [s.name,s.pts?s.pts.map(n).join("～"):"—",s.days.join("～")+" 天",s.room?s.room+" 級":"不需要"];}));
+w("- 案子類型："+v("CONTRACT_TYPES").map(function(t){return t.name;}).join("、")+"。","- 客戶會記得你。每家都有產業、個性（"+names("CLIENT_P")+"）、付款習慣、信任與滿意度，熟客會介紹案子。","- 大型案子要投標：選報價、交期、品質，跟別家公司競爭，會先看到得標機率。","- 合約條件："+names("TERMS")+"。","- 做越多同產業的案子，該產業的經驗越高。產業有："+K(v("INDS")).map(function(k){return v("INDS")[k];}).join("、")+"。","");
+w("## 7. 自家產品","");T(["類型","說明","解鎖條件"],K(C).map(function(k){var x=C[k],q=[];if(x.res)q.push("研究「"+resName(x.res)+"」");if(x.stage)q.push(ST[x.stage].name);return [x.name,x.desc,q.join("＋")||"一開始就有"];}));
+T(["規模","基本點數","市場潛力","評分加減"],v("PSIZE").map(function(s){return [s.name,n(s.pts),"×"+s.pot,s.score>0?"+"+s.score:s.score];}));
+w("- **商業模式**："+names("BMODELS")+"。　**定價**："+names("PRICES")+"。","- **賣點**："+names("SELLS")+"。　**開發方式**："+names("DEVM")+"。　**上市方式**："+names("LAUNCHM")+"。","- **更新**："+names("UPD")+"。","- **指標**：使用者、每月收入、滿意度、留存、付費率、每人月收入、獲客成本、技術債、市占，並可在「組合比較」並排看。","- 產品會經過導入、成長、成熟、衰退；同類太多會互搶使用者，互補的產品會互相加分。","- 技術債太高會當機、流失使用者。失敗的產品會留下經驗，也能分拆成子公司或開放平台給外部開發者。","");
+T(["行銷活動","基本費用","立即增加的使用者"],v("CAMPAIGNS").map(function(x){return [x.name,$(x.cost),x.boost?"市場潛力的 "+Math.round(x.boost*100)+"%":"—"];}));
+w("## 8. 研究、專利與時代","");K(BR).forEach(function(b){w("**"+BR[b]+"**","");T(["項目","點數","效果","前置研究"],K(RE).filter(function(k){return RE[k].b===b;}).map(function(k){var r=RE[k];return [r.name,n(r.cost),r.desc,(r.need||[]).map(resName).join("、")];}));});
+w("- 完成的研究可以申請專利，之後授權收費、提告或公開。後期可以推動產業標準。","- 時代會輪替，改變熱門與退燒的產品："+names("ERAS")+"。","");
+w("## 9. 財務與資本","","- 每月收支圖、上月與本月帳目、3／6／12 個月現金流預測（保守、照目前、樂觀）、應收帳款、稅。","- 信用評等影響貸款利率，借款分 25%、50%、100% 額度。","- 投資人有不同性格（"+names("INVT")+"），滿意度太低會要求改變。","- 上市後有股價、分析師預期、每季財報、買回股票、增資、股利與市場派壓力。","- 收購公司前可以做盡職調查。併購類型："+names("MATYPE")+"。併購後有整合壓力。","- 子公司可以選"+v("SUB_AUTO").map(function(x){return x.name;}).join("、")+"，也能增資、獨立上市或出售。","- 可以成立內部創業小組，或投資外部新創。","");
+w("## 10. 全球","");T(["國家","市場規模","競爭","稅率","穩定度","喜歡的產品"],K(CO).map(function(k){var x=CO[k];return [x.name,"×"+x.size,x.comp,Math.round(x.tax*100)+"%",Math.round(x.stab*100)+"%",K(x.pref).filter(function(p){return x.pref[p]>1;}).map(function(p){return C[p].name;}).join("、")];}));
+T(["城市","特色","人才","薪資","租金","擅長職位"],K(CI).map(function(k){var x=CI[k];return [x.name+"（"+CO[x.c].name+"）",x.type,(x.talent>=0?"+":"")+x.talent,"×"+x.wage,"×"+x.rent,x.clus.roles.map(function(r){return RO[r].name;}).join("、")];}));
+T(["進入方式","基本費用","說明"],K(v("ENTRY")).map(function(k){var x=v("ENTRY")[k];return [x.name,$(x.cost),x.desc];}));
+T(["據點類型","效果"],K(v("SITE_TYPES")).map(function(k){var x=v("SITE_TYPES")[k];return [x.name,x.desc];}));
+w("- 地圖圖層：我的市場、市場規模、人才、成本、風險、競爭、供應鏈。地圖輪廓是示意，不是精確國界。","- 據點有當地時間和日夜街景。亞太、歐非、美洲都有據點時，可以全天接力。","");
+w("## 11. 市場、對手與大環境","","- 對手有人格，會出新品、降價、挖角、併購。你可以"+names("RACT")+"。","- 景氣："+names("ECON")+"。","- 全球事件："+names("GEV")+"。","- 法規："+names("REGS")+"。合規度太低會被罰，也能改善或遊說。","- 品牌有知名度、好感度、信任度、專業度、精品感、社會形象六項，另有粉絲社群。","- 公關危機："+names("CRISES")+"。","");
+T(["供應商","地點","價格","品質","準時","環保"],v("SUPPLIERS").map(function(s){return [s.name,CO[s.c].name,"×"+s.price,"×"+s.q,Math.round(s.rel*100)+"%",Math.round(s.green*100)+"%"];}));
+w("生產方式："+names("FACT")+"。運送："+names("LOGIS")+"。庫存："+names("STOCKP")+"。","");
+w("## 12. 故事與公司史","");T(["角色","身分","想要的事","交情夠時的幫助"],K(v("CHARS")).map(function(k){var x=v("CHARS")[k];return [x.name,x.role,x.want,v("CHAR_PERK")[k]];}));
+w("- 多段故事："+names("CHAINS")+"。","- 隨機事件共 "+evN+" 種，涵蓋員工、資金、產品、對手、海外與節慶。","- 年表會記下大事，可依類別查看。可以存成歷史書（文字）、年表海報、公司名片、產品海報、據點海報（圖片）和月報表（CSV）。","- 紀念牆收錄傳奇員工，校友名單可以查看離職的同事。","");
+w("## 13. 目標、成就與結局","","- 每季 3 個任務、每年 2 個年度目標，另有劇本目標與本週挑戰。","- 總分由十項組成："+v('scoreParts().map(function(x){return x[0];}).join("、")')+"。","");
+T(["結局","條件大意"],v("ENDINGS").map(function(e){return [e.name,e.d];}));
+w("<details><summary>全部 "+v("ACH.length")+" 個成就</summary>","");T(["成就","條件"],v("ACH").map(function(a){return [a[1],a[3]?"（隱藏成就）":a[2]];}));w("</details>","");
+w("## 14. 介面","","- 14 個分頁：總覽、員工、組織、專案、產品、辦公室、研發、財務、市場、商戰、目標、全球、集團、公司史。","- 顧問提醒會說明原因、好處和優先程度，並直接帶你過去處理。","- 新手提示在第一次遇到該功能時才出現，可以關掉或重看。","- 設定：文字大小四段、色盲友善、加強對比、減少動畫、低效能模式、音效文字提示。","- 有手機和平板版面。","");
+T(["操作","功能"],[["空白鍵","暫停或繼續"],["1／2／3","切換 1×／2×／4×"],["/","搜尋員工、產品、客戶、國家、研究與分頁"],["[ 和 ]","切換分頁"],["Esc","關閉視窗"],["拖曳、滾輪、雙指","移動與縮放"],["點地圖上的位置","鏡頭移過去並放大；按「全區」回到整層"]]);
+w("## 15. 畫面與聲音","","- 全部是程式畫的像素風。每種房間有自己的家具，裝飾會真的出現在房間裡。","- 戶外有四季、下雨與颱風等天氣、聖誕與春節布置，主題會改變走廊與大廳。","- 員工會上下班、吃午餐、休息，只有目前樓層的人會畫出來。","- 音樂是即時合成，會隨階級、日夜、時代與公司狀況變化。","- 拍照模式會藏起介面，照片可以存檔。","");
+/* ---------- 商戰 ---------- */
+w("## 16. 商戰與全球排名","","從小鎮一路打到世界第一。商戰是市場競爭，不是員工打架；完全不打也能正常經營。","","### 規劃書對照","");
+T(["規劃章節","狀態","說明"],[
+["1～3 定位與原則","✔","實力重要但策略能逆轉、獎勵遞減防止刷弱對手、輸了可以復仇"],
+["4 地理階梯","✔",(v("WLV.length")-1)+" 個層級、"+v("WREG_KEYS.length")+" 個地區、晉級條件與晉級好處"],
+["5 地位與稱號","✔","地位值、地區排名、"+v("WTITLE.length")+" 個稱號"],
+["6 商戰地圖","✔","像素地圖、縮放、版圖染色、每月收益與維護費、相鄰加成"],
+["7、8 對手與情報","✔",v("WPERS_KEYS.length")+" 種人格、對手會成長、挑戰列表、情報"],
+["9 商戰類型","✔",v("WTYPE_KEYS.length")+" 種"],
+["10、11 準備與回合","✔","預算、團隊、產品、戰前行動、3～6 回合、自動指揮"],
+["12 策略與克制","✔",v("WMAIN_KEYS.length")+" 種主要策略、"+v("WSUP_KEYS.length")+" 種支援策略、流派克制、公司商戰風格"],
+["13～15 部門、產品、資金","✔","職位、房間、產品評分、品牌、現金都算進戰力；員工會累，也會成長"],
+["16～18 結算、獎勵、失敗","✔","6 種勝負等級、輸贏原因、"+K(v("WREW")).length+" 種獎勵、撤退、復仇、東山再起"],
+["19 守擂","✔","對手會來挑戰，可以布置防守、迎戰、談判或撤退"],
+["20 聯盟","✔",K(v("WALLY")).length+" 種聯盟、"+K(v("WPROXY")).length+" 種借力打力"],
+["21 產業戰與混戰","✔","產業戰、"+K(v("WMEL")).length+" 種多公司混戰、標準制定"],
+["22 全球第一","✔","全球排名表、六階段王座戰、登頂後守王座"],
+["23 賽季與傳奇對手","✔",K(v("WCUP")).length+" 種賽季、"+K(v("WFMT")).length+" 種賽制、"+K(v("WLEG")).length+" 位傳奇對手"],
+["24、25 事件與對手決策","✔",v("WEV_KEYS.length")+" 種戰中轉折、宿敵、對手會記住你常用的招"],
+["26 平衡","✔","勝率評估、模擬測試"],
+["27、28 介面與演出","◐","地圖、戰況、結算、新聞、音樂都有。辦公室演出是開會聚集和彩帶，沒有為每種商戰各做一套動作"],
+["29、30 整合與存檔","✔","財務、研究、辦公室、成就、年表、裝飾都接上；舊存檔會自動補上商戰資料"],
+["31 開發階段","◐","四個階段都做了，只有線上的非同步排行榜沒做，因為遊戲沒有伺服器"],
+["32～36 驗收與附錄","✔","附錄列的策略、稱號和 21 個成就都有"]]);
+w("### 層級","");T(["層級","贏了的稱號","守門對手","回合","標準預算","晉級好處"],v("WLV").slice(1).map(function(x){return [x.name,x.title,x.boss,x.rd,$(x.cost),x.perk];}));
+w("### 商戰類型","");T(["類型","開放層級","內容","贏了","輸了"],v("WTYPE_KEYS").map(function(k){var x=v("WTYPE")[k];return [x.name,x.lv,x.d,x.win,x.lose];}));
+w("### 主要策略","");T(["策略","流派","效果與代價"],v("WMAIN_KEYS").map(function(k){var x=v("WMAIN")[k];return [x.name,v("WSCH")[x.s],x.d+(x.after?"，"+x.after:"")];}));
+T(["支援策略","效果"],v("WSUP_KEYS").map(function(k){var x=v("WSUP")[k];return [x.name,x.d];}));
+T(["流派","剋制"],v("WSCH_KEYS").map(function(k){return [v("WSCH")[k],v("WBEAT")[k].map(function(x){return v("WSCH")[x];}).join("、")];}));
+w("### 對手人格","");T(["人格","拿手","弱點"],v("WPERS_KEYS").map(function(k){var x=v("WPERS")[k];return [x.name,x.d,x.bad];}));
+T(["傳奇對手","來歷","獎勵"],K(v("WLEG")).map(function(k){var x=v("WLEG")[k];return [x.name,x.d,x.rw];}));
+w("- **勝利獎勵**："+names("WREW")+"。","- **賽季**："+names("WCUP")+"。賽制有"+names("WFMT")+"。","- **聯盟**："+names("WALLY")+"。　**借力打力**："+names("WPROXY")+"。","- **防守**："+names("WDEF")+"。　**東山再起**："+names("WCOME")+"。","- **稱號**："+v('WTITLE.map(function(x){return x[1];}).join("、")')+"。","- **朋友的公司**：收到名片後，可以把它加進來當商戰對手。","");
+w("## 17. 存檔、分享與模組","","- 每天自動存檔，另外保留月初和年初各一份，以及 5 個手動欄位。可以匯出、匯入。","- 1.0 的存檔會自動升級。存檔損壞時不會影響目前的遊戲，並提示改讀其他自動存檔。","- **分享碼**：公司名片、每週成績、模組都能變成一段文字給朋友。收到名片後可以參訪、比較，並一年合作一次。分享碼不含個人資料。","- **模組**：在遊戲裡的編輯器修改範本（JSON 文字）就能新增內容，儲存前會檢查格式與數值。模組只有資料，不會執行程式；使用模組的成績會分開排行。","- **文字包**：可以匯出名稱與說明，改寫後再貼回來。","");
+w("## 18. 已知限制","","- 沒有伺服器，所以沒有線上排行榜、雲端存檔、帳號或即時多人。","- 排行和分享碼的檢查只能擋住不小心改到，擋不住刻意作弊。","- 朋友的公司可以用名片變成商戰對手，但那是名片當時的數值，不是跟真人即時對打。","- 商戰勝率只用電腦玩家測過。玩得好的電腦玩家大約第 5～6 年可以登上世界王座，亂玩的會停在中段。","- 內建文字只有繁體中文。文字包能改名稱與說明，但不包含事件內文和按鈕。","- 數值用電腦玩家模擬調整過，還沒有真人長時間試玩。","- 模擬的電腦玩家在第 5～6 年可以到「全球集團」或「產業領袖」。「傳奇企業」要經營滿 10 年並蓋好公司博物館。電腦玩家把房間都蓋滿了，沒有留位置蓋博物館，所以模擬停在「產業領袖」；七項條件已分開確認都達得到，但還沒有完整走過一次。","");
+w("## 19. 檔案與工具","");
+T(["檔案","內容"],[["`js/data.js`、`js/data2.js`","數值與資料表（1.0、2.0）"],["`js/core.js`、`js/events.js`","基本規則與事件"],["`js/sys-core.js`","舊存檔升級、員工、組織、產品、研究、專利、樓層"],["`js/sys-world.js`","景氣、市場、據點、投資人、股市、併購、對手、供應鏈"],["`js/sys-story.js`","角色、故事、成就、結局、劇本、模組、分享碼"],["`js/data-war.js`、`js/sys-war.js`","商戰資料表、商戰規則"],["`js/sys-layout.js`、`js/ui-layout.js`","房間佈局、電梯、開幕、倉庫"],["`js/sys-campus.js`、`js/ui-campus.js`、`js/pixel-campus.js`、`css/campus.css`","公司園區的規則、地圖與面板、大樓的圖"],["`js/ui-war.js`、`css/war.css`","商戰分頁、版圖地圖與戰況畫面"],["`js/save.js`、`js/audio.js`、`js/main.js`","存檔、聲音、主迴圈"],["`js/ui.js`、`js/ui-plus.js`","主要介面與各分頁"],["`js/ui-world.js`、`js/ui-more.js`","世界地圖；公司史、開局、設定、搜尋、分享"],["`js/office.js`、`js/pixel*.js`","地圖操作與像素畫面"],["`css/plus.css`","2.0 新介面的樣式"]]);
+w("| 工具 | 用法 |","|---|---|","| 規則測試 | `node tools/test.js`（可加組別，例如 `node tools/test.js save`） |","| 平衡模擬 | `node tools/sim.js 局數 年數 難度 背景 策略`，策略有 "+vm.runInContext(fs.readFileSync(path.join(__dirname,"bot.js"),"utf8")+';Object.keys(STRATS).join("、")',c)+" |","| 更新這份文件 | `node tools/doc.js` |","");
+var s=o.join("\n");if(/undefined|NaN|\[object/.test(s)){var i=s.search(/undefined|NaN|\[object/);throw new Error("文件有空值："+s.slice(i-120,i+40));}
+fs.writeFileSync(path.join(__dirname,"../已完成功能.md"),s.replace(/\n/g,"\r\n"));console.log("寫好了，共 "+o.length+" 行");
