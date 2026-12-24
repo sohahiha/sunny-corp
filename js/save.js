@@ -66,7 +66,7 @@ function download(name,text,type){
 }
 function exportSave(){
   if(!canSave())return "現在不能匯出";
-  download("晴光小公司-"+G.name+"-第"+G.year+"年"+G.month+"月.json",serialize(),"application/json");return "";
+  download("白日夢想家-"+G.name+"-第"+G.year+"年"+G.month+"月.json",serialize(),"application/json");return "";
 }
 
 /* ---------- 傳承：跨局保留的紀錄（完成的局數、結局、劇本、最高分、解鎖） ---------- */

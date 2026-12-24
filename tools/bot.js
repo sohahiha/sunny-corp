@@ -2,34 +2,75 @@
 function botCosts(){return monthlyWages()+rentNow()+upkeepMonthly()+perksMonthly();}
 function botDailyOut(out){return sum(G.staff.filter(function(s){return ROLES[s.role].out===out&&present(s);}),function(s){return staffRate(s)*480;});}
 function botBacklog(out){return sum(G.projects,function(p){return Math.max(0,needLeft(p,out));});}
+/* 還沒用途、放得下的房間；進階玩法挑最合得來的 */
 function botEmptyPlot(type){
-  var big=ROOMS[type].big;
-  var ks=rentedPlots().filter(function(k){return !G.rooms[k]&&!PLOTS[k].fixed&&(!big||isBigPlot(k));});
-  ks.sort(function(a,b){return (isBigPlot(a)?1:0)-(isBigPlot(b)?1:0);});
-  if(!big&&ks.some(function(k){return !isBigPlot(k);}))ks=ks.filter(function(k){return !isBigPlot(k);});
+  var ks=rentedPlots().filter(function(k){return !G.rooms[k]&&!roomShut(k)&&!roomFit(k,type);});
+  ks.sort(function(a,b){return SP.reg[a].n-SP.reg[b].n;});
+  if(ks.some(function(k){return !isBigPlot(k);})&&!ROOMS[type].big)ks=ks.filter(function(k){return !isBigPlot(k);});
   if(STRAT.adv&&!STRAT.nolay&&STRAT.id!=="random"&&ks.length>1){var pts={};ks.forEach(function(k){pts[k]=layPts(layTry(k,type));});ks.sort(function(a,b){return pts[b]-pts[a];});}
   return ks[0];
+}
+/* 照同一個格局蓋：每塊地南邊留一排走道，中間那一欄再留兩格寬的直走道，其餘是一間大房間或兩間小房間 */
+function botGo(f,kind,a,c,d,e){return SP.commit(f,SP.plan(f,kind,a,c,d,e));}
+function botRect(f,q){return f>1&&q.j===3?[q.x,q.y+1,8,6,q.y+1]:[q.x,q.y,8,q.h-1,q.y+q.h-1];}
+function botYards(f){
+  return YARD.slice().sort(function(a,b){return a.ring-b.ring;}).filter(function(q){
+    if(q.id===YARD_HOME||yardMiss(q))return false;var F=SP.fl[f],R=botRect(f,q);
+    for(var y=R[1];y<R[1]+R[3];y++)for(var x=R[0];x<R[0]+R[2];x++){var v=F.D.id[y*BD.W+x];if(v&&!SP.reg[F.key[v]].hall)return false;}return true;});
+}
+/* 蓋一塊地的隔間，回傳要多少錢；go 為假只估價 */
+function botShell(two,go){
+  for(var f=1;f<=G.floors;f++){
+    if(f>1){var h=SP.fl[f].key[SP.fl[f].D.id[SP.GATE.y*BD.W+SP.GATE.x]];if(h&&!SP.reg[h].hall&&!G.rooms[h])setHall(h,true);}
+    var q=botYards(f)[0];if(!q)continue;
+    var R=botRect(f,q),P=SP.plan(f,"wall",BD.box(R[0],R[1],R[0]+R[2],R[1]+R[3]).concat(two?BD.path(R[0]+4,R[1],R[0]+4,R[1]+R[3]):[]));
+    if(!go)return Math.max(P.cost,3000)+BD.COST.door*2;
+    var e=botGo(f,"wall",BD.box(R[0],R[1],R[0]+R[2],R[1]+R[3]))||(two?botGo(f,"wall",BD.path(R[0]+4,R[1],R[0]+4,R[1]+R[3])):"")||botGo(f,"door",{o:"h",x:R[0]+(two?1:7),y:R[4]})||(two?botGo(f,"door",{o:"h",x:R[0]+6,y:R[4]}):"");
+    if(e)BOTERR.push(q.id+"/"+f+" "+e);return e?0:1;
+  }
+  return 0;
+}
+var BOTERR=[];
+/* 買最便宜的相鄰地；買不起就算了 */
+function botLand(reserve){
+  var l=yardOpen().sort(function(a,b){return a.ring-b.ring||yardCost(a.id)-yardCost(b.id);})[0];
+  return !!l&&!yardBlock(l.id)&&G.money-yardCost(l.id)>reserve&&!buyYard(l.id);
+}
+/* 需要一間 type：有現成空房間就用，沒有就圍一間，沒有地就先買 */
+function botSpace(type,reserve){
+  var k=botEmptyPlot(type);if(k)return k;var two=!ROOMS[type].big&&!ROOMS[type].office,c=botShell(two);
+  if(!c){botLand(reserve);c=botShell(two);}
+  if(c&&G.money-c-(type==="open"?3600:roomCost(type,1))>reserve&&botShell(two,true))return botEmptyPlot(type);
+  return "";
+}
+/* 在這間多放桌子：三欄、背對背，門旁邊留走道 */
+function botDesks(k,max,reserve){
+  var R=SP.reg[k],b=R.box,n=0,small=R.n<=30;
+  for(var j=0;j*2+2<=b[3]&&n<max;j++)for(var i=0;i*2+(small?2:4)<=b[2]&&n<max;i++){if(G.money-BD.ITEMS.desk.cost<reserve)return n;if(!botGo(R.f,"item","desk",b[0]+i*2,b[1]+j*2,j%2*2))n++;}
+  return n;
+}
+function botSeats(reserve){
+  var ks=rentedPlots().filter(function(k){var r=G.rooms[k];return !roomShut(k)&&(!r?isBigPlot(k):ROOMS[r.type].office&&!r.build);}).sort(function(a,b){return (G.rooms[a]?0:1)-(G.rooms[b]?0:1);});
+  for(var i=0;i<ks.length;i++)if(botDesks(ks[i],3,reserve))return true;
+  var k=botSpace("open",reserve);return !!k&&!!botDesks(k,3,reserve);
 }
 function botHas(type){return PLOT_KEYS.some(function(k){return G.rooms[k]&&G.rooms[k].type===type;});}
 function botBuild(){
   var reserve=Math.max(15000,botCosts()*1.5),seatsShort=totalSeats()-G.staff.length<=1;
   var pending=PLOT_KEYS.some(function(k){return G.rooms[k]&&G.rooms[k].build;});
-  // 先升級辦公室
-  if(seatsShort){
-    var up=PLOT_KEYS.filter(function(k){var r=G.rooms[k];return r&&ROOMS[r.type]&&ROOMS[r.type].office&&!canUpgradeRoom(k);})[0];
-    if(up&&G.money-roomCost(G.rooms[up].type,G.rooms[up].lv+1)>reserve){upgradeRoom(up);return;}
-  }
+  if(seatsShort&&botSeats(reserve))return;           // 座位不夠先加桌子
   var wants=STRAT.adv&&G.stage>=1?["meeting","lab","pantry","open","hr","dev","studio","server","sales","lounge","support","mkt","media","canteen"]:["meeting","open","pantry","lab","dev","studio","hr","server","sales","lounge","support","mkt","media","canteen"];
   if(STRAT.id==="contract")wants=["meeting","sales"].concat(wants.filter(function(t){return t!=="meeting"&&t!=="sales";}));
   for(var i=0;i<wants.length;i++){
     var t=wants[i];
-    if(t==="open"&&!seatsShort)continue;
+    if(t==="open")continue;
     if(t==="server"&&serverLoad()<20000)continue;
     if(t==="support"&&staffOf("sup").length<3)continue;
-    if(t!=="open"&&botHas(t))continue;
+    if(botHas(t))continue;
     if(ROOMS[t].stage>G.stage)continue;
-    var k=botEmptyPlot(t);if(!k)continue;
-    if(G.money-roomCost(t,1)>reserve&&!canBuildRoom(k,t)){buildRoom(k,t);return;}
+    if(G.money-roomCost(t,1)<=reserve)continue;
+    var k=botSpace(t,reserve);if(!k)continue;
+    if(G.money-roomCost(t,1)>reserve&&!canBuildRoom(k,t)){buildRoom(k,t);if(ROOMS[t].office)botDesks(k,6,reserve);return;}
   }
   // 其他升級
   var ups=PLOT_KEYS.filter(function(k){var r=G.rooms[k];return r&&r.type!=="boss"&&!canUpgradeRoom(k)&&(r.type==="meeting"||r.type==="lab"||r.type==="pantry"&&G.staff.length>r.lv*12||r.type==="server"&&serverLoad()>serverCap()*.8||ROOMS[r.type].office&&seatsShort);});
@@ -171,8 +212,8 @@ function botAdv(){
     if(liftSlow()>.015&&!G.lift.down&&!liftBlock()&&m>LIFT_COST[G.lift.lv+1]*3)liftUp();
     if(!floorBlock()&&totalSeats()-G.staff.length<6&&m>FLOORS[G.floors+1].cost*2)rentFloor();
     var big=["library","gym","uxlab","classroom","datalab","pmroom","opsroom","legal","finroom","seccenter","garden","proto","hwtest","content","showroom","press","innolab","museum","datacenter","board","gops","warehouse","solar","clinic"].filter(function(t){return !botHas(t)&&ROOMS[t].stage<=G.stage;});
-    for(var i=0;i<big.length;i++){var p=botEmptyPlot(big[i]);if(p&&totalSeats()-G.staff.length>2&&!canBuildRoom(p,big[i])&&G.money-roomCost(big[i],1)>rich*1.5){buildRoom(p,big[i]);break;}}
-    if(totalSeats()-seatedStaff().length<=2){var q=botEmptyPlot("open");if(q&&!canBuildRoom(q,"open"))buildRoom(q,"open");}
+    for(var i=0;i<big.length;i++){if(totalSeats()-G.staff.length<=2||G.money-roomCost(big[i],1)<=rich*1.5)continue;var p=botSpace(big[i],rich);if(p&&!canBuildRoom(p,big[i])&&G.money-roomCost(big[i],1)>rich*1.5){buildRoom(p,big[i]);if(ROOMS[big[i]].office)botDesks(p,6,rich);break;}}
+    if(totalSeats()-seatedStaff().length<=4)botSeats(rich);
     patentable().slice(0,1).forEach(function(k){if(G.money>patentCost(k)*8+rich)filePatent(k);});
     G.patents.forEach(function(p){if(p.st==="own"&&!p.lic)p.lic=true;});
     if(!stdBlock()&&G.money>4e7)pushStandard();

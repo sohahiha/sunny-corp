@@ -66,7 +66,7 @@ function textOn(hex){var L=lum(hex);return (1.04/(L+.05))>((L+.05)/.076)?"#fffdf
 
 /* ---------- 公司代表色 ---------- */
 var BRAND_COLORS=[
-  {id:"sun",name:"晴光橘",c:"#f0a874"},{id:"mint",name:"薄荷綠",c:"#7cc0a2"},{id:"sky",name:"天空藍",c:"#7fb2d8"},
+  {id:"sun",name:"夕陽橘",c:"#f0a874"},{id:"mint",name:"薄荷綠",c:"#7cc0a2"},{id:"sky",name:"天空藍",c:"#7fb2d8"},
   {id:"rose",name:"玫瑰粉",c:"#e9a0b8"},{id:"lav",name:"薰衣草",c:"#ae9bd6"},{id:"honey",name:"蜂蜜黃",c:"#efc160"},
   {id:"coral",name:"珊瑚紅",c:"#e48f7e"},{id:"navy",name:"深海藍",c:"#5f7fae"}
 ];
@@ -127,8 +127,6 @@ var PLOTS={
   L4:{x:36,y:25,w:8,h:5,stage:2,doors:[[39,25]]}
 };
 var PLOT_KEYS=Object.keys(PLOTS);
-var LOBBY={x:18,y:25,w:10,h:5};
-var CORRIDORS=[[2,13,42,2],[2,23,42,2],[22,2,2,23]];
 
 /* 房間種類。office:true 的房間放辦公桌，roles 為可以坐的職位。big:true 只能蓋在大空間（高度 ≥ 8） */
 var ROOMS={
@@ -154,10 +152,10 @@ var ROOM_DAYS=[0,3,5,8];
 
 /* ================= 公司階級 ================= */
 var STAGES=[
-  {name:"新創工作室",rent:2500,loan:20000,desc:"幾個人、一間小辦公室，什麼都要自己來"},
-  {name:"小型公司",rent:9000,loan:60000,fee:15000,req:{staff:6,rep:22,products:1,revenue:18000},desc:"租下北側中間兩間大辦公室和南側最左的小間，可以成立各部門"},
-  {name:"中型企業",rent:26000,loan:200000,fee:60000,req:{staff:14,rep:38,products:3,revenue:120000},desc:"租下中排左右兩間大辦公室和南側最右的小間，房間可以升到 3 級"},
-  {name:"大型企業",rent:70000,loan:600000,fee:220000,req:{staff:26,rep:52,products:6,revenue:450000},desc:"租下北側左右兩間大辦公室，整層樓都在你手上"},
+  {name:"新創工作室",rent:2500,loan:20000,desc:"幾個人、一間小工作室，什麼都要自己來"},
+  {name:"小型公司",rent:9000,loan:60000,fee:15000,req:{staff:6,rep:22,products:1,revenue:18000},desc:"辦公室可以再擴大，成立各部門"},
+  {name:"中型企業",rent:26000,loan:200000,fee:60000,req:{staff:14,rep:38,products:3,revenue:120000},desc:"辦公室又能擴大一圈，房間可以升到 3 級"},
+  {name:"大型企業",rent:70000,loan:600000,fee:220000,req:{staff:26,rep:52,products:6,revenue:450000},desc:"整片街區的地都能用，還可以往上加開樓層"},
   {name:"上市集團",rent:150000,loan:2000000,fee:800000,req:{staff:40,rep:66,revenue:1500000,valuation:60000000},desc:"敲鐘上市！資金與名氣都到頂"}
 ];
 function maxRoomLv(stage){return stage>=2?3:2;}

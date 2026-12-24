@@ -19,27 +19,33 @@ function layCard(k){
   var sug=LAYS_KEYS.filter(function(id){var L=LAYS[id];return (L.a.indexOf(r.type)>=0||L.b.indexOf(r.type)>=0)&&!l.some(function(x){return x.id===id;});}).map(function(id){var L=LAYS[id],o=L.a.indexOf(r.type)>=0?L.b:L.a;return o===LAY_OFFICE?"任何辦公部門":o.map(function(t){return ROOMS[t].name;}).join("或");}).slice(0,3);
   var wait=l.some(function(x){return G.rooms[k].build||G.rooms[x.k].build;});
   return '<div class="card insp"><h2>隔壁搭配</h2>'+(h||sub("目前跟隔壁沒有搭配。"))+(wait?sub("施工中的房間要完工後才算。"):"")+(sug.length?sub("旁邊還可以放："+sug.join("、")):"")+
-    sub("隔壁："+nb.map(rmName).join("、")+"。隔著走廊對面也算。")+(LAY_LOUD.indexOf(r.type)>=0?sub("這間比較吵，別放在需要安靜的房間旁邊。"):LAY_QUIET.indexOf(r.type)>=0?sub("這間需要安靜。"):"")+'</div>';
+    sub(nb.length?"隔壁："+nb.map(rmName).join("、")+"。共用一面牆，或隔著走道面對面都算。":"旁邊沒有別的房間。共用一面牆，或隔著走道面對面都算鄰居。")+(LAY_LOUD.indexOf(r.type)>=0?sub("這間比較吵，別放在需要安靜的房間旁邊。"):LAY_QUIET.indexOf(r.type)>=0?sub("這間需要安靜。"):"")+'</div>';
 }
 var _yRoomCard=roomCard;roomCard=function(k){var h=_yRoomCard(k),r=G.rooms[k];return r&&PLOTS[k]&&plotOpen(k)?h+layCard(k):h;};
 
 /* ---------- 佈局小頁 ---------- */
+/* 照實際的牆畫：底圖是每間房間的形狀，按鈕放在房間裡最大的長方形上 */
 function layMap(f){
-  var p=f>1?"F"+f:"",o=layCalc(G.rooms,true),R=[["T1","T2","T3","T4"],["M1","M2","M3","M4"],["L1","L2","L3","L4"]],h="";
-  function cell(b){
-    var k=p+b,r=G.rooms[k],op=plotOpen(k),v=o.rooms[k];
-    return '<button type="button" class="lcell'+(op?"":" lock")+(OFF.sel===k?" on":"")+'" data-act="focusRoom" data-v="'+k+'" style="background:'+(r?ROOMS[r.type].tone:op?"#fffaf0":"#d8cbb0")+'"'+(op?"":" disabled")+'><b>'+(r?ROOMS[r.type].name:op?"空房間":"未租用")+'</b>'+(r&&r.build?"<small>施工中</small>":v?'<small>'+layPct(v)+'</small>':"")+'</button>';
-  }
-  function gap(a,b,dir){
-    var l=o.links.filter(function(x){return x.a===p+a&&x.b===p+b;}),bad=l.some(function(x){return x.bad;}),g=l.filter(function(x){return !x.bad;}).length;
-    if(!l.length)return '<i class="lgap '+dir+'"></i>';
-    return '<button type="button" class="lgap '+dir+(bad?" bad":" good")+'" data-act="layTip" data-v="'+p+a+":"+p+b+'" aria-label="'+esc(rmName(p+a)+"和"+rmName(p+b)+"："+l.map(function(x){return x.bad?"太吵":LAYS[x.id].name;}).join("、"))+'">'+(bad?"!":g>1?"+"+g:"+")+'</button>';
-  }
-  R.forEach(function(row,i){
-    for(var c=0;c<4;c++){h+=cell(row[c]);if(c<3)h+=i===2&&c===1?'<i class="lgap h lob">'+(f>1?"電梯":"大廳")+'</i>':gap(row[c],row[c+1],"h");}
-    if(i<2)for(c=0;c<4;c++){h+=gap(row[c],R[i+1][c],"v");if(c<3)h+='<i></i>';}
-  });
-  return '<div class="lmap">'+h+'</div>';
+  var o=layCalc(G.rooms,true),H=layBox(f),h="",svg="",by={};if(!H)return sub("這層還沒有房間。");
+  function X(v){return ((v-H.x)/H.w*100).toFixed(2)+"%";}function Y(v){return ((v-H.y)/H.h*100).toFixed(2)+"%";}
+  floorKeys(f).forEach(function(k){
+    var r=G.rooms[k],R=SP.reg[k],b=R.box,v=o.rooms[k],on={},line="";
+    R.r.cells.forEach(function(c){on[c]=1;});
+    R.r.cells.forEach(function(c){var x=c%BD.W,y=(c-x)/BD.W;if(!on[c-BD.W])line+="M"+x+" "+y+"h1";if(!on[c+BD.W])line+="M"+x+" "+(y+1)+"h1";if(!on[c-1]||!x)line+="M"+x+" "+y+"v1";if(!on[c+1]||x===BD.W-1)line+="M"+(x+1)+" "+y+"v1";});
+    svg+='<path fill="'+(r?ROOMS[r.type].tone:R.hall?"#ead9b6":"#fffaf0")+'" d="'+PX.runs(k).map(function(q){return "M"+q[0]+" "+q[1]+"h"+q[2]+"v1h-"+q[2]+"z";}).join("")+'"/><path stroke="'+(OFF.sel===k?"#d98a12":"#3b2417")+'" stroke-width="'+(OFF.sel===k?.34:.16)+'" stroke-linecap="square" d="'+line+'"/>';
+    h+='<button type="button" class="lroom'+(R.hall?" hall":"")+'" data-act="focusRoom" data-v="'+k+'" style="left:'+X(b[0])+";top:"+Y(b[1])+";width:"+(b[2]/H.w*100).toFixed(2)+"%;height:"+(b[3]/H.h*100).toFixed(2)+'%"><b>'+(R.hall?"走道":rmName(k))+'</b>'+(r&&r.build?"<small>施工中</small>":v?'<small>'+layPct(v)+'</small>':"")+'</button>';});
+  o.links.forEach(function(l){if(floorOf(l.a)===f){var q=l.a+"|"+l.b;(by[q]=by[q]||[]).push(l);}});
+  Object.keys(by).forEach(function(q){
+    var l=by[q],g=layAt(q),bad=l.some(function(x){return x.bad;}),n=l.filter(function(x){return !x.bad;}).length;if(!g)return;
+    h+='<button type="button" class="lmark'+(bad?" bad":"")+'" data-act="layTip" data-v="'+l[0].a+":"+l[0].b+'" style="left:'+X(g.x)+";top:"+Y(g.y)+'" aria-label="'+esc(rmName(l[0].a)+"和"+rmName(l[0].b)+"："+l.map(function(x){return x.bad?"太吵":LAYS[x.id].name;}).join("、"))+'">'+(bad?"!":n>1?"+"+n:"+")+'</button>';});
+  return '<div class="lay-map" style="aspect-ratio:'+H.w.toFixed(1)+"/"+H.h.toFixed(1)+'"><svg viewBox="'+[H.x,H.y,H.w,H.h].map(function(v){return v.toFixed(1);}).join(" ")+'" preserveAspectRatio="none" fill="none" aria-hidden="true">'+svg+'</svg>'+h+'</div>';
+}
+/* 兩間房間交界的位置（格） */
+function layAt(q){var a=q.split("|");return SP.gap[q]||SP.gap[a[1]+"|"+a[0]];}
+/* 這層所有房間加起來的範圍 */
+function layBox(f){
+  var x=1e9,y=1e9,a=0,b=0;floorKeys(f).forEach(function(k){PX.runs(k).forEach(function(q){x=Math.min(x,q[0]);y=Math.min(y,q[1]);a=Math.max(a,q[0]+q[2]);b=Math.max(b,q[1]+1);});});
+  return a?{x:x-.5,y:y-.5,w:a-x+1,h:b-y+1}:null;
 }
 ACT.layTip=function(v){
   var a=v.split(":"),l=layCalc(G.rooms,true).links.filter(function(x){return x.a===a[0]&&x.b===a[1];});
@@ -87,14 +93,14 @@ ACT.upRoom=function(k){
   UI.dlg("升級預覽",rmName(k)+" 升到 Lv"+(G.rooms[k].lv+1),function(){
     var m=upImpact(k);if(!m)return sub("這間房間現在不能升級。");var T=ROOMS[G.rooms[k].type],c=layOfRoom(k).filter(function(x){return !x.bad;}).length;
     return '<div class="statline three">'+stat2("費用",fmtMoney(m.cost))+stat2("施工",m.days+" 天")+stat2("每月維護",fmtMoney(m.up0)+" → "+fmtMoney(m.up1))+'</div>'+
-      (m.office?card("完工後",sub("座位 "+m.s0+" → "+m.s1+(T.bonus&&T.roles.length===1?"，這個部門的產出再 +4%":""))):"")+
-      card("施工期間",sub("這間房間 "+m.days+" 天不能用"+(c?"，"+c+" 組隔壁搭配也會暫停":"")+"。")+(m.office&&m.here?'<p class="advice '+(m.lost?"warn":"good")+'">'+(m.lost?"會有 "+m.lost+" 人沒座位（"+esc(m.names.join("、"))+(m.lost>m.names.length?"等":"")+"），全公司產出大約少 "+pct(m.drop)+"。":"這裡的 "+m.here+" 人都有別的位置可以坐"+(m.drop>.005?"，全公司產出大約少 "+pct(m.drop):"，幾乎沒有影響")+"。")+'</p>'+(m.lost?sub("想避免的話，先在別的地方多蓋一間能坐的辦公室，或等手上的急案做完再升級。"):""):""));
+      (m.office?card("完工後",sub((T.bonus&&T.roles.length===1?"這個部門的產出再 +4%，":"")+"隔壁搭配的加成也會變大。座位看辦公桌數量，不會變。")):"")+
+      card("施工期間",sub("這間房間 "+m.days+" 天不能用"+(c?"，"+c+" 組隔壁搭配也會暫停":"")+"。")+(m.office&&m.here?'<p class="advice '+(m.lost?"warn":"good")+'">'+(m.lost?"會有 "+m.lost+" 人沒座位（"+esc(m.names.join("、"))+(m.lost>m.names.length?"等":"")+"），全公司產出大約少 "+pct(m.drop)+"。":"這裡的 "+m.here+" 人都有別的位置可以坐"+(m.drop>.005?"，全公司產出大約少 "+pct(m.drop):"，幾乎沒有影響")+"。")+'</p>'+(m.lost?sub("想避免的話，先在別的房間多放幾張辦公桌，或等手上的急案做完再升級。"):""):""));
   },function(){return '<button class="big-btn" data-act="upGo" data-v="'+k+'"'+(canUpgradeRoom(k)?" disabled":"")+'>開始升級</button>';});
 };
 ACT.upGo=function(k){var e=upgradeRoom(k);if(e){toast(e);sfx("error");}else{toast("升級施工中");sfx("build");}ACT.dlgX();};
 ACT.demolish=function(k){
   var r=G.rooms[k],d=(G.decor[k]||[]).length;if(!r)return;
-  confirmBox("拆掉"+ROOMS[r.type].name+"？","會退回三成裝修費 "+fmtMoney(demolishRefund(k))+"。"+(ROOMS[r.type].office&&seatedIn(k).length?"坐在這裡的 "+seatedIn(k).length+" 人要換位置。":"")+(d?"裡面的 "+d+" 件裝飾會收進倉庫。":""),function(){demolishRoom(k);sfx("build");UI.render();});
+  confirmBox("取消「"+ROOMS[r.type].name+"」的用途？","房間會變回空的，牆和辦公桌留著。退回三成裝修費 "+fmtMoney(demolishRefund(k))+"。"+(ROOMS[r.type].office&&seatedIn(k).length?"坐在這裡的 "+seatedIn(k).length+" 人要換位置。":"")+(d?"裡面的 "+d+" 件裝飾會收進倉庫。":""),function(){demolishRoom(k);sfx("build");UI.render();});
 };
 /* 搬動房間清單的說明 */
 function swapHint(a,b){var x=laySwap(a,b),d=x.next-x.now;return d>0?tagG("搭配 +"+d):d<0?tagB("搭配 −"+(-d)):"";}
@@ -108,11 +114,11 @@ PX.layBadge=function(c,x,y,text,bad){
   });
 };
 var _yDrawLabels=drawLabels;drawLabels=function(c){
-  _yDrawLabels(c);if(!G||!G.started||G.demo||CAM.z<.4)return;
+  _yDrawLabels(c);if(!G||!G.started||G.demo||PX.mute||CAM.z<.4)return;
   var f=curFloor(),by={};layNow().links.forEach(function(l){if(floorOf(l.a)!==f)return;var k=l.a+l.b;(by[k]=by[k]||[]).push(l);});
   Object.keys(by).forEach(function(q){
-    var l=by[q],A=PX.roomRect(l[0].a),B=PX.roomRect(l[0].b),bad=l.filter(function(x){return x.bad;})[0],sel=LU.show||OFF.sel&&(l[0].a===OFF.sel||l[0].b===OFF.sel),x,y;
-    if(Math.abs(A.y-B.y)<TS){x=(A.x+A.w+B.x)/2;y=A.y+Math.min(A.h,B.h)*.55;}else{x=(Math.max(A.x,B.x)+Math.min(A.x+A.w,B.x+B.w))/2+TS*1.6;y=(Math.min(A.y+A.h,B.y+B.h)+Math.max(A.y,B.y))/2;}
+    var l=by[q],g=layAt(l[0].a+"|"+l[0].b),bad=l.filter(function(x){return x.bad;})[0],sel=LU.show||OFF.sel&&(l[0].a===OFF.sel||l[0].b===OFF.sel),x,y;if(!g)return;x=g.x*TS;y=g.y*TS;
+    var A=SP.reg[l[0].a].box,B=SP.reg[l[0].b].box;if(Math.min(A[0]+A[2],B[0]+B[2])-Math.max(A[0],B[0])>Math.min(A[1]+A[3],B[1]+B[3])-Math.max(A[1],B[1]))y-=20/CAM.z;      // 上下相鄰：往上移，不要蓋到下面那間的名牌
     if(!sel)return PX.layBadge(c,x,y,"",!!bad);
     var t=l.map(function(z){return z.bad?"太吵":LAYS[z.id].name;});t.forEach(function(s,i){PX.layBadge(c,x,y+(i-(t.length-1)/2)*26/CAM.z,s,!!l[i].bad);});
   });

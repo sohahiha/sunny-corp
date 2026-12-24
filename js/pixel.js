@@ -176,34 +176,36 @@ PX.look=function(p){          // 外觀只由員工編號與職位決定，不�
   if(["grey","red","skin"].indexOf(h)>=0)h="blue";
   return {shirt:h,fit:0,skin:PX.tone(p.skin).b,hair:PX.tone(p.hair).b,style:p.kind==="ceo"?0:Math.round(p.until||0)%4,suit:true,tie:p.tie&&PX.tone(p.tie).b};
 };
-drawPerson=function(c,p){
+function drawPerson(c,p){
   c.imageSmoothingEnabled=false;
   var m=PX.mem.get(p);if(!m){m={x:p.x,y:p.y,dir:"down",flip:false};PX.mem.set(p,m);}
   var dx=p.x-m.x,dy=p.y-m.y;
   if(p.moving&&(Math.abs(dx)>.01||Math.abs(dy)>.01)){if(Math.abs(dx)>Math.abs(dy)){m.dir="side";m.flip=dx<0;}else m.dir=dy<0?"up":"down";}
   else if(!p.moving&&!p.path.length)m.dir="down";
   m.x=p.x;m.y=p.y;
-  var sit=p.sit&&!p.moving&&p.kind!=="ceo",id=p.sid||0,o=PX.look(p),X=Math.round(p.x),Y=Math.round(p.y);
+  var sit=p.sit&&!p.moving&&p.face!==undefined,id=p.sid||0,o=PX.look(p),X=Math.round(p.x),Y=Math.round(p.y);
   if(p.moving){o.act="walk";o.f=Math.floor(p.walk*9)%4;}
-  else if(sit){o.act="type";o.f=Math.floor(OFF.t*4+id*1.7)%4;}
-  else{o.act="idle";o.f=Math.floor(OFF.t*1.4+id*.6)%2;}
-  o.dir=sit?"up":m.dir;
+  else if(sit&&p.face===0){o.act="type";o.f=Math.floor(OFF.t*4+id*1.7)%4;}
+  else{o.act="idle";o.f=sit?0:Math.floor(OFF.t*1.4+id*.6)%2;}
+  o.dir=!sit?m.dir:p.face===0?"up":p.face===2?"down":"side";      // 坐著的時候面向桌子
   if(!sit){c.fillStyle=PX.SHADE;c.fillRect(X-7,Y+7,14,3);c.fillRect(X-5,Y+10,10,1);}
-  PX.put(c,PX.person(o),X-12,sit?Y-27:Y-22,!sit&&m.dir==="side"&&m.flip);
+  PX.put(c,PX.person(o),X-12,!sit?Y-22:p.face===0?Y-27:Y-25,sit?p.face===3:m.dir==="side"&&m.flip);
   if(p===OFF.selP)PX.icons.push(function(){PX.corners(c,X-15,sit?Y-29:Y-25,30,sit?44:37,7,2,PX.PAL.gold[2]);});
   if(p.bubble&&CAM.z>.55)PX.icons.push(function(){PX.put(c,PX.bubble(p.bubble),X+6,sit?Y-42:Y-38);});
-};
+}
 /* ---------- 房間狀態：懸停、已選取、客滿、升級中 ---------- */
 PX.ring=function(c,k,t,col,hi){
-  var A=PX.area(k),x=A.x-2,y=A.face[0]-2,w=A.w+4,h=A.bot-A.face[0]+4;
-  c.fillStyle=col;c.fillRect(x-t,y-t,w+t*2,t);c.fillRect(x-t,y+h,w+t*2,t);c.fillRect(x-t,y,t,h);c.fillRect(x+w,y,t,h);
-  if(hi){c.fillStyle=hi;c.fillRect(x-t,y-t,w+t*2,1);c.fillRect(x-t,y-t,1,h+t*2);}
+  if(!SP.reg[k])return;
+  PX.rim(k).forEach(function(q){
+    if(q[4]==="h"){c.fillStyle=col;c.fillRect(q[0]-t,q[1]-t,q[2]+t*2,t);if(hi){c.fillStyle=hi;c.fillRect(q[0]-t,q[1]-t,q[2]+t*2,1);}}
+    else{c.fillStyle=col;c.fillRect(q[4]==="l"?q[0]-t:q[0],q[1]-t,t,q[3]+t*2);}
+  });
 };
 PX.building=function(c,k){
   var r=G.rooms[k],R=PX.roomRect(k),B=PX.PAL,mx=R.x+R.w/2,my=R.y+R.h/2+6,i;
   // 棋盤格網點蓋住房間，牆邊一圈警示條
   var pat=PX.sprite("build_dither",8,8,function(p){for(var a=0;a<4;a++)for(var b=0;b<4;b++)if(a%2===0&&b%2===(a/2)%2)p(a*2,b*2,2,2,B.gold[2]);},null);
-  c.fillStyle=c.createPattern(pat,"repeat");c.fillRect(R.x+4,R.y+13,R.w-8,R.h-17);
+  c.fillStyle=c.createPattern(pat,"repeat");PX.runs(k).forEach(function(q){c.fillRect(q[0]*32,q[1]*32,q[2]*32,32);});
   for(i=0;i<Math.floor((R.w-16)/16);i++){c.fillStyle=i%2?B.gold[2]:PX.OUT;c.fillRect(R.x+8+i*16,R.y+18,16,5);c.fillRect(R.x+8+i*16,R.y+R.h-14,16,5);}
   PX.box(c,mx-58,my-24,116,48,B.gold[2],B.gold[0],B.wood[1]);
   c.fillStyle=PX.OUT;c.font="700 13px 'Noto Sans TC',sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("裝修中・"+r.build.left+" 天",mx,my-9);
@@ -225,7 +227,7 @@ PX.building=function(c,k){
 (function(){
   var clamp0=clampCam,fit0=fitCamera,focus0=focusOn,abs=false;
   function levels(){var a=[.5,.75,1,2,3,4,5,6].map(function(v){return v/DPR;}),fit=a.filter(function(z){return z<=minZoom()*1.03;}).pop()||a[0];
-    return a.filter(function(z){return z>=fit&&z<=2.4;});}      // 最小一級就是放得下整棟樓的那一級
+    return a.filter(function(z){return z>=fit&&z<=2.4;});}      // 最小一級就是放得下整張地圖的那一級
   function near(L,z){return L.reduce(function(a,b){return Math.abs(Math.log(b/z))<Math.abs(Math.log(a/z))?b:a;});}
   clampCam=function(){
     var L=levels(),q=CAM.z/PX.snap,i=L.indexOf(PX.snap),best;
@@ -238,9 +240,10 @@ PX.building=function(c,k){
   };
   function absolute(f){return function(a){abs=true;try{f(a);}finally{abs=false;}};}
   focusOn=absolute(focus0);
-  // 全區：用放得下整棟樓的最大級距
+  // 全區：用放得下自己土地的最大級距
   fitCamera=absolute(function(){
-    fit0();CAM.z=levels()[0];CAM.x=WORLD_W/2;CAM.y=WORLD_H/2-TS*.5;clampCam();
+    fit0();var L=levels(),R=PX.home&&PX.home();CAM.z=L[0];
+    if(R){CAM.z=L.filter(function(z){return R.w*z<=VIEW.w&&R.h*z<=VIEW.h;}).pop()||L[0];CAM.x=R.x+R.w/2;CAM.y=R.y+R.h/2;}clampCam();
   });
 
   /* 平滑移動鏡頭：先算好終點（在固定級距上），中途才用零碎的倍率。玩家一動手就停 */
@@ -272,9 +275,10 @@ PX.building=function(c,k){
   };
   var near0=6*TS;      // 點人或走道時，放大到看得到周圍約 6 格
   function around(x,y){return {x:x-near0/2,y:y-near0/2,w:near0,h:near0};}
-  focusOn=function(k){PX.flyRect(k==="lobby"?{x:LOBBY.x*TS,y:LOBBY.y*TS,w:LOBBY.w*TS,h:LOBBY.h*TS}:pr(k));};
+  focusOn=function(k){PX.flyRect(pr(k));};
   tapFocus=function(h,w){if(h&&h.type==="staff")PX.flyRect(around(h.p.x,h.p.y));else if(h)focusOn(h.k);else PX.flyRect(around(w.x,w.y));};
   var fit1=fitCamera,bind1=bindInput;
+  PX.flyFit=function(){flyTo(fit1);};
   fitCamera=function(){stop();fit1();};
   bindInput=function(){
     cv.addEventListener("pointerdown",stop);cv.addEventListener("wheel",stop,{passive:true});      // 要比原本的操作先執行

@@ -124,8 +124,8 @@ function adviceList(){
   if(G.money<monthlyWages()+rentNow())a.push(["bad","現金不夠下次發薪（約 "+fmtMoney(monthlyWages()+rentNow()+upkeepMonthly())+"）。多接案、或到「財務」借錢。"]);
   ["eng","des"].forEach(function(r){if(!staffOf(r).length)a.push(["warn","公司還沒有"+ROLES[r].name+"，多數外包案和自家產品都要用到。到「員工」的應徵者裡找一位。"]);});
   if(G.idleY.tech>40||G.idleY.des>40)a.push(["warn",(G.idleY.tech>40?"工程師":"設計師")+"昨天有不少時間沒事做。接個案子，或開發新產品。"]);
-  if(seatedStaff().some(function(s){return !s.seat;}))a.push(["warn","有人沒有座位，只能窩在大廳，產出大減。蓋或升級辦公區。"]);
-  else if(totalSeats()-seatedStaff().length<=0&&G.cands.length)a.push(["","座位都滿了，想再聘人要先擴建辦公區。"]);
+  if(seatedStaff().some(function(s){return !s.seat;}))a.push(["warn","有人沒有座位，產出大減。到「建造」多放幾張辦公桌。"]);
+  else if(totalSeats()-seatedStaff().length<=0&&G.cands.length)a.push(["","座位都滿了，想再聘人要先放辦公桌。"]);
   if(!G.stats.products&&G.day>14&&!G.projects.some(function(p){return p.kind==="product";}))a.push(["","外包案只能養活公司，試著開發第一款自家產品吧。"]);
   if(G.rep<15&&G.day>45)a.push(["warn","名聲偏低（"+repNow()+"）。準時完成外包案、推出高分產品能慢慢累積；評分太低的產品反而會扣名聲。"]);
   if(!roomsOf("meeting").length&&G.day>7)a.push(["","蓋一間會議室，才能接中型以上的案子。"]);
@@ -304,18 +304,18 @@ ACT.staffView=function(v){UI.staffView=v;UI.render();};
 ACT.roleF=function(v){UI.roleF=v;UI.render();};
 ACT.pickStaff=function(v){UI.showStaff(+v);};
 function hirePanel(){
-  var free=totalSeats()-seatedStaff().length;
+  var all=totalSeats(),free=all-seatedStaff().length,has="座位 "+(all-Math.max(0,free))+"/"+all;
   var rows=G.cands.map(function(c){
     return '<div class="item cand"><span class="who"><b>'+esc(c.name)+" "+roleChip(c.role)+'</b><small>能力 <b>'+c.skill+'</b>・潛力 '+potText(c)+"・"+c.age+" 歲"+(c.traits.length?"・"+c.traits.map(function(t){return TRAITS[t].name;}).join("、"):"")+'</small>'+
       '<small>月薪 '+fmtMoney(c.wage)+"・行情 "+fmtMoney(fairWage(c.skill))+'</small></span><span class="price">'+btn("聘用 "+fmtMoney(hireFee(c)),"hire",c.id,"sm",G.money<hireFee(c))+'</span></div>';
   }).join("");
-  return card("應徵者",(free<=0?'<p class="advice warn">座位已滿，新人會沒地方坐。先擴建辦公區。</p>':'<p class="sub">空座位 '+free+' 個。</p>')+(rows||'<p class="sub">這週沒有應徵者。</p>')+
+  return card("應徵者",(free<=0?'<p class="advice warn">'+has+'，沒有空位了，新人會沒地方坐。</p>'+btn("放辦公桌","buildOn","desk","sm"):'<p class="sub">'+has+'，還能坐 '+free+' 人。</p>')+(rows||'<p class="sub">這週沒有應徵者。</p>')+
     '<p class="sub">每週一更新名單。人資室越高級，應徵者越多、潛力看得越準；公司名聲和階級越高，越能吸引高手。聘用要付半個月薪水的仲介費。</p>');
 }
 ACT.hire=function(v){
   var c=G.cands.filter(function(x){return x.id===+v;})[0];if(!c)return;
   function go(){var e=hire(+v);if(e){toast(e);sfx("error");}else{toast(c.name+" 加入公司！");sfx("good");}UI.render();}
-  if(totalSeats()<=seatedStaff().length)confirmBox("沒有座位了","新人只能窩在大廳工作，產出會少很多。還是要聘嗎？",go);else go();
+  if(totalSeats()<=seatedStaff().length)confirmBox("沒有座位了","新人沒有辦公桌，產出會少很多。還是要聘嗎？",go);else go();
 };
 function policyPanel(){
   var hrs=HOURS.map(function(x,i){return '<button class="choice'+(G.policy.hours===i?" on":"")+'" data-act="hours" data-v="'+i+'">'+x.name+'<small>'+x.desc+'</small></button>';}).join("");
@@ -332,12 +332,12 @@ UI.clearInspector=function(){UI.insp=null;UI.renderInspector();};
 UI.renderInspector=function(){
   var el=$("inspector"),i=UI.insp,h="";
   if(i&&i.type==="staff"){var s=findStaff(i.id);if(s)h=staffCard(s);else UI.insp=null;}
-  if(i&&i.type==="room")h=roomCard(i.k);
+  if(i&&i.type==="room"&&!(h=roomCard(i.k)))UI.insp=null;
   el.innerHTML=h;
 };
 function insHead(ic,bg,title,sub){return '<div class="insp-head"><span class="ic" style="background:'+bg+'">'+ic+'</span><span class="who"><b>'+title+'</b><small>'+sub+'</small></span>'+btn("✕","closeInsp","","ghost sm")+'</div>';}
 function staffCard(s){
-  var fw=fairWage(s.skill),seat=s.site?CITIES[siteCity(s.site)].name+"據點":s.remote?"在家遠端":s.seat?ROOMS[G.rooms[s.seat.k].type].name:"沒有座位（在大廳）";
+  var fw=fairWage(s.skill),seat=s.site?CITIES[siteCity(s.site)].name+"據點":s.remote?"在家遠端":s.seat?ROOMS[G.rooms[s.seat.k].type].name:"沒有座位";
   return '<div class="card insp">'+insHead(esc(s.name.slice(-1)),ROLES[s.role].color,esc(s.name),ROLES[s.role].name+"・"+titleOf(s.skill)+"・"+s.age+" 歲")+
     '<div class="statline">'+stat2("能力",s.skill)+stat2("潛力",potText(s))+stat2("每天產出",Math.round(staffRate(s)*480)+" "+ROLES[s.role].outName)+'</div>'+
     '<div class="pline"><span>士氣</span>'+bar(s.mor,100,lvlColor(s.mor))+'<small>'+moraleText(s.mor)+'</small></div>'+
@@ -353,7 +353,7 @@ ACT.train=function(v){var e=sendTrain(+v);if(e)toast(e);else{sfx("good");toast("
 ACT.fire=function(v){var s=findStaff(+v);if(!s)return;confirmBox("資遣 "+s.name+"？","要付資遣費 "+fmtMoney(s.wage)+"，其他人的士氣會下降一點。",function(){fire(+v);UI.insp=null;UI.render();});};
 function roomEffect(k){
   var r=G.rooms[k],T=ROOMS[r.type],lv=r.lv||1;
-  if(T.office)return "座位 "+seatCount(k,lv)+" 個（升級後 "+(lv<3?seatCount(k,lv+1):seatCount(k,lv))+"）"+(T.bonus?"・"+T.roles.map(function(x){return ROLES[x].name;}).join("")+"產出 +"+Math.round(T.bonus*100)+"%":"");
+  if(T.office)return "座位 "+seatedIn(k).length+"/"+seatCount(k)+(T.bonus?"・"+T.roles.map(function(x){return ROLES[x].name;}).join("、")+"產出 +"+Math.round((T.bonus+(T.roles.length===1?.04*(lv-1):0))*100)+"%":"");
   if(r.type==="meeting")return "可以接到「"+CSIZE[Math.min(3,lv)].name+(lv>=3&&G.stage>=5?"、戰略級":"")+"」案";
   if(r.type==="pantry")return "供 "+lv*12+" 人休息";
   if(r.type==="lounge")return "供 "+lv*14+" 人，士氣 +、離職率 −";
@@ -366,25 +366,20 @@ function roomEffect(k){
   return T.desc;
 }
 function roomCard(k){
-  if(k==="lobby")return '<div class="card insp">'+insHead(icon("logo"),mixHex(G.color,"#fffdf8",.5),"大廳","接待客戶的地方")+'<p class="sub">客戶來談案子時會從這裡進來。沒有座位的員工也會窩在這裡的沙發上工作。</p></div>';
-  var P=PLOTS[k],r=G.rooms[k];
-  if(!plotOpen(k))return '<div class="card insp">'+insHead(icon("lock"),"#e2dbd0","還沒租下的空間",(isBigPlot(k)?"大房間":"小房間"))+'<p class="sub">'+((P.floor||1)>G.floors?'先到「辦公室」租下 '+P.floor+' 樓。':'公司升級為「'+STAGES[P.stage].name+'」後，就能租下這裡。')+'</p>'+btn("查看升級條件","tab","office","ghost sm")+'</div>';
-  if(!r){
-    var opts=ROOM_KEYS.map(function(t){var T=ROOMS[t],e=canBuildRoom(k,t);if(T.big&&!isBigPlot(k))return "";
-      return '<div class="item"><span class="ic" style="background:'+T.tone+'">'+icon(T.ic)+'</span><span class="who"><b>'+T.name+'</b><small>'+T.desc+(T.office?"・座位 "+seatCount(k,1)+"～"+seatCount(k,3):"")+'</small>'+(e&&e!=="資金不足"?'<small class="bad-t">'+e+'</small>':"")+'</span><span class="price">'+fmtMoney(roomCost(t,1))+'<br>'+btn("蓋","buildRoom",k+":"+t,"sm",!!e)+'</span></div>';}).join("");
-    return '<div class="card insp">'+insHead("+","#f6efe2","空房間",isBigPlot(k)?"大房間：什麼都能蓋":"小房間：不能放辦公區")+opts+'<p class="sub">裝修需要 3 天，每月有維護費。</p></div>';
-  }
+  var R=SP.reg[k],r=G.rooms[k];if(!R)return "";
+  if(R.hall)return '<div class="card insp">'+insHead(icon("office"),mixHex(G.color,"#fffdf8",.5),"走道","讓大家走過去的地方")+'</div>';
+  if(!r)return "";      // 空房間的用途清單寫在 ui-plus.js
   var T=ROOMS[r.type];
   if(r.type==="boss"){
     var nx=STAGES[G.stage+1];
     return '<div class="card insp">'+insHead(icon("crown"),T.tone,"老闆辦公室","你每天在這裡運籌帷幄")+'<p class="sub">目前是「'+STAGES[G.stage].name+'」。'+(nx?"下一階：「"+nx.name+"」——"+nx.desc:"已經是最高階級了！")+'</p>'+(nx?btn("查看升級條件","tab","office","sm"):"")+'</div>';
   }
   var ue=canUpgradeRoom(k),who=T.office?seatedIn(k).map(function(s){return esc(s.name);}).join("、"):"";
-  return '<div class="card insp">'+insHead(icon(T.ic),T.tone,T.name+" Lv"+(r.build?r.build.to+"（裝修中）":r.lv),T.desc)+
+  return '<div class="card insp">'+insHead(icon(T.ic),T.tone,T.name+(r.type==="open"?"":" Lv"+(r.build?r.build.to+"（裝修中）":r.lv)),T.desc)+
     '<p class="sub">'+(r.build?"還要 "+r.build.left+" 天完工。":roomEffect(k)===T.desc?"":roomEffect(k))+'・每月維護 '+fmtMoney(ROOMS[r.type].up*(1+.7*(Math.max(1,r.lv)-1)))+'</p>'+
     (who?'<p class="sub">坐在這裡：'+who+'</p>':"")+
-    '<div class="btnrow">'+(r.lv<3?btn("升級 "+fmtMoney(roomCost(r.type,Math.min(3,r.lv+1))),"upRoom",k,"sm",!!ue,ue):"")+btn("拆掉","demolish",k,"ghost sm danger",!!r.build)+'</div>'+
-    (ue&&ue!=="資金不足"&&r.lv<3?'<p class="sub">'+ue+'</p>':"")+'</div>';
+    '<div class="btnrow">'+(r.type==="open"?"":(r.lv<3?btn("升級 "+fmtMoney(roomCost(r.type,Math.min(3,r.lv+1))),"upRoom",k,"sm",!!ue,ue):"")+btn("取消用途","demolish",k,"ghost sm danger",!!r.build))+'</div>'+
+    (ue&&ue!=="資金不足"&&(r.lv<3||r.type==="open")?'<p class="sub">'+ue+'</p>':"")+'</div>';
 }
 ACT.buildRoom=function(v){var a=v.split(":"),e=buildRoom(a[0],a[1]);if(e){toast(e);sfx("error");}else{toast(ROOMS[a[1]].name+" 開始裝修");sfx("build");}UI.render();};
 ACT.upRoom=function(k){var e=upgradeRoom(k);if(e){toast(e);sfx("error");}else{toast("升級施工中");sfx("build");}UI.render();};
@@ -397,13 +392,9 @@ PANELS.office=function(){
   if(nx){
     var req=stageReqs(G.stage+1);
     h+=card("升級為「"+nx.name+"」",'<p class="sub">'+nx.desc+'</p>'+req.map(function(q){return '<div class="req '+(q.ok?"ok":"")+'"><span>'+(q.ok?"✓":"○")+" "+q.t+'</span><small>'+q.v+'</small></div>';}).join("")+
-      '<p class="sub">升級後房租變成每月 '+fmtMoney(nx.rent)+'，貸款額度 '+fmtMoney(nx.loan)+'。</p><button class="big-btn" data-act="stageUp"'+(canStageUp()?" disabled":"")+'>升級公司</button>',"stage-card");
+      '<p class="sub">升級後月租 '+fmtMoney(rentNow())+" → "+fmtMoney(rentAt(G.stage+1))+'，貸款額度 '+fmtMoney(nx.loan)+'。</p><button class="big-btn" data-act="stageUp"'+(canStageUp()?" disabled":"")+'>升級公司</button>',"stage-card");
   }else h+=card(STAGES[G.stage].name,'<p class="sub">這是最高的階級。繼續把公司經營成傳奇，或準備交棒給下一代。</p>');
-  var rows=floorKeys(UI.floor||1).filter(plotOpen).map(function(k){var r=G.rooms[k];
-    var name=r?ROOMS[r.type].name+(r.type==="boss"?"":" Lv"+(r.build?r.build.to:r.lv)):"空房間"+(isBigPlot(k)?"（大）":"（小）");
-    var sub=r?(r.build?"裝修中，剩 "+r.build.left+" 天":r.type==="boss"?"":roomEffect(k)):"點一下選要蓋什麼";
-    return '<div class="item link" data-act="focusRoom" data-v="'+k+'"><span class="ic" style="background:'+(r?ROOMS[r.type].tone:"#f6efe2")+'">'+(r?icon(ROOMS[r.type].ic):"+")+'</span><span class="who"><b>'+name+'</b><small>'+sub+'</small></span></div>';}).join("");
-  h+=card("房間",'<p class="sub">房租每月 '+fmtMoney(rentNow())+"・房間維護每月 "+fmtMoney(upkeepMonthly())+"・座位 "+totalSeats()+'</p>'+rows);
+  h=BM.on?buildPanel()+h:h+buildPanel();
   return h;
 };
 ACT.stageUp=function(){var e=stageUp();if(e){toast(e);sfx("error");}UI.render();};
@@ -525,10 +516,10 @@ UI.showMonth=function(){
 };
 UI.showStage=function(n){
   var S=STAGES[n],un=[];
-  PLOT_KEYS.forEach(function(k){if(PLOTS[k].stage===n&&!PLOTS[k].floor)un.push(k);});
+  un=stageSpace(n);
   var rooms=ROOM_KEYS.filter(function(t){return ROOMS[t].stage===n;}).map(function(t){return ROOMS[t].name;});
   $("reportBody").innerHTML='<div class="kicker">公司升級</div><div class="promo-badge">★ ★ ★</div><h1 id="reportTitle">'+(n===4?"敲鐘上市！":"成為「"+S.name+"」")+'</h1><p>'+S.desc+'</p>'+
-    (un.length?'<p class="sub">多租下 '+un.length+' 個房間。</p>':"")+(rooms.length?'<p class="sub">可以蓋：'+rooms.join("、")+'</p>':"")+
+    (un.length?'<p class="sub">'+un.join("、")+'。</p>':"")+(rooms.length?'<p class="sub">可以蓋：'+rooms.join("、")+'</p>':"")+
     (n===2?'<p class="sub">房間可以升到 3 級了。</p>':"")+(n===3?'<p class="sub">可以做「旗艦」規模的產品，也能接超大型案子。</p>':"")+
     (n===4?'<p class="sub">上市募得大筆資金，你還持有 '+Math.round(G.equity*100)+'% 股份。接下來可以自由經營，挑戰業界第一！</p>':"")+
     '<button class="big-btn" data-act="repOk">'+(n===4?"繼續經營":"太棒了")+'</button>';
@@ -548,7 +539,7 @@ UI.menu=function(view){
   var h="",started=G&&G.started&&!G.over;
   if(view==="main"){
     var a=slotInfo("auto");
-    h=(started?"":'<img class="cover" src="assets/cover.webp" width="1344" height="1792" alt="遊戲封面：夕陽下，提著公事包的年輕人站在一棟老舊紅磚樓前">')+'<div class="title-logo"><span class="cross" style="background:var(--accent-soft);color:#d98a52">'+icon("logo")+'</span><h1>晴光小公司</h1><p>從三人工作室到百年傳奇企業</p></div><div class="menu-list">'+
+    h=(started?"":'<img class="cover" src="assets/cover.webp" width="1344" height="1792" alt="遊戲封面：夕陽下，提著公事包的年輕人站在一棟老舊紅磚樓前">')+'<div class="title-logo"><span class="cross" style="background:var(--accent-soft);color:#d98a52">'+icon("logo")+'</span><h1>白日夢想家</h1><p>從三人工作室到百年傳奇企業</p></div><div class="menu-list">'+
       (started?'<button class="menu-btn primary" data-act="menuClose">繼續經營<small>'+esc(G.name)+"・第 "+G.year+" 年 "+G.month+' 月</small></button>':"")+
       (!started&&a?'<button class="menu-btn primary" data-act="menuCont">繼續上次進度<small>'+esc(a.name)+"・第 "+a.year+" 年 "+a.month+' 月</small></button>':"")+
       '<button class="menu-btn'+(started||a?"":" primary")+'" data-act="newGame">新遊戲<small>成立一間新公司</small></button>'+
@@ -573,11 +564,11 @@ UI.menu=function(view){
        ["接外包案","「專案」裡有客戶的邀約，接下來員工就會開始做。期限內做完才拿得到全額。業務人員會帶來更多案子。"],
        ["做自家產品","按「開發新產品」，選類型、客群和規模。上市後每天都有收入，但會慢慢變舊，記得推出新版本。"],
        ["員工","每種職位產出不同點數：工程師→技術、設計師→設計、業務→案源、行銷→熱度與品牌、客服→處理使用者問題。累了、薪水太低、士氣差都會影響表現，甚至離職。"],
-       ["辦公室","點空房間就能蓋。辦公區放座位，會議室讓你接大案子，茶水間和休憩室讓大家不那麼累。合得來的房間放在隔壁會有加成，太吵的別放在需要安靜的旁邊，到「辦公室」的「佈局」可以看。"],
+       ["辦公室","按地圖左下角的「建造」，自己圍房間、裝門、放辦公桌。有幾張走得到的桌子，就有幾個座位。再點房間指定用途：會議室讓你接大案子，茶水間和休憩室讓大家不那麼累。合得來的房間放在隔壁會有加成，太吵的別放在需要安靜的旁邊，到「辦公室」的「佈局」可以看。"],
        ["公司園區","成為跨國企業後，到「辦公室」的「園區」買地蓋大樓。大樓也要挑鄰居：清單上的綠色標籤就是合得來的。蓋好訪客中心可以開放參觀，三顆星之後能蓋地標。"],
-       ["升級公司","達成員工數、名聲、收入等條件後，到「辦公室」升級，會租下更多空間、開放新房間。"],
+       ["升級公司","達成員工數、名聲、收入等條件後，到「辦公室」升級，可以買更多土地、開放新的房間用途。土地越大，每月租金越高。"],
        ["目標","一路升級到「上市集團」敲鐘上市！月底連續兩個月負債就會倒閉。"]].map(function(s,i){return '<div class="step"><span class="n">'+(i+1)+'</span><span><b>'+s[0]+'</b><br>'+s[1]+'</span></div>';}).join("")+
-      '</div><p class="sub">快捷鍵：空白鍵暫停、1／2／3 切換速度。點地圖上的位置會放大，按「全區」看整層。拖曳移動、滾輪縮放。</p>';
+      '</div><p class="sub">快捷鍵：空白鍵暫停、1／2／3 切換速度、B 建造。建造時 R 轉向、Ctrl+Z 復原、Ctrl+Y 重做、Esc 取消。點地圖上的位置會放大，按「全區」看整層。拖曳移動、滾輪縮放。</p>';
   }
   else if(UI.VIEWS[view])h=UI.VIEWS[view](started);
   $("menuBody").innerHTML=h;UI.menuNow=view;
@@ -615,7 +606,7 @@ UI.startScreen=function(){
   $("diffRow").onclick=function(e){var b=e.target.closest("[data-diff]");if(!b)return;sel.diff=b.dataset.diff;$("diffRow").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});};
   $("btnStartBack").onclick=function(){closeOverlay("startOverlay");UI.menu("main");};
   $("btnStart").onclick=function(){
-    var nm=($("corpName").value||"").trim()||"晴光";
+    var nm=($("corpName").value||"").trim()||"白日夢想家";
     newGame({name:nm,color:sel.color,style:sel.style,diff:sel.diff});
     closeOverlay("startOverlay");afterLoad();startMusic();
     G.paused=false;autosave();

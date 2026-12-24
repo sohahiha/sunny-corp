@@ -336,13 +336,13 @@ var _wuWeather=PX.weather;PX.weather=function(c,dt){
 };
 var _wuSched=staffSchedule;staffSchedule=function(p,s,gm){
   var b=G.war&&G.war.cur,t=G.clock;
-  if(b&&G.dow<5&&t>640&&t<700&&!p.sit&&p.state==="warmeet"){if(!p.path.length)p.bubble=chance(.5)?"talk":"idea";return;}
+  if(b&&G.dow<5&&t>640&&t<700&&!p.sit&&p.state==="warmeet"){if(!enRoute(p))p.bubble=chance(.5)?"talk":"idea";return;}
   if(p.state==="warmeet"){p.state="work";p.bubble=null;}
   _wuSched(p,s,gm);
-  if(b&&G.dow<5&&t>640&&t<655&&present(s)&&WTYPE[b.type].roles.indexOf(s.role)>=0&&!p.path.length&&p.state!=="home"&&p.state!=="leaving"&&s.id%3===0){
-    var ks=viewRooms("meeting"),pt=ks.length?roomPoints(ks[0]):[];if(pt.length&&goTo(p,pick(pt).x,pick(pt).y)){p.sit=false;p.state="warmeet";}
+  if(b&&G.dow<5&&t>640&&t<655&&present(s)&&WTYPE[b.type].roles.indexOf(s.role)>=0&&!enRoute(p)&&p.state!=="home"&&p.state!=="leaving"&&s.id%3===0){
+    if(goTo(p,roomSpot(viewRooms("meeting")))){p.sit=false;p.state="warmeet";}
   }
-  if(WU.conf>performance.now()&&!p.path.length)p.bubble=s.id%2?"!":"idea";else if(WU.quiet>performance.now()&&!p.path.length)p.bubble="z";
+  if(WU.conf>performance.now()&&!enRoute(p))p.bubble=s.id%2?"!":"idea";else if(WU.quiet>performance.now()&&!enRoute(p))p.bubble="z";
 };
 
 /* ================= 接到其他畫面 ================= */

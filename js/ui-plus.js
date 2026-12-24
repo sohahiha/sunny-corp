@@ -255,9 +255,10 @@ PANELS.office=function(){
   if(c==="lay")return v+layPanel();
   if(c==="floor"){
     var e=floorBlock(),F=FLOORS[G.floors+1],h="";
-    for(var f=1;f<=G.floors;f++){var ks=floorKeys(f).filter(plotOpen),n=ks.filter(function(k){return G.rooms[k];}).length;h+=item(f+" 樓",n+"/"+ks.length+" 間已使用",UI.floor===f?"<small>目前樓層</small>":btn("前往","floor",f,"ghost sm"),icBox("office"));}
-    return v+card("樓層",h+(F?item("租下 "+(G.floors+1)+" 樓",(e?'<span class="bad-t">'+e+'</span>':"多一整層空房間")+"・每層每月多付 "+fmtMoney(rentNow()*.35),btn(fmtMoney(F.cost),"rentFloor","","sm",!!e)):sub("整棟都是你的了。")))+liftCard()+
-      card("搬動房間",sub(moveCost()?"這個月已經搬過了，再搬要 "+fmtMoney(moveCost())+"。":"這個月第一次搬房間免費。")+sub(UI.swap?"已選「"+plotName(UI.swap)+"」，再選要對調的位置：":"先選一個要搬的房間，再選要對調的位置。")+floorKeys(UI.floor).filter(plotOpen).filter(function(k){return UI.swap||G.rooms[k]&&G.rooms[k].type!=="boss";}).map(function(k){return item(plotName(k),(isBigPlot(k)?"大房間":"小房間")+(UI.swap&&UI.swap!==k?swapHint(UI.swap,k):""),btn(UI.swap===k?"取消":UI.swap?"換到這裡":"選擇","swap",k,UI.swap===k?"ghost sm":"sm"));}).join(""));
+    for(var f=1;f<=G.floors;f++){var ks=floorKeys(f).filter(function(k){return !SP.reg[k].hall;}),n=ks.filter(function(k){return G.rooms[k];}).length;h+=item(f+" 樓",ks.length?n+"/"+ks.length+" 間有用途":"還沒隔房間",UI.floor===f?"<small>目前樓層</small>":btn("前往","floor",f,"ghost sm"),icBox("office"));}
+    var mv=floorKeys(UI.floor).filter(function(k){return !SP.reg[k].hall&&(UI.swap||G.rooms[k]&&G.rooms[k].type!=="boss"&&G.rooms[k].type!=="open");});
+    return v+card("樓層",h+(F?item("租下 "+(G.floors+1)+" 樓",(e?'<span class="bad-t">'+e+'</span>':G.bd.old?"多一整層空房間":"多一整層空樓板，房間自己隔")+"・每層每月多付 "+fmtMoney(rentNow()*.35),btn(fmtMoney(F.cost),"rentFloor","","sm",!!e)):sub("整棟都是你的了。")))+liftCard()+
+      card("搬動房間",sub("把兩間房間的用途和等級對調，牆和辦公桌留在原地。")+sub(moveCost()?"這個月已經搬過了，再搬要 "+fmtMoney(moveCost())+"。":"這個月第一次搬房間免費。")+sub(UI.swap?"已選「"+plotName(UI.swap)+"」，再選要對調的位置：":mv.length?"先選一個要搬的房間，再選要對調的位置。":"這層還沒有可以搬的房間。")+mv.map(function(k){return item(plotName(k),SP.reg[k].n+" 格"+(UI.swap&&UI.swap!==k?swapHint(UI.swap,k):""),btn(UI.swap===k?"取消":UI.swap?"換到這裡":"選擇","swap",k,UI.swap===k?"ghost sm":"sm"));}).join(""));
   }
   if(c==="deco"){
     var o=officeScore(),n2=sum(Object.keys(G.decor),function(k){return G.decor[k].length;});
@@ -266,7 +267,7 @@ PANELS.office=function(){
   }
   return v+_office();
 };
-function plotName(k){var r=G.rooms[k];return r?ROOMS[r.type].name:"空房間"+(isBigPlot(k)?"（大）":"（小）");}
+function plotName(k){var r=G.rooms[k];return r?ROOMS[r.type].name:"空房間（"+(SP.reg[k]?SP.reg[k].n:0)+" 格）";}
 ACT.floor=function(f){UI.setFloor(+f);sfx("click");UI.render();};
 act("rentFloor",function(){var e=rentFloor();if(!e)UI.setFloor(G.floors);return e;},"租下新樓層了！","fanfare");
 act("theme",setTheme,"換上新風格","build");
@@ -276,15 +277,24 @@ ACT.decoDlg=function(k){UI.dlg("佈置",plotName(k),function(){
 act("decoAdd",function(v){var a=v.split(":");return addDeco(a[0],a[1]);},"","build");act("decoDel",function(v){var a=v.split(":");removeDeco(a[0],+a[1]);return "";});
 /* 空房間：依用途分類，沒解鎖的收起來 */
 var ROOM_GRP=[["work","辦公",function(T){return T.office;}],["care","福利",function(T,k){return ["pantry","lounge","canteen","gym","clinic","nursery","garden","library","classroom"].indexOf(k)>=0;}],["biz","業務與研發",function(){return true;}]];
+ROOM_GRP[0][2]=function(T,k){return T.office||k==="boss";};
 var _roomCard=roomCard;
 roomCard=function(k){
-  if(k==="lobby"||!PLOTS[k]||!plotOpen(k))return _roomCard(k);
+  if(!SP.reg[k]||SP.reg[k].hall)return _roomCard(k);
   var r=G.rooms[k];
-  if(r)return _roomCard(k)+(r.type==="boss"||!r.lv?"":'<div class="card insp"><div class="btnrow">'+btn("佈置 "+(G.decor[k]||[]).length+"/"+DECO_MAX,"decoDlg",k,"ghost sm")+btn("搬到別的位置","swapFrom",k,"ghost sm")+'</div></div>');
-  var g=UI.rg||"work",lock=[],l=ROOM_KEYS.filter(function(t){var T=ROOMS[t],i=0;while(!ROOM_GRP[i][2](T,t))i++;if(ROOM_GRP[i][0]!==g||t==="boss"||T.big&&!isBigPlot(k)||T.office&&!T.roles.some(function(x){return openRoles().indexOf(x)>=0;}))return false;if(T.stage>G.stage||T.res&&!done(T.res)){lock.push(T.name);return false;}return true;});
-  return '<div class="card insp">'+insHead("+","#f6efe2","空房間",isBigPlot(k)?"大房間：什麼都能蓋":"小房間：放不下大型設施")+'<div class="seg">'+ROOM_GRP.map(function(x){return '<button class="'+(g===x[0]?"on":"")+'" data-act="rgrp" data-v="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>'+
-    l.map(function(t){var T=ROOMS[t],e=canBuildRoom(k,t);return item(T.name,T.desc+(T.office?"・座位 "+seatCount(k,1)+"～"+seatCount(k,3):"")+(e&&e!=="資金不足"?'<br><span class="bad-t">'+e+'</span>':"")+layHint(k,t),fmtMoney(roomCost(t,1))+"<br>"+btn("蓋","buildRoom",k+":"+t,"sm",!!e),icBox(T.ic,T.tone));}).join("")+(lock.length?sub("之後可以蓋："+lock.join("、")):"")+'</div>';
+  if(r)return _roomCard(k)+(r.type==="open"&&!r.build?useCard(k):"")+(r.type==="boss"||!r.lv?"":'<div class="card insp"><div class="btnrow">'+btn("佈置 "+(G.decor[k]||[]).length+"/"+DECO_MAX,"decoDlg",k,"ghost sm")+(r.type==="open"?"":btn("搬到別的位置","swapFrom",k,"ghost sm"))+'</div></div>');
+  return useCard(k);
 };
+/* 指定用途的清單。開放辦公區只列出可以改成的專屬部門 */
+function useCard(k){
+  var r=G.rooms[k],R=SP.reg[k],g=r?"work":UI.rg||"work",lock=[],small=[],shut=roomShut(k),l=useKeys().filter(function(t){
+    var T=ROOMS[t],i=0;while(!ROOM_GRP[i][2](T,t))i++;if(ROOM_GRP[i][0]!==g||r&&!T.office||T.office&&!T.roles.some(function(x){return openRoles().indexOf(x)>=0;})||t==="boss"&&PLOT_KEYS.some(function(q){return G.rooms[q]&&G.rooms[q].type==="boss";}))return false;
+    if(T.stage>G.stage||T.res&&!done(T.res)){lock.push(T.name);return false;}if(roomFit(k,t)){small.push(T.name);return false;}return true;});
+  if(r&&!l.length)return "";
+  return '<div class="card insp">'+(r?"<h2>改成專屬部門</h2>":insHead("+","#f6efe2","空房間",R.n+" 格・"+(shut||"選一個用途"))+'<div class="seg">'+ROOM_GRP.map(function(x){return '<button class="'+(g===x[0]?"on":"")+'" data-act="rgrp" data-v="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>')+
+    (g==="work"&&!r?sub("放進辦公桌就會變成開放辦公區，什麼職位都能坐。"):"")+
+    l.map(function(t){var T=ROOMS[t],e=canBuildRoom(k,t),c=roomCost(t,1);return item(T.name,T.desc+(T.office?"・現在有 "+R.desks+" 張桌子":"")+(e&&e!=="資金不足"&&e!==shut?'<br><span class="bad-t">'+e+'</span>':"")+layHint(k,t),(c?fmtMoney(c):"免費")+"<br>"+btn("選用","buildRoom",k+":"+t,"sm",!!e),icBox(T.ic,T.tone));}).join("")+(small.length?sub("這間太小："+small.join("、")):"")+(lock.length?sub("之後可以選："+lock.join("、")):"")+'</div>';
+}
 ACT.rgrp=function(v){UI.rg=v;UI.renderInspector();};ACT.swapFrom=function(k){UI.swap=k;ACT.sv("office:floor");};
 /* 地圖左上角的樓層按鈕 */
 UI.floorBar=function(){

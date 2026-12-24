@@ -50,7 +50,7 @@ function poster(title,subt,paint,h){
   var W=720,H=h||960,c=document.createElement("canvas"),g=c.getContext("2d"),B=PX.PAL,F='"Noto Sans TC","Microsoft JhengHei",sans-serif';c.width=W;c.height=H;
   g.fillStyle=PX.EDGE;g.fillRect(0,0,W,H);g.fillStyle=B.wood[2];g.fillRect(6,6,W-12,H-12);g.fillStyle=PX.EDGE;g.fillRect(22,22,W-44,H-44);g.fillStyle="#fbf0d6";g.fillRect(28,28,W-56,H-56);g.fillStyle=G.color;g.fillRect(28,28,W-56,118);g.fillStyle="rgba(59,36,23,.16)";g.fillRect(28,138,W-56,8);
   function tx(s,x,y,z,col,w,al,max){g.font=(w||500)+" "+z+"px "+F;g.fillStyle=col||PX.EDGE;g.textAlign=al||"left";s=String(s);if(max)while(g.measureText(s).width>max&&s.length>1)s=s.slice(0,-1);g.fillText(s,x,y);}
-  var ink=textOn(G.color);tx(title,56,88,38,ink,900,"left",600);tx(subt,56,122,18,ink,500,"left",600);paint(g,tx,W,H,B);tx("晴光小公司",W-52,H-44,16,"#6b4a2e",700,"right");return c;
+  var ink=textOn(G.color);tx(title,56,88,38,ink,900,"left",600);tx(subt,56,122,18,ink,500,"left",600);paint(g,tx,W,H,B);tx("白日夢想家",W-52,H-44,16,"#6b4a2e",700,"right");return c;
 }
 function showPoster(c,name){UI.poster=[c,name];UI.mapOn=false;UI.dlg("分享","圖片預覽",function(){return '<img class="poster" alt="'+esc(name)+'" src="'+c.toDataURL("image/png")+'">';},btn("存成圖片","posterSave","",""));}
 ACT.posterSave=function(){UI.poster[0].toBlob(function(b){download(UI.poster[1]+".png",b);toast("圖片存好了");});sfx("shutter");};
@@ -86,8 +86,9 @@ ACT.carryOn=function(){carryOn();G.paused=false;memoClear();closeOverlay("report
 
 /* ---------- 新手提示：第一次遇到時才出現，看過就不再出現 ---------- */
 var TIPS=[["start","先接一個案子","打開左邊的「專案」，在「案子」裡接一個小案。員工會自動開始做。",function(){return G.day<20&&!G.stats.contracts&&!G.projects.length;}],
+  ["build","可以自己蓋房間","按地圖左下角的「建造」：圍房間、裝門、放辦公桌，也可以買旁邊的地。",function(){return !G.bd.old&&G.day>=2&&G.projects.length>0&&PLOT_KEYS.length<2;}],
   ["cash","月底要發薪水","右下角會顯示離發薪日還有幾天。帳上要留得下薪水和房租。",function(){return G.dom>=18&&G.day<28;}],
-  ["seat","有人沒有座位","點空房間可以蓋辦公區。沒座位的人產出會少很多。",function(){return seatedStaff().some(function(s){return !s.seat;});}],
+  ["seat","有人沒有座位","按「建造」多放幾張辦公桌。沒座位的人產出會少很多。",function(){return seatedStaff().some(function(s){return !s.seat;});}],
   ["product","可以試著做自己的產品","在「專案」按「開發新產品」。上市後每天都有收入。",function(){return G.day>21&&!G.stats.products&&!G.projects.some(function(p){return p.kind==="product";});}],
   ["update","產品會慢慢變舊","到「產品」按「更新版本」可以救回新鮮度；技術債高時要重構。",function(){return liveProducts().some(function(p){return p.fresh<60;});}],
   ["lab","該研究新技術了","「研發」的科技樹分成六個分支，會解鎖新產品和新職位。",function(){return roomsOf("lab").length>0&&!Object.keys(G.research.done).length;}],
@@ -95,7 +96,7 @@ var TIPS=[["start","先接一個案子","打開左邊的「專案」，在「案
   ["bid","大案子要投標","有些案子會有別家公司競爭，報價、期限和品質都會影響得標機率。",function(){return G.offers.some(function(o){return o.bid;});}],
   ["fund","可以找投資人","「財務」的「投資人」可以用股份換資金，但要顧到他們的期待。",function(){return G.stage===1&&G.day>120;}],
   ["lay","房間放哪裡有差","合得來的房間放在隔壁會有加成。到「辦公室」的「佈局」看哪些房間適合當鄰居。",function(){return Object.keys(G.rooms).length>=3&&G.day>5;}],
-  ["floor","可以租新樓層","到「辦公室」的「樓層」租下二樓，地圖左上角會出現樓層按鈕。",function(){return !floorBlock();}],
+  ["floor","可以租新樓層","到「辦公室」的「樓層」租下二樓，再自己隔房間。地圖左上角會出現樓層按鈕。",function(){return !floorBlock();}],
   ["ipo","上市之後","「財務」的「股市」可以看股價和分析師預期。季末的財報會影響股價。",function(){return !!G.stock;}],
   ["world","走向海外","打開「全球」的地圖，點一個國家看看當地人喜歡什麼產品。",function(){return worldOpen()&&!countryCount();}],
   ["heir","想想以後","能力 65 以上的員工可以培養成接班人，讓公司一直走下去。",function(){return G.year>=6&&G.stage>=3&&!G.heir;}]];
@@ -116,7 +117,7 @@ ACT.search=function(){if(!G.started)return;UI.mapOn=false;UI.q="";UI.dlg("搜尋
 function searchHTML(q){
   if(!q)return sub("也可以直接輸入分頁名稱，例如「專利」「併購」。快捷鍵是 / 。");
   var o=[];function m(s){return String(s).toLowerCase().indexOf(q.toLowerCase())>=0;}function add(t,s,v){if(o.length<30)o.push('<button class="choice" data-act="goTo" data-v="'+esc(v)+'">'+esc(t)+'<small>'+esc(s)+'</small></button>');}
-  [["專案","proj:run"],["案子 投標","proj:offer"],["客戶","proj:client"],["部門 主管","org:dept"],["文化 制度","org:cul"],["顧問","org:adv"],["自動化","org:auto"],["產品組合 比較","prod:mix"],["樓層 搬動房間","office:floor"],["佈置 裝飾 主題","office:deco"],["科技樹 研究","lab:tree"],["專利","lab:pat"],["產業標準","lab:std"],["現金流 信用","money:flow"],["投資人 股市 募資 股利","money:inv"],["對手","market:rival"],["品牌 粉絲","market:brand"],["法規 隱私","market:reg"],["供應鏈 工廠 供應商","market:sup"],["世界地圖","world:map"],["海外市場","world:mk"],["據點 分公司","world:site"],["公司定位","corp:posi"],["內部創業 創投","corp:inno"],["併購","corp:ma"],["子公司","corp:sub"],["成就","goal:ach"],["結局 接班 退休","goal:end"],["年表 歷史","story:book"],["角色 故事","story:char"]].forEach(function(x){if(m(x[0]))add(x[0].split(" ").join("、"),"分頁","v|"+x[1]);});
+  [["專案","proj:run"],["案子 投標","proj:offer"],["客戶","proj:client"],["部門 主管","org:dept"],["文化 制度","org:cul"],["顧問","org:adv"],["自動化","org:auto"],["產品組合 比較","prod:mix"],["建造 房間 牆 門 辦公桌 買地 土地","office:room"],["樓層 搬動房間","office:floor"],["佈置 裝飾 主題","office:deco"],["科技樹 研究","lab:tree"],["專利","lab:pat"],["產業標準","lab:std"],["現金流 信用","money:flow"],["投資人 股市 募資 股利","money:inv"],["對手","market:rival"],["品牌 粉絲","market:brand"],["法規 隱私","market:reg"],["供應鏈 工廠 供應商","market:sup"],["世界地圖","world:map"],["海外市場","world:mk"],["據點 分公司","world:site"],["公司定位","corp:posi"],["內部創業 創投","corp:inno"],["併購","corp:ma"],["子公司","corp:sub"],["成就","goal:ach"],["結局 接班 退休","goal:end"],["年表 歷史","story:book"],["角色 故事","story:char"]].forEach(function(x){if(m(x[0]))add(x[0].split(" ").join("、"),"分頁","v|"+x[1]);});
   G.staff.forEach(function(s){if(m(s.name)||m(ROLES[s.role].name))add(s.name,ROLES[s.role].name+"・能力 "+s.skill,"s|"+s.id);});G.products.forEach(function(p){if(m(p.name)||m(CATS[p.cat].name))add(p.name,CATS[p.cat].name+"・"+p.score.toFixed(1)+" 分","v|prod:list");});
   G.clients.forEach(function(c){if(m(c.name)||m(INDS[c.ind]))add(c.name,"客戶・"+INDS[c.ind],"v|proj:client");});COUNTRY_KEYS.forEach(function(k){if(m(COUNTRIES[k].name))add(COUNTRIES[k].name,"國家","c|"+k);});CITY_KEYS.forEach(function(k){if(m(CITIES[k].name))add(CITIES[k].name,"城市・"+COUNTRIES[CITIES[k].c].name,"c|"+CITIES[k].c);});
   RES_KEYS.forEach(function(k){if(m(RESEARCH[k].name))add(RESEARCH[k].name,"研究・"+(done(k)?"已完成":RESEARCH[k].desc),"r|"+k);});PLOT_KEYS.forEach(function(k){var r=G.rooms[k];if(r&&m(ROOMS[r.type].name))add(ROOMS[r.type].name,"房間・"+floorOf(k)+" 樓","k|"+k);});G.rivals.forEach(function(r){if(m(r.name))add(r.name,"對手","v|market:rival");});
@@ -168,7 +169,9 @@ UI.VIEWS.share=function(st){
 function cleanCard(c){
   if(!c||typeof c.name!=="string"||!STAGES[c.stage])return null;function n(v,a,b){v=+v;return isFinite(v)?clamp(v,a,b):0;}
   return {name:c.name.slice(0,6),color:/^#[0-9a-f]{6}$/i.test(c.color)?c.color:"#f0b840",year:n(c.year,1,999),month:n(c.month,1,12),stage:c.stage,mode:MODES[c.mode]?c.mode:"normal",staff:n(c.staff,0,9999),val:n(c.val,0,1e15),users:n(c.users,0,1e12),best:n(c.best,0,10),score:n(c.score,0,9999),mor:n(c.mor,0,100),countries:n(c.countries,0,99),posi:POSI[c.posi]?c.posi:null,
-    products:(Array.isArray(c.products)?c.products:[]).slice(0,6).filter(function(p){return p&&CATS[p[1]];}).map(function(p){return [String(p[0]).slice(0,12),p[1],n(p[2],0,10),n(p[3],0,1e12)];}),rooms:(Array.isArray(c.rooms)?c.rooms:[]).filter(function(r){return r&&PLOTS[r[0]]&&ROOMS[r[1]];}).slice(0,20).map(function(r){return [r[0],r[1],n(r[2],1,3)];})};
+    products:(Array.isArray(c.products)?c.products:[]).slice(0,6).filter(function(p){return p&&CATS[p[1]];}).map(function(p){return [String(p[0]).slice(0,12),p[1],n(p[2],0,10),n(p[3],0,1e12)];}),rooms:(Array.isArray(c.rooms)?c.rooms:[]).map(function(r){
+      if(!r||!ROOMS[r[1]])return null;var P=OLD_PLOTS[r[0]],b=P?[P.x,P.y,P.w,P.h]:[n(r[3],0,BD.W),n(r[4],0,BD.H),n(r[5],0,BD.W),n(r[6],0,BD.H)];      // 以前的名片只有位置代號
+      return b[2]>0&&b[3]>0?[String(r[0]).slice(0,6),r[1],n(r[2],1,3)].concat(b):null;}).filter(Boolean).slice(0,20)};
 }
 ACT.codeGo=function(){
   var r=readCode($("codeIn").value),L=legacy();if(!r){toast("分享碼不完整或被改過");sfx("error");return;}
@@ -178,10 +181,16 @@ ACT.codeGo=function(){
   toast("看不懂這種分享碼");
 };
 ACT.cardDel=function(i){var L=legacy();L.cards.splice(+i,1);legacySave(L);UI.menu("share");};
+/* 名片上的一樓：換成占畫面的百分比，只看有房間的範圍 */
+function cardMap(l){
+  if(!l.length)return [];var x=1e9,y=1e9,X=0,Y=0;l.forEach(function(r){x=Math.min(x,r[3]);y=Math.min(y,r[4]);X=Math.max(X,r[3]+r[5]);Y=Math.max(Y,r[4]+r[6]);});
+  var s=Math.max((X-x+2)/46,(Y-y+2)/32),ox=(46-(X-x)/s)/2,oy=(32-(Y-y)/s)/2;
+  return l.map(function(r){return [r[0],r[1],r[2],(ox+(r[3]-x)/s)/46*100,(oy+(r[4]-y)/s)/32*100,r[5]/s/46*100,r[6]/s/32*100];});
+}
 ACT.visit=function(i){
   var c=legacy().cards[+i];if(!c)return;closeOverlay("menuOverlay");UI.mapOn=false;
   UI.dlg("參訪",esc(c.name),function(){
-    var map=PLOT_BASE.map(function(k){var P=PLOTS[k],r=c.rooms.filter(function(x){return x[0]===k;})[0],T=r&&ROOMS[r[1]];return '<div style="left:'+P.x/46*100+'%;top:'+P.y/32*100+'%;width:'+P.w/46*100+'%;height:'+P.h/32*100+'%;background:'+(T?T.tone:"#d8cbb0")+'">'+(T?T.name+" "+r[2]:"")+'</div>';}).join("");
+    var L=cardMap(c.rooms),map=L.map(function(r){var T=ROOMS[r[1]];return '<div style="left:'+r[3]+'%;top:'+r[4]+'%;width:'+r[5]+'%;height:'+r[6]+'%;background:'+T.tone+'">'+T.name+(r[1]==="boss"||r[1]==="open"?"":" "+r[2])+'</div>';}).join("");
     return '<div class="statline">'+stat2("階級",STAGES[c.stage].name)+stat2("估值",fmtMoney(c.val))+stat2("員工",c.staff)+stat2("總分",c.score)+'</div>'+(G.started?cmpTable([c.name,G.name],[["估值",function(x){return fmtMoney(x.val);}],["使用者",function(x){return fmtNum(x.users);}],["最高評分",function(x){return (+x.best).toFixed(1);}],["士氣",function(x){return x.mor;}],["海外市場",function(x){return x.countries;}]],[c,companyCard()]):"")+'<div class="mini strong">一樓配置</div><div class="visit-map">'+map+'</div><div class="mini strong">產品</div>'+(c.products.map(function(p){return item(esc(p[0]),CATS[p[1]].name+"・"+fmtNum(p[3])+" 人",scoreBadge(p[2]));}).join("")||sub("沒有上線的產品。"))+
       (G.started&&!G.over?'<div class="mini strong">合作</div>'+item("合作專案","把這家公司當客戶，帶來一個案子。每家公司一年一次",btn("邀請","coop",i,"sm",(G.flags["cp_"+c.name]||-999)>G.day-336)):"");
   });
@@ -217,7 +226,7 @@ ACT.modCode=function(){try{var d=JSON.parse($("edBox").value),e=modCheck(d);if(e
 var LANG_T={roles:"ROLES",rooms:"ROOMS",products:"CATS",research:"RESEARCH",traits:"TRAITS",countries:"COUNTRIES",cities:"CITIES",programs:"PROGRAMS",positions:"POSI",regs:"REGS",econ:"ECON",deco:"DECO",themes:"THEMES"},LANG_F=["name","short","desc","type","good","bad"],LANG_0=null;
 function langGet(){var o={};Object.keys(LANG_T).forEach(function(t){var T=window[LANG_T[t]];o[t]={};Object.keys(T).forEach(function(k){if(T[k].mod)return;var x={};LANG_F.forEach(function(f){if(typeof T[k][f]==="string")x[f]=T[k][f];});o[t][k]=x;});});return o;}
 function langSet(o){var n=0;Object.keys(LANG_T).forEach(function(t){var T=window[LANG_T[t]];if(!o||!o[t]||typeof o[t]!=="object")return;Object.keys(o[t]).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(T,k)||!o[t][k])return;LANG_F.forEach(function(f){var v=o[t][k][f];if(typeof v==="string"&&v&&v.length<=160&&typeof T[k][f]==="string"){T[k][f]=esc(v).replace(/&amp;/g,"&");n++;}});});});return n;}
-ACT.langOut=function(){download("晴光小公司-文字範本.json",JSON.stringify(LANG_0,null,1),"application/json");toast("範本存好了");};
+ACT.langOut=function(){download("白日夢想家-文字範本.json",JSON.stringify(LANG_0,null,1),"application/json");toast("範本存好了");};
 ACT.langIn=function(){editor("貼上文字包","貼上改寫過的 JSON。沒寫到的項目會維持原文。","{}",function(v){if(!v||typeof v!=="object")return ["內容不是文字包"];langSet(LANG_0);var n=langSet(v);if(!n)return ["沒有找到可以套用的文字"];try{localStorage.setItem(LANG_KEY,JSON.stringify(v));}catch(e){return ["瀏覽器空間不足"];}closeOverlay("productOverlay");toast("套用了 "+n+" 個文字");UI.menu("mods");UI.render();return [];});};
 ACT.langX=function(){langSet(LANG_0);localStorage.removeItem(LANG_KEY);toast("已恢復原文");UI.menu("mods");UI.render();};
 
@@ -229,7 +238,7 @@ UI.startScreen=function(){
   $("startPlus").onchange=function(e){var k=e.target.dataset.si;if(k)UI.so[k]=e.target.value;};
   soDraw();
   $("btnStart").onclick=function(){
-    var o=UI.so,on=function(id,k){var x=$(id).querySelector(".on");return x?x.dataset[k]:null;},L=legacy(),mods=modList().filter(function(m){return m.on;}).map(function(m){return m.d;}),nm=($("corpName").value||"").trim()||"晴光";
+    var o=UI.so,on=function(id,k){var x=$(id).querySelector(".on");return x?x.dataset[k]:null;},L=legacy(),mods=modList().filter(function(m){return m.on;}).map(function(m){return m.d;}),nm=($("corpName").value||"").trim()||"白日夢想家";
     var opt={name:nm,color:on("colorRow","color"),style:on("styleGrid","style"),diff:on("diffRow","diff"),mode:o.tab==="scen"?"normal":o.mode,scen:o.tab==="scen"?o.scen:null,season:o.season,mods:mods,legacy:o.leg&&L.n?{n:L.n}:null};
     if(o.tab==="scen"&&!o.scen){toast("先選一個劇本");return;}
     if(/^\d{1,10}$/.test(o.seed))opt.seed=+o.seed%2000000000||1;

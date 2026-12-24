@@ -6,44 +6,34 @@ var o=[],K=Object.keys;function w(){for(var i=0;i<arguments.length;i++)o.push(ar
 function n(x){return Math.round(x).toLocaleString("en-US");}function $(x){return "$"+n(x);}
 function T(h,rows){w("| "+h.join(" | ")+" |","|"+h.map(function(){return "---|";}).join(""));rows.forEach(function(r){w("| "+r.map(function(x){return x===undefined||x===null||x===""?"—":String(x).replace(/\|/g,"／");}).join(" | ")+" |");});w("");}
 var ST=v("STAGES"),RM=v("ROOMS"),RK=v("ROOM_KEYS"),RE=v("RESEARCH"),RO=v("ROLES"),P=v("PLOTS"),BASE=v("PLOT_BASE"),FL=v("FLOORS"),LC=v("ROOM_LV_COST"),DY=v("ROOM_DAYS"),DE=v("DECO"),TH=v("THEMES"),CI=v("CITIES"),CO=v("COUNTRIES"),SI=v("SITE_TYPES"),FA=v("FACT");
-var POS={T1:"北 1",T2:"北 2",T3:"北 3",T4:"北 4",M1:"中 1",M2:"中 2",M3:"中 3",M4:"中 4",L1:"南 1",L2:"南 2",L3:"南 3",L4:"南 4"};
-function big(k){return P[k].h>=8;}
-function seats(k,l){return v('seatCount("'+k+'",'+l+')');}
-var bigs=BASE.filter(big),smalls=BASE.filter(function(k){return !big(k);}),per=bigs.reduce(function(a,k){return a+seats(k,3);},0),nF=FL.length-1;
-var types=RK.length,slots=BASE.length*nF-1;
+var S0=v("({land:yardCells(),room:SP.reg.R1.n,seats:totalSeats(),rent:rentNow()})"),YM=v("YARD_MAX"),YS=v("YARD_STD"),YL=v("YARD"),COST=v("BD.COST"),IT=v("BD.ITEMS"),MIN=v("ROOM_MIN"),nF=FL.length-1;
+var types=RK.length;
 
-w("# 晴光小公司：建築發展建造","","整理日期：2026-12-23。數字由 `node tools/doc-build.js` 直接從遊戲程式算出來。","",
+w("# 白日夢想家：建築發展建造","","整理日期：2026-12-24。數字由 `node tools/doc-build.js` 直接從遊戲程式算出來。","",
 "這份寫的是遊戲裡**已經做好**的建築、佈局、加蓋與公司園區。還沒做的放在最後一節，分開寫。","","## 一眼看完","");
-T(["項目","數量"],[["可以蓋的房間",types+" 種，另外有固定的老闆辦公室和大廳"],["房間等級","最高 3 級"],["樓層",nF+" 層（一樓加上可以加租的 "+(nF-1)+" 層）"],["可以蓋房間的位置","全部 "+slots+" 個（一樓 "+(BASE.length-1)+" 個，二樓以上每層 "+BASE.length+" 個）"],["大房間全蓋成 3 級辦公區時的座位",n(per*nF)+" 個（每層 "+per+" 個）"],["隔壁搭配",v("LAYS_KEYS.length")+" 種，另有 "+v("LAY_GRP_KEYS.length")+" 種樓層特色"],["電梯","3 級，二樓以上要用"],["裝飾",K(DE).length+" 種，每個房間最多 "+v("DECO_MAX")+" 件"],["辦公室主題",K(TH).length+" 種"],["公司園區",v("LOT_KEYS.length")+" 塊地、"+(v("CB_KEYS.length")-1)+" 種大樓、"+Object.keys(v("MARKS")).length+" 選 1 的地標、"+v("CL_KEYS.length")+" 種大樓搭配"],["外地據點","最多 9 個，"+K(SI).length+" 種類型，最高 4 級"]]);
+T(["項目","數量"],[["可以蓋的房間",types+" 種，另外有老闆辦公室和走道"],["房間等級","最高 3 級"],["樓層",nF+" 層（一樓加上可以加租的 "+(nF-1)+" 層）"],["土地","開局 "+S0.land+" 格，最多 "+YL.length+" 塊、"+YS[3]+" 格"],["座位","看放了幾張走得到的辦公桌，沒有固定數量"],["隔壁搭配",v("LAYS_KEYS.length")+" 種，另有 "+v("LAY_GRP_KEYS.length")+" 種樓層特色"],["電梯","3 級，二樓以上要用"],["裝飾",K(DE).length+" 種，每個房間最多 "+v("DECO_MAX")+" 件"],["辦公室主題",K(TH).length+" 種"],["公司園區",v("LOT_KEYS.length")+" 塊地、"+(v("CB_KEYS.length")-1)+" 種大樓、"+Object.keys(v("MARKS")).length+" 選 1 的地標、"+v("CL_KEYS.length")+" 種大樓搭配"],["外地據點","最多 9 個，"+K(SI).length+" 種類型，最高 4 級"]]);
 
-w("## 1. 總部長什麼樣子","","每一層的格局都一樣，中間是走廊。大房間什麼都能蓋；小房間只能蓋不需要大空間的種類。","","```text",
-"┌────────┬─────────┬──┬────────┬────────┐",
-"│ 北 1 大│ 北 2 大 │走│ 北 3 大│ 北 4 大│",
-"├────────┴─────────┤  ├────────┴────────┤",
-"│       走廊       │廊│       走廊      │",
-"├────────┬─────────┤  ├────────┬────────┤",
-"│ 中 1 大│ 中 2 大 │  │ 中 3 大│ 中 4 大│",
-"├────────┴─────────┴──┴────────┴────────┤",
-"│                 走廊                  │",
-"├───────┬───────┬────────┬───────┬──────┤",
-"│ 南 1  │ 南 2  │  大廳  │ 南 3  │ 南 4 │",
-"│  小   │ 老闆  │        │  小   │  小  │",
-"└───────┴───────┴────────┴───────┴──────┘","```","",
-"二樓以上的「南 2」是普通小房間，大廳會變成電梯廳。","","開局時已經有「"+K(v("G.rooms")).map(function(k){return POS[k]+" "+RM[v("G.rooms")[k].type].name;}).join("」和「")+"」。","");
-T(["一樓位置","大小","什麼時候能用","1 級座位","2 級座位","3 級座位"],BASE.map(function(k){return [POS[k],P[k].fixed?"固定":big(k)?"大":"小",ST[P[k].stage].name].concat(P[k].fixed?["","",""]:[1,2,3].map(function(l){return seats(k,l);}));}));
-w("座位數是蓋成辦公區或部門時的數字。小房間也能蓋產品管理室這類小型辦公室。","");
+w("## 1. 自由建造","","總部沒有固定格局。開局是一塊 "+S0.land+" 格的地，上面有一間 "+S0.room+" 格的小工作室和 "+S0.seats+" 張辦公桌，老闆先和大家坐同一間。其他地方都是空地，自己決定怎麼蓋。","","### 建造模式","","按地圖左下角的「建造」或 B 鍵進去，時間會先暫停，也可以邊蓋邊跑。蓋和拆都馬上完成。","");
+T(["工具","價錢","說明"],[["圍房間","每格牆 "+$(COST.wall),"拖出方框，一次圍好四面牆"],["拉牆","每格 "+$(COST.wall),"從格點拖到格點，轉彎變成 L 型"],["裝門",$(COST.door),"裝在牆上。每間房間至少要一扇"]].concat(K(IT).filter(function(k){return !IT[k].fix;}).map(function(k){return [IT[k].name,$(IT[k].cost),IT[k].seat?"一張桌子就是一個座位":"擺設"];})).concat([["拆除","退 "+Math.round(v("REFUND")*100)+"%","拆牆、門、家具，或把整間拆掉"]]));
+w("- 牆蓋在格線上，不佔空間。圍起來、而且全部在自己的地上，就會變成一間房間。","- 靠戶外的牆會自動變成外牆。會讓房間敞開的拆法不能做。","- **員工照牆和門走路**。沒有門，或門走不到的房間會標紅色警告，裡面的桌子不算座位。","- 拆掉有人坐的桌子，那個人會自動換到別的空位；被圍住的人會移到最近走得到的地方。","- 會把通道堵死的家具放不下去。","- 同一天內可以復原和重做。","","### 房間用途","","放了辦公桌的房間自動變成開放辦公區。其他用途點房間指定，要付裝修費，也要夠大：","");
+T(["用途","至少要多大"],[["有座位的辦公室和部門",MIN.office+" 格"],["一般房間",MIN.small+" 格，而且放得下 3×4 的方形"],["大型設施（第 4 節空間寫 48 格的）",MIN.big+" 格，而且最窄的地方有 6 格"],["走道","不限，免費"]]);
+w("### 買地","","土地切成 "+YL.length+" 塊，要從自己的地旁邊開始買，離起點越遠越貴。買下來是空地，樓上的樓板也會跟著變大。","");
+T(["公司階級","最多幾塊地"],ST.map(function(s,i){return [s.name,YM[Math.min(i,YM.length-1)]];}));
+w("### 租金","","每月租金照土地大小收：階級的月租 × 目前的格數 ÷ 該階級的基準格數。開局 "+$(S0.rent)+"。","");
+T(["公司階級","基準格數","剛好這麼大時的月租"],ST.map(function(s,i){return [s.name,YS[i],$(s.rent)];}));
+w("### 以前的存檔","","以前固定的房間會自動換成牆、門和辦公桌，座位數、位置、等級和裝飾都不變。這種「老租約」的租金照原本的談好，不用也不能另外買地；公司升級時會像以前一樣多給隔好的空房間。牆和家具一樣可以改。","");
 
-w("## 2. 加蓋樓層","","加租的樓層租下後，整層的房間馬上可以蓋，不用再一間一間解鎖。每多一層，每月多付當時月租的 35%。","");
-T(["樓層","需要的公司階級","一次付清","每月多付（剛達到該階級時）","增加的位置","大房間全蓋辦公區的座位"],FL.slice(1).map(function(f,i){return [(i+1)+" 樓",ST[f.stage].name,f.cost?$(f.cost):"—",i?$(ST[f.stage].rent*.35):"已含在月租",i?BASE.length+" 個":(BASE.length-1)+" 個",per];}));
+w("## 2. 加蓋樓層","","加租的樓層是一整片空樓板，大小跟一樓的地一樣，外牆和電梯已經蓋好，房間自己隔。每多一層，每月多付當時月租的 35%。","");
+T(["樓層","需要的公司階級","一次付清","每月多付（剛達到該階級、土地是基準大小時）"],FL.slice(1).map(function(f,i){return [(i+1)+" 樓",ST[f.stage].name,f.cost?$(f.cost):"—",i?$(ST[f.stage].rent*.35):"已含在月租"];}));
 w("三層全部租下一共 "+$(FL.slice(2).reduce(function(a,f){return a+f.cost;},0))+"。","");
 
 w("## 3. 跟著公司一起長大","","每升一階會多出什麼：","");
-T(["公司階級","月租","新開放的空間","新開放的房間","造價倍率"],ST.map(function(s,i){var p=BASE.filter(function(k){return P[k].stage===i&&!P[k].fixed;}).map(function(k){return "一樓"+POS[k];}),f=[];FL.forEach(function(x,j){if(x&&j>1&&x.stage===i)f.push("可以租 "+j+" 樓");});
-  return [s.name,$(s.rent),p.concat(f).join("、"),RK.filter(function(k){return RM[k].stage===i;}).map(function(k){return RM[k].name+(RM[k].res?"＊":"");}).join("、"),"×"+(1+i*.08).toFixed(2)];}));
+T(["公司階級","新開放的空間","新開放的房間","造價倍率"],ST.map(function(s,i){var p=i&&YM[i]>YM[i-1]?["土地上限 "+YM[i]+" 塊"]:[],f=[];FL.forEach(function(x,j){if(x&&j>1&&x.stage===i)f.push("可以租 "+j+" 樓");});
+  return [s.name,p.concat(f).join("、"),RK.filter(function(k){return RM[k].stage===i;}).map(function(k){return RM[k].name+(RM[k].res?"＊":"");}).join("、"),"×"+(1+i*.08).toFixed(2)];}));
 w("＊ 還要先完成對應的研究，見下一節。公司到「"+ST[2].name+"」後，房間才能升到 3 級。各階級的升級條件寫在 `已完成功能.md` 第 3 節。","");
 
 w("## 4. 全部房間","","造價是基礎價，實際價格要再乘上一節的倍率。格式是 1 級／2 級／3 級，每次升級另外付錢。","");
-function rows(ks){return ks.map(function(k){var r=RM[k];return [r.name,r.big?"大":"都可以",ST[r.stage].name+(r.res?"＋研究「"+RE[r.res].name+"」":""),[1,2,3].map(function(l){return $(Math.round(r.cost*LC[l]/100)*100);}).join("／"),[1,2,3].map(function(l){return $(r.up*(1+.7*(l-1)));}).join("／"),r.desc];});}
+function rows(ks){return ks.map(function(k){var r=RM[k];return [r.name,(r.office?MIN.office:r.big?MIN.big:MIN.small)+" 格",ST[r.stage].name+(r.res?"＋研究「"+RE[r.res].name+"」":""),[1,2,3].map(function(l){return $(Math.round(r.cost*LC[l]/100)*100);}).join("／"),[1,2,3].map(function(l){return $(r.up*(1+.7*(l-1)));}).join("／"),r.desc];});}
 var H=["房間","空間","開放條件","造價","每月維護","作用"];
 var G1=["open","dev","studio","sales","mkt","support","pmroom","opsroom","legal","finroom","datalab","seccenter","content","hwtest"],G2=["pantry","lounge","canteen","gym","clinic","nursery","garden","hr","classroom","library"],G3=["lab","uxlab","proto","innolab","server","datacenter","warehouse","solar"],G4=["meeting","media","livestudio","showroom","press","museum","board","gops"];
 var all=G1.concat(G2,G3,G4);if(all.length!==types||RK.some(function(k){return all.indexOf(k)<0;}))throw new Error("房間分類漏了："+RK.filter(function(k){return all.indexOf(k)<0;}));
@@ -52,20 +42,19 @@ var all=G1.concat(G2,G3,G4);if(all.length!==types||RK.some(function(k){return al
 w("### 升級後差在哪裡","");
 var LR=v("LAB_RP"),SC=v("SERVER_CAP"),DC=v("DC_CAP"),CS=v("CSIZE");
 T(["房間","1 級","2 級","3 級"],[
-["辦公區與部門","一半座位","四分之三座位","全部座位"],
 ["會議室"].concat([1,2,3].map(function(l){return "能接"+CS[l].name+"案";})),
 ["茶水間"].concat([12,24,36].map(function(x){return "供 "+x+" 人";})),["休憩室"].concat([14,28,42].map(function(x){return "供 "+x+" 人";})),["員工餐廳"].concat([16,32,48].map(function(x){return "供 "+x+" 人";})),
 ["人資室"].concat([1,2,3].map(function(l){return "應徵者 +"+l*2+" 人、能力 +"+l*3;})),
 ["研發實驗室"].concat([1,2,3].map(function(l){return "每天基本 "+LR[l]+" 研究點數";})),
 ["機房"].concat([1,2,3].map(function(l){return "負載 "+n(SC[l]);})),["資料中心"].concat([1,2,3].map(function(l){return "負載 "+n(DC[l]);})),
 ["攝影棚"].concat([1,2,3].map(function(l){return "行銷效果 +"+(40+l*10)+"%";}))]);
-w("只給一種職位坐的部門，每升一級再多 4% 產出。","");
+w("只給一種職位坐的部門，每升一級再多 4% 產出。座位只看桌子數量，跟等級無關；開放辦公區不用升級。隔壁搭配也會跟著兩間的等級變大。","");
 
 w("## 5. 施工規則","");
-T(["工程","工期","說明"],[["新蓋",DY[1]+" 天","付 1 級造價"],["升到 2 級",DY[2]+" 天","造價是 1 級的 "+LC[2]+" 倍"],["升到 3 級",DY[3]+" 天","造價是 1 級的 "+LC[3]+" 倍"],["互換位置","馬上","每月第一次免費，再搬要付 $2,000 起，隨公司階級變高。裝修中的房間和老闆辦公室不能搬"],["拆掉","馬上","退回 "+Math.round(v("REFUND")*100)+"% 裝修費，裡面的裝飾會收進倉庫。裝修中的房間不能拆"]]);
-w("- **升級施工時房間不能用**，坐在裡面的人會暫時沒座位，產出只剩大約三分之一。升級前的預覽會寫出幾個人沒座位、產出大約少多少。","- 沒座位的人會窩在大廳工作。","- 太陽能設施每級讓房間維護費少 6%，最多少 36%；「"+RE.green.name+"」研究再打八折。","");
+T(["工程","工期","說明"],[["牆、門、家具","馬上","見第 1 節"],["指定用途",DY[1]+" 天","付 1 級造價。老闆辦公室和走道免費、馬上好"],["升到 2 級",DY[2]+" 天","造價是 1 級的 "+LC[2]+" 倍"],["升到 3 級",DY[3]+" 天","造價是 1 級的 "+LC[3]+" 倍"],["互換位置","馬上","兩間對調用途和等級，牆和桌子留在原地。每月第一次免費，再搬要付 $2,000 起，隨公司階級變高。裝修中的房間和老闆辦公室不能搬"],["取消用途","馬上","退回 "+Math.round(v("REFUND")*100)+"% 裝修費，裡面的裝飾會收進倉庫。裝修中不能取消"]]);
+w("- **升級施工時房間不能用**，坐在裡面的人會暫時沒座位，產出只剩大約三分之一。升級前的預覽會寫出幾個人沒座位、產出大約少多少。","- 沒座位的人會站在走道或空房間工作。","- 太陽能設施每級讓房間維護費少 6%，最多少 36%；「"+RE.green.name+"」研究再打八折。","");
 
-w("## 6. 佈局：房間放在哪裡","","上下左右的房間算隔壁，隔著走廊對面也算。大廳和電梯廳隔開的「南 2」和「南 3」不算。在遊戲的「辦公室 → 佈局」可以看整層的狀況。","","### 隔壁搭配","","兩種房間放在隔壁就成立。表格是兩間都 1 級的效果；兩間都 2 級是 1.25 倍，都 3 級是 1.5 倍。產出只加給坐在那兩間裡的人，單一房間最多 +15%。","");
+w("## 6. 佈局：房間放在哪裡","","共用一面牆，或隔著走道面對面的房間算隔壁。在遊戲的「辦公室 → 佈局」可以看整層的狀況。","","### 隔壁搭配","","兩種房間放在隔壁就成立。表格是兩間都 1 級的效果；兩間都 2 級是 1.25 倍，都 3 級是 1.5 倍。產出只加給坐在那兩間裡的人，單一房間最多 +15%。","");
 var LY=v("LAYS"),LO=v("LAY_OFFICE");function rn(l){return l.join()===LO.join()?"任何辦公部門":l.map(function(t){return RM[t].name;}).join("、");}
 T(["搭配","房間","隔壁","效果"],v("LAYS_KEYS").map(function(k){return [LY[k].name,rn(LY[k].a),rn(LY[k].b),v('layFx(LAYS["'+k+'"],1)')];}));
 w("第一次完成新的搭配會得到研究點數，並記進圖鑑。","","### 安靜與吵鬧","","- **比較吵**："+rn(v("LAY_LOUD"))+"。","- **需要安靜**："+rn(v("LAY_QUIET"))+"。","- 吵的放在需要安靜的旁邊：部門產出 −5%，研發實驗室的研究點數 −4%，其他房間士氣 −0.6。","","### 樓層特色","","同一層有 "+v("LAY_NEED[0]")+" 間同類房間就成立，"+v("LAY_NEED[1]")+" 間效果加倍。每層只算最多的那一類。","");
@@ -107,19 +96,20 @@ T(["地標","效果"],K(MK).map(function(k){return [MK[k].name,v('campFx(MARKS["
 
 w("## 10. 建議的建造順序","","這是依房間作用整理的建議，不是遊戲規定。","");
 T(["時期","先蓋","原因"],[
-[ST[0].name,"南 3 蓋會議室，中 3 蓋第二間辦公區","這時只有兩個空位。會議室才能接中型案子，辦公區才坐得下 6 個人"],
-[ST[1].name,"北 2 蓋辦公區，南 1 蓋茶水間，北 3 蓋研發實驗室","下一階要 14 個人，座位先夠；研究會解鎖新產品"],
-[ST[2].name,"辦公區升到 3 級，空位蓋人資室、員工餐廳、機房或攝影棚","中 2、中 3、北 2 都升到 3 級剛好 26 個座位，夠升下一階"],
+[ST[0].name,"在工作室旁邊圍一間會議室，再加放辦公桌","會議室才能接中型案子；座位夠了才請得動 6 個人"],
+[ST[1].name,"買臨街的兩塊地，蓋辦公區、茶水間和研發實驗室","下一階要 14 個人，座位先夠；研究會解鎖新產品"],
+[ST[2].name,"往北買地，蓋人資室、員工餐廳、機房或攝影棚","人多了要有人照顧，產品也需要伺服器"],
 [ST[3].name,"租二樓，蓋展示中心、記者會廳、太陽能設施","房間多了，維護費也會變重"],
 [ST[4].name+"之後","董事會會議室、資料中心；成為"+ST[5].name+"後租三樓","照顧投資人，也撐得住大量使用者"],
 [ST[6].name+"之後","全球營運中心、海外據點、中庭區的研發和創意大樓；成為"+ST[7].name+"後租四樓","海外收入會變成主力；園區大樓讓公司坐得下更多人"],
 [ST[7].name+"之後","買西區和東區，把合得來的大樓放在一起，再蓋地標","三顆星才能蓋地標"]]);
-w("**記得留一個大房間給公司博物館。** 升到最後一階「"+ST[9].name+"」一定要有它。","");
+w("**記得留一塊夠大的地方給公司博物館。** 升到最後一階「"+ST[9].name+"」一定要有它。","");
 
 w("## 11. 還沒做的加蓋內容","","下面是《未來功能設計規劃》第 9、11 章提過，但目前遊戲裡**沒有**，或只做了簡單版的部分：","");
 T(["內容","目前狀況"],[
 ["走進園區大樓看裡面","沒有。大樓只有外觀，員工名單在土地卡片上"],
-["自由擺放家具","沒有。裝飾由系統自動擺"],
+["用途需要的家具","簡單版。辦公桌、書架、飲水機、盆栽可以自己擺；其他房間的擺設會照用途自動出現，裝飾也由系統擺"],
+["房間大小和家具影響效果","沒有。目前只看等級、座位和鄰居"],
 ["走進海外據點看辦公室","簡單版。只有街景和當地日夜，不能在裡面蓋房間"],
 ["搬遷到新大樓","沒有。只能在同一棟加租樓層"]]);
 var s=o.join("\n");if(/undefined|NaN|\[object/.test(s)){var i=s.search(/undefined|NaN|\[object/);throw new Error("文件有空值："+s.slice(i-150,i+40));}

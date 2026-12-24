@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>自由建造原型（階段 1）｜白日夢想家</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/build.css">
+</head>
+<body>
+<header>
+  <b class="ttl">自由建造原型<small>階段 1・和正式遊戲的存檔分開</small></b>
+  <span class="st"><b id="bMoney">$0</b>資金</span>
+  <span class="st"><b id="bSeat">0</b>座位</span>
+  <span class="st"><b id="bStaff">0</b>員工</span>
+  <span class="gap"></span>
+  <button id="bMode" class="main"></button>
+  <button id="bTime"></button>
+</header>
+<main>
+  <section id="stage">
+    <canvas id="game"></canvas>
+    <div class="zoom"><button id="zOut" aria-label="縮小">−</button><button id="zFit">全區</button><button id="zIn" aria-label="放大">＋</button></div>
+    <div id="tip" role="status"></div>
+    <div id="toast" role="status"></div>
+  </section>
+  <aside id="side"></aside>
+</main>
+<nav id="bar" aria-label="建造工具列"></nav>
+<!-- 只借用畫圖用的檔案，不載入存檔與主程式，所以碰不到正式遊戲的進度 -->
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/office.js"></script>
+<script>var UI={init:function(){}},PANELS={},SETTINGS={},finChart;</script>
+<script src="js/pixel.js"></script>
+<script src="js/pixel-scene.js"></script>
+<script src="js/build-core.js"></script>
+<script src="js/pixel-build.js"></script>
+<script src="js/build-view.js"></script>
+</body>
+</html>

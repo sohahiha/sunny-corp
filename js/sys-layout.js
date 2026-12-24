@@ -1,13 +1,11 @@
 "use strict";
 /* ================= 擴充規則（四）：辦公室佈局 =================
    房間搭配與噪音、樓層特色、員工心願、電梯、裝飾倉庫、拆除退款、升級預覽、辦公室評級、開幕與建築事件。
-   不碰 DOM。上下左右的房間算隔壁，隔著走廊對面也算；一樓大廳和電梯廳隔開的兩間不算。 */
+   不碰 DOM。共用一面牆的房間算隔壁，隔著走道面對面也算。 */
 
 /* ---------- 哪些房間互為隔壁 ---------- */
-var LAY_BASE=[["T1","T2"],["T2","T3"],["T3","T4"],["M1","M2"],["M2","M3"],["M3","M4"],["L1","L2"],["L3","L4"],["T1","M1"],["T2","M2"],["T3","M3"],["T4","M4"],["M1","L1"],["M2","L2"],["M3","L3"],["M4","L4"]];
+/* 由目前的牆算出來（sys-space.js 的 SP.near），改過隔間就會重算 */
 var LAY_EDGE=[],LAY_NB={};
-PLOT_KEYS.forEach(function(k){LAY_NB[k]=[];});
-for(var _lf=1;_lf<FLOORS.length;_lf++)LAY_BASE.forEach(function(e){var p=_lf>1?"F"+_lf:"",a=p+e[0],b=p+e[1];LAY_EDGE.push([a,b]);LAY_NB[a].push(b);LAY_NB[b].push(a);});
 
 /* ---------- 搭配表 ----------
    a 和 b 相鄰就成立。out 有座位的那間產出、rp 研究點數、mor 士氣、bid 投標勝率、sick 生病機率、grow 新人成長、up 房間維護費、brand 每月品牌知名度 */
@@ -58,10 +56,10 @@ LAY_GRP_KEYS.forEach(function(g){LAY_GRP[g].rooms.forEach(function(t){LAY_OF[t]=
 /* rooms 是 G.rooms 這種格式。plan 為真時，施工中的房間也當成蓋好了（預覽用） */
 function layCalc(rooms,plan){
   var o={rooms:{},links:[],good:0,bad:0,rp:0,mor:0,bid:0,sick:0,grow:0,up:0,brand:0,floors:{}};
-  function ok(r){return r&&(plan||r.lv>0&&!r.build);}
+  function ok(r,k){return r&&SP.reg[k].open&&(plan||r.lv>0&&!r.build);}
   function add(k,v){if(ROOMS[rooms[k].type].office)o.rooms[k]=(o.rooms[k]||0)+v;}
   LAY_EDGE.forEach(function(e){
-    var A=rooms[e[0]],B=rooms[e[1]];if(!ok(A)||!ok(B))return;
+    var A=rooms[e[0]],B=rooms[e[1]];if(!ok(A,e[0])||!ok(B,e[1]))return;
     (LAY_PAIR[A.type+"|"+B.type]||[]).forEach(function(id){
       var L=LAYS[id],p=layPower(A.type==="boss"?B.lv:A.lv,B.type==="boss"?A.lv:B.lv);o.good++;o.links.push({a:e[0],b:e[1],id:id,p:p});
       if(L.out){add(e[0],L.out*p);add(e[1],L.out*p);}
@@ -74,7 +72,7 @@ function layCalc(rooms,plan){
   });
   Object.keys(o.rooms).forEach(function(k){o.rooms[k]=clamp(o.rooms[k],-.1,.15);});
   for(var f=1;f<FLOORS.length;f++){
-    var n={},best=null;floorKeys(f).forEach(function(k){var r=rooms[k],g=ok(r)&&LAY_OF[r.type];if(g)n[g]=(n[g]||0)+1;});
+    var n={},best=null;floorKeys(f).forEach(function(k){var r=rooms[k],g=ok(r,k)&&LAY_OF[r.type];if(g)n[g]=(n[g]||0)+1;});
     LAY_GRP_KEYS.forEach(function(g){if(n[g]&&(!best||n[g]>n[best]))best=g;});if(!best)continue;
     var lv=n[best]>=LAY_NEED[1]?2:n[best]>=LAY_NEED[0]?1:0,Q=LAY_GRP[best];o.floors[f]={g:best,n:n[best],lv:lv};
     if(lv)["rp","mor","bid","brand"].forEach(function(x){if(Q[x])o[x]+=Q[x]*lv;});
@@ -132,13 +130,12 @@ function offFx(){var o=officeScore();return [["舒適",o.com,"士氣 +"+Math.min
 
 /* ---------- 拆除退款、裝飾倉庫、搬動費 ---------- */
 var REFUND=.3;
-function demolishRefund(k){var r=G.rooms[k],s=0;if(!r||r.type==="boss")return 0;for(var i=1;i<=r.lv;i++)s+=roomCost(r.type,i);return Math.round(s*REFUND/100)*100;}
+function demolishRefund(k){var r=G.rooms[k],s=0;if(!r||r.type==="boss")return 0;for(var i=r.type==="open"?2:1;i<=r.lv;i++)s+=roomCost(r.type,i);return Math.round(s*REFUND/100)*100;}
 function storeAdd(id,n){G.store[id]=(G.store[id]||0)+(n||1);}
 function storeCount(){return sum(Object.keys(G.store),function(k){return G.store[k];});}
 demolishRoom=function(k){
-  var r=G.rooms[k];if(!r||r.type==="boss"||r.build)return;
-  addMoney(demolishRefund(k),"build");(G.decor[k]||[]).forEach(function(d){if(DECO[d.id])storeAdd(d.id);});
-  delete G.rooms[k];delete G.decor[k];assignSeats();
+  var r=G.rooms[k];if(!r||r.build)return;
+  SP.drop(k);SP.auto();assignSeats();
 };
 var _lAddDeco=addDeco;addDeco=function(k,id){
   if(!(G.store[id]>0))return _lAddDeco(k,id);
@@ -160,12 +157,11 @@ var _lSwapRooms=swapRooms;swapRooms=function(a,b){
 
 /* ---------- 升級預覽：實際排一次座位，再還原 ---------- */
 function upImpact(k){
-  var r=G.rooms[k];if(!r||r.type==="boss"||r.build||r.lv>=3)return null;
+  var r=G.rooms[k];if(!r||r.type==="boss"||r.type==="open"||r.build||r.lv>=3)return null;
   function out(){return sum(G.staff,function(s){return away(s)||s.sick>0||s.train>0?0:staffRate(s);});}
   function none(){return seatedStaff().filter(function(s){return !s.seat;});}
   var o={to:r.lv+1,days:ROOM_DAYS[r.lv+1],cost:roomCost(r.type,r.lv+1),here:seatedIn(k).length,office:!!ROOMS[r.type].office};
   o.up0=ROOMS[r.type].up*(1+.7*(r.lv-1))*upkeepMult();o.up1=ROOMS[r.type].up*(1+.7*r.lv)*upkeepMult();
-  if(o.office){o.s0=seatCount(k,r.lv);o.s1=seatCount(k,o.to);}
   memoClear();var a=out(),n0=none().length;r.build={to:o.to,left:1,total:1};assignSeats();var b=out(),l=none();o.lost=Math.max(0,l.length-n0);o.names=l.slice(0,4).map(function(s){return s.name;});
   r.build=null;assignSeats();o.drop=a>0?clamp(1-b/a,0,1):0;return o;
 }

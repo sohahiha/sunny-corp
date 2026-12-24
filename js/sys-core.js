@@ -51,7 +51,7 @@ function migrate(o){
   o.staff.concat(o.cands).forEach(function(s){fillStaff(s);});
   o.cands=o.cands.filter(function(s){return ROLES[s.role];});
   o.products=o.products.filter(function(p){return CATS[p.cat];});o.products.forEach(fillProduct);
-  Object.keys(o.rooms).forEach(function(k){if(!PLOTS[k]||!ROOMS[o.rooms[k].type])delete o.rooms[k];});
+  Object.keys(o.rooms).forEach(function(k){var r=o.rooms[k];if(!r||typeof r!=="object"||!Object.prototype.hasOwnProperty.call(ROOMS,r.type))delete o.rooms[k];});
   (o.rivals||(o.rivals=[])).forEach(function(r,i){var b=RIVALS.filter(function(x){return x.name===r.name;})[0]||RIVALS[i%RIVALS.length];CAT_KEYS.forEach(function(c){if(typeof r.str[c]!=="number")r.str[c]=Math.min(9.4,(b.str[c]||5)+.38*(o.year-1));});fillRival(r);});
   if(o.trend&&(!CATS[o.trend.hot]||!CATS[o.trend.cold]))o.trend=null;
   if(from<2){
@@ -65,19 +65,17 @@ function migrate(o){
 }
 
 /* ================= 樓層 =================
-   每一層的格局跟一樓相同，鍵值為 F2T1 這種格式；L2 在二樓以上是一般小房間。 */
+   每一層的隔間各自蓋，房間屬於哪一層記在 PLOTS[k].floor（sys-space.js 依實際的牆產生） */
 var FLOORS=[null,{stage:0,cost:0},{stage:3,cost:900000},{stage:5,cost:3200000},{stage:7,cost:9000000}];
-(function(){
-  for(var f=2;f<FLOORS.length;f++)PLOT_BASE.forEach(function(b){var q=Object.assign({},PLOTS[b]),k="F"+f+b;q.floor=f;q.stage=FLOORS[f].stage;delete q.fixed;PLOTS[k]=q;PLOT_KEYS.push(k);});
-})();
 function floorOf(k){return PLOTS[k].floor||1;}
-function floorKeys(f){return f<=1?PLOT_BASE:PLOT_KEYS.filter(function(k){return PLOTS[k].floor===f;});}
-function plotOpen(k){var P=PLOTS[k];return (P.floor||1)<=(G.floors||1)&&P.stage<=G.stage;}
-rentedPlots=function(){return PLOT_KEYS.filter(plotOpen);};
+function floorKeys(f){return SP.keys[f]||[];}
+function plotOpen(k){return !!PLOTS[k];}
+/* 可以指定用途的房間：走道不算 */
+function rentedPlots(){return PLOT_KEYS.filter(function(k){return !SP.reg[k].hall;});}
 function floorBlock(){var f=G.floors+1,F=FLOORS[f];if(!F)return "整棟都租下來了";if(G.stage<F.stage)return "要先成為"+STAGES[F.stage].name;if(G.money<F.cost)return "資金不足，需要 "+fmtMoney(F.cost);return "";}
 function rentFloor(){var e=floorBlock();if(e)return e;G.floors++;addMoney(-FLOORS[G.floors].cost,"build");chron("租下 "+G.floors+" 樓，辦公室變大了","stage");HOOK.log("租下 "+G.floors+" 樓！可以在新樓層蓋房間了","good");HOOK.sfx("build");memoClear();return "";}
 function floorRent(){return G.floors>1?Math.round(rentNow()*.35*(G.floors-1)):0;}
-roomsOf=function(type){return memo("r:"+type,function(){return PLOT_KEYS.filter(function(k){var r=G.rooms[k];return r&&r.lv>0&&!r.build&&r.type===type;});});};
+roomsOf=function(type){return memo("r:"+type,function(){return PLOT_KEYS.filter(function(k){var r=roomReady(k);return r&&r.type===type;});});};
 roomLvSum=function(type){
   var t=G.day*24+(G.clock/60|0);if(t!==memoT){MEMO.clear();RLV.clear();memoT=t;}
   var v=RLV.get(type);if(v===undefined){v=sum(roomsOf(type),function(k){return G.rooms[k].lv;});RLV.set(type,v);}return v;
@@ -91,7 +89,7 @@ function seatedStaff(){return G.staff.filter(function(s){return !s.remote&&!s.si
 assignSeats=function(){
   memoClear();
   var free={},used={};
-  PLOT_KEYS.forEach(function(k){var r=G.rooms[k];if(r&&r.lv>0&&!r.build&&ROOMS[r.type].office){free[k]=seatCount(k,r.lv);used[k]=0;}});
+  PLOT_KEYS.forEach(function(k){var r=roomReady(k);if(r&&ROOMS[r.type].office){free[k]=seatCount(k);used[k]=0;}});
   var keys=Object.keys(free).sort(function(a,b){return (ROOMS[G.rooms[b].type].bonus||0)-(ROOMS[G.rooms[a].type].bonus||0);});
   G.staff.forEach(function(s){s.seat=null;});
   seatedStaff().sort(function(a,b){return b.skill-a.skill;}).forEach(function(s){
@@ -269,10 +267,10 @@ function removeDeco(k,i){var l=G.decor[k];if(!l||!l[i])return;addMoney(Math.roun
 function setTheme(id){if(G.theme===id)return "";var T=THEMES[id];if(G.money<T.cost)return "資金不足";addMoney(-T.cost,"build");G.theme=id;memoClear();return "";}
 /* 換房間：兩間大小類型相同就能互換位置 */
 function swapRooms(a,b){
-  var A=G.rooms[a],B=G.rooms[b];if(!A&&!B)return "";if(!plotOpen(a)||!plotOpen(b))return "還沒租下";if(A&&A.type==="boss"||B&&B.type==="boss"||PLOTS[a].fixed||PLOTS[b].fixed)return "老闆辦公室不能搬";
-  if((A&&A.build)||(B&&B.build))return "裝修中不能搬";if(A&&ROOMS[A.type].big&&!isBigPlot(b)||B&&ROOMS[B.type].big&&!isBigPlot(a))return "空間太小放不下";
+  var A=G.rooms[a],B=G.rooms[b];if(!A&&!B)return "";if(!plotOpen(a)||!plotOpen(b))return "找不到這間房間";if(SP.reg[a].hall||SP.reg[b].hall)return "走道不能搬";
+  if((A&&A.build)||(B&&B.build))return "裝修中不能搬";if(A&&roomFit(b,A.type)||B&&roomFit(a,B.type))return "空間太小放不下";if(A&&!ROOMS[A.type].office&&SP.reg[b].desks||B&&!ROOMS[B.type].office&&SP.reg[a].desks)return "裡面有辦公桌，先搬走";
   var c=Math.round(2000*(1+G.stage*.6)/100)*100;if(G.money<c)return "資金不足，搬家要 "+fmtMoney(c);addMoney(-c,"build");
-  if(B)G.rooms[a]=B;else delete G.rooms[a];if(A)G.rooms[b]=A;else delete G.rooms[b];var da=G.decor[a],db=G.decor[b];delete G.decor[a];delete G.decor[b];if(da)G.decor[b]=da;if(db)G.decor[a]=db;assignSeats();return "";
+  if(B)G.rooms[a]=B;else delete G.rooms[a];if(A)G.rooms[b]=A;else delete G.rooms[b];var da=G.decor[a],db=G.decor[b];delete G.decor[a];delete G.decor[b];if(da)G.decor[b]=da;if(db)G.decor[a]=db;SP.auto();assignSeats();return "";
 }
 
 /* ================= 客戶 ================= */

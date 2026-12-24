@@ -57,28 +57,6 @@ PX.FURN2={
   gops:function(q){q.add(PX.extra("screen"),q.mx,q.R.y+72);var w=Math.round((q.R.w-70)/2)*2;for(var j=0;j<2;j++){q.add(PX.longTable(w,16),q.mx,q.R.y+112+j*44);for(var i=0;i<5;i++)q.add(PX.seat("blue",1),q.mx-w/2+w*(i+.5)/5,q.R.y+132+j*44);}}
 };
 /* 新房間家具、玩家擺的裝飾、節慶布置：和人物一起依前後順序畫 */
-PX.plusProps=function(add){
-  floorKeys(curFloor()).forEach(function(k){
-    var r=G.rooms[k];if(!r||PX.locked(k))return;var R=PX.roomRect(k),a=PX.area(k),q={add:add,R:R,x1:R.x+R.w,b:a.bot,mx:R.x+R.w/2,lv:r.build&&r.lv===0?1:r.lv};
-    if(PX.FURN2[r.type])PX.FURN2[r.type](q);
-    var P=[[q.x1-46,q.b-4],[R.x+58,q.b-4],[q.mx,q.b-2],[R.x+44,R.y+48],[q.x1-52,R.y+48],[q.mx+R.w*.22,q.b-2]];
-    (G.decor[k]||[]).forEach(function(d,i){var D=DECO[d.id],w=P[i%P.length];if(D)add(PX.decoSprite(D.s),w[0],w[1]);});
-  });
-  var L=PX.roomRect("lobby");
-  if(curFloor()===1&&G.month===12)add(PX.extra("xmas"),L.x+146,L.y+62);
-  if(curFloor()===1&&G.month<=2)add(PX.extra("lantern"),L.x+146,L.y+44);
-};
-PX.plusFloor=function(c,p,wall){
-  var B=PX.PAL;
-  floorKeys(curFloor()).forEach(function(k){
-    var r=G.rooms[k];if(!r||PX.locked(k))return;var R=PX.roomRect(k);
-    if(r.type==="nursery")PX.roundRug(p,R.x+R.w*.4,R.y+R.h*.62,48,20,[B.pink[1],B.gold[1]]);
-    if(r.type==="library"||r.type==="museum")PX.rug(p,R.x+R.w/2-60,R.y+R.h-62,120,46,[B.gold[2],B.red[0],B.red[1]]);
-    if(r.type==="classroom")wall(PX.item("white"),R.x+R.w/2-42,R.y-16);
-    if(r.type==="museum"||r.type==="board"){wall(PX.item("paint"),R.x+R.w/2-15,R.y-7);wall(PX.item("frame"),R.x+R.w/2+40,R.y-7);wall(PX.item("frame"),R.x+R.w/2-60,R.y-7);}
-  });
-};
-
 /* ---------- 樓層、主題、四季 ---------- */
 PX.SEASONS={
   spring:{grass:["#a9d67c","#8cc462","#76b150","#5f9b45","#447a38"],leaf:["#c9e59a","#93cc68","#6cb755","#4c9746","#326f3b"]},
@@ -92,16 +70,9 @@ PX.beforeStatic=function(){
   var s=PX.seasonOf(),T=THEMES[G.theme];PX.WALLC.hall=T&&T.hall||PX.hall0;
   if(PX.season!==s){PX.season=s;PX.SC.grass=PX.SEASONS[s].grass;PX.leafPal=PX.SEASONS[s].leaf;["prop_tree","prop_tree2","prop_bush","prop_hedge"].forEach(function(k){delete PX.cache[k];});}
 };
-var _staticKey=staticKey;
-staticKey=function(){return _staticKey()+"|"+G.name+G.color+"|"+curFloor()+"|"+G.floors+"|"+G.theme+"|"+PX.seasonOf()+(G.month===12?"x":G.month<=2?"l":"")+"|"+floorKeys(curFloor()).map(function(k){return (G.decor[k]||[]).map(function(d){return d.id;}).join(".");}).join(",");};
-/* 二樓以上：窗外的地面加一層薄霧，看得出來在高處 */
-var _outdoor=PX.outdoor;
-PX.outdoor=function(c,p){_outdoor(c,p);if(curFloor()>1){c.fillStyle="rgba(217,235,247,"+(.3+curFloor()*.1)+")";c.fillRect(-PX.M,-PX.M,WORLD_W+PX.M*2,WORLD_H+PX.M*2);}};
-/* 切換樓層：上班時間直接出現在座位上，不用全部重新走進來 */
 UI.floor=1;
 UI.setFloor=function(f){
-  UI.floor=clamp(f,1,G.floors||1);OFF.people=[];OFF.sel=null;OFF.selP=null;OFF.pathCache={};OFF.staticKey="";syncStaffAgents();
-  var end=HOURS[G.policy.hours].end;if(G.dow<5&&G.clock>WORK_START+15&&G.clock<end)OFF.people.forEach(function(p){if(p.kind!=="staff")return;var s=findStaff(p.sid),q=s&&present(s)&&(seatPos(s)||lobbyPoint());if(q){p.x=q.x*TS;p.y=q.y*TS;p.hidden=false;p.state="work";p.path=[];}});
+  UI.floor=clamp(f,1,G.floors||1);OFF.sel=null;OFF.selP=null;PX.hover=null;OFF.seatAll=true;
   if(UI.floorBar)UI.floorBar();
 };
 
@@ -112,7 +83,7 @@ PX.weather=function(c,dt){
   var w=G.wx,snow=PX.season==="winter"&&w==="cold",rain=w==="rain"||w==="storm";if(!rain&&!snow&&w!=="wind"){PX.drops=[];return;}
   var n=w==="storm"?150:w==="wind"?16:90,z=CAM.z,x0=CAM.x-VIEW.w/2/z,y0=CAM.y-VIEW.h/2/z,W=VIEW.w/z,H=VIEW.h/z,r=PX.wrng||(PX.wrng=PX.rng(99));
   while(PX.drops.length<n)PX.drops.push([r(),r(),.6+r()*.6]);PX.drops.length=n;
-  c.save();c.beginPath();c.rect(x0,y0,W,H);if(!UI.campus)c.rect(30,30,1412,965);c.clip("evenodd");
+  c.save();if(UI.campus){c.beginPath();c.rect(x0,y0,W,H);c.clip();}else c.clip(PX.sky(),"evenodd");
   c.fillStyle=snow?"#ffffff":w==="wind"?PX.PAL.orange[1]:"rgba(91,159,216,.75)";
   PX.drops.forEach(function(d){if(!G.paused){d[1]+=dt*d[2]*(snow?.12:w==="wind"?.05:1.1);d[0]+=dt*(snow?.02:w==="wind"?.16:.06);}if(d[1]>1){d[1]=0;d[0]=r();}if(d[0]>1)d[0]-=1;var x=Math.round(x0+d[0]*W),y=Math.round(y0+d[1]*H);if(snow)c.fillRect(x,y,3,3);else if(w==="wind")c.fillRect(x,y,5,3);else c.fillRect(x,y,2,10);});
   c.restore();

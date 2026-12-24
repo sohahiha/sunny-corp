@@ -157,7 +157,7 @@ newGame=function(opt){
     var st=opt.style;if(st==="design")G.bdim.like+=8;if(st==="sales")charAdd("client",15);if(st==="serial")charAdd("mentor",20);if(st==="star"){G.bdim.like+=6;G.fans=8000;}if(st==="exco")excoStart();
     if(opt.legacy){var L=Math.min(5,opt.legacy.n||0);G.legacy=L;if(L){G.money+=8000*L;G.rep=clamp(G.rep+L,0,100);G.bdim.trust+=L*2;if(L>=2)G.research.done[G.research.done.agile?"qa":"agile"]=true;if(L>=4)G.research.done.design=true;chron("第 "+(L+1)+" 次創業，帶著上一代的經驗","stage");}}
     if(S)applyScenario(S);
-    if(opt.sand&&G.mode==="sandbox"){var q=opt.sand;if(q.money)G.money=q.money;if(q.stage){G.stage=clamp(q.stage,0,STAGES.length-1);G.floors=G.stage>=7?4:G.stage>=5?3:G.stage>=3?2:1;G.loanMax=STAGES[G.stage].loan;G.rep=clamp(20+G.stage*9,0,90);G.brand=clamp(10+G.stage*9,0,90);if(G.stage>=4)initStock();}if(q.tech)RES_KEYS.forEach(function(k){if(!RESEARCH[k].spec)G.research.done[k]=true;});if(q.era)G.era.i=clamp(q.era,0,ERAS.length-1);if(q.econ&&ECON[q.econ])G.econ.k=q.econ;refreshCands();}
+    if(opt.sand&&G.mode==="sandbox"){var q=opt.sand;if(q.money)G.money=q.money;if(q.stage){G.stage=clamp(q.stage,0,STAGES.length-1);SP.gift();G.floors=G.stage>=7?4:G.stage>=5?3:G.stage>=3?2:1;G.loanMax=STAGES[G.stage].loan;G.rep=clamp(20+G.stage*9,0,90);G.brand=clamp(10+G.stage*9,0,90);if(G.stage>=4)initStock();}if(q.tech)RES_KEYS.forEach(function(k){if(!RESEARCH[k].spec)G.research.done[k]=true;});if(q.era)G.era.i=clamp(q.era,0,ERAS.length-1);if(q.econ&&ECON[q.econ])G.econ.k=q.econ;refreshCands();}
     chron("「"+G.name+"」成立，"+G.staff.map(function(s){return s.name;}).join("、")+"一起出發","stage");
     seedCands();makeYearGoals();assignSeats();memoClear();
   return G;
@@ -183,9 +183,10 @@ function applyScenario(S){
   (q.res||[]).forEach(function(k){G.research.done[k]=true;});
   if(q.stage){G.stage=q.stage;G.loanMax=STAGES[q.stage].loan;}if(q.money!=null)G.money=q.money;if(q.rep!=null)G.rep=q.rep;if(q.brand!=null)G.brand=q.brand;if(q.trust!=null)G.bdim.trust=q.trust;if(q.equity)G.equity=q.equity;if(q.econ){G.econ.k=q.econ;G.econ.left=q.econ==="crisis"?300:400;}if(q.era!=null)G.era.i=q.era;if(q.cap)G.flags.cap=q.cap;if(q.noOT)G.flags.noOT=1;if(q.minPerk){G.flags.minPerk=q.minPerk;G.policy.perks=q.minPerk;}if(q.global)G.flags.world=1;if(q.homeCut)G.homeCut=q.homeCut;
   if(q.skill)G.staff.forEach(function(s){s.skill=clamp(s.skill+q.skill,1,95);s.pot=clamp(Math.max(s.pot,s.skill+10),s.skill,98);});
-  if(q.stage>=1)G.rooms.M3={type:"open",lv:1,build:null};if(q.stage>=2){G.rooms.T2={type:"dev",lv:1,build:null};G.rooms.T3={type:"studio",lv:1,build:null};G.rooms.L3={type:"meeting",lv:1,build:null};G.rooms.L1={type:"lab",lv:1,build:null};G.rooms.M4={type:"open",lv:2,build:null};}
+  // 一開始就有規模的公司，租的是現成的辦公大樓
+  if(q.stage>=1)SP.lease(q.stage>=2?{M2:["open",1],L2:["boss",1],M3:["open",1],T2:["dev",1],T3:["studio",1],L3:["meeting",1],L1:["lab",1],M4:["open",2]}:{M2:["open",1],L2:["boss",1],M3:["open",1]});
   var want=q.staff||0,mix=["eng","des","eng","sal","mkt","sup"],i=0;while(G.staff.length<want){var s=newStaff(mix[i++%mix.length],q.old?irand(38,52):irand(36,56),{age:q.old?irand(38,52):irand(24,36)});s.mor=72;if(q.old)s.pot=Math.min(s.pot,s.skill+8);G.staff.push(s);}
-  if(q.failed||q.debt||q.global||S.id==="hwdream"){var L={id:G.nextPid++,name:q.failed?"泡泡圈":q.debt?"老管家":S.id==="hwdream"?"晴光音箱":"小光筆記",cat:S.id==="hwdream"?"hw":"tool",aud:"work",size:1,score:q.failed?3.8:6.2,users:q.failed?300:4000,fresh:q.debt?35:75,launched:-200,rev:0,revM:0,hype:0,updates:2,status:"live",peak:5000,quality:50};fillProduct(L);if(q.debt)L.debt=70;G.products.push(L);G.stats.products=1;}
+  if(q.failed||q.debt||q.global||S.id==="hwdream"){var L={id:G.nextPid++,name:q.failed?"泡泡圈":q.debt?"老管家":S.id==="hwdream"?"白日夢音箱":"小光筆記",cat:S.id==="hwdream"?"hw":"tool",aud:"work",size:1,score:q.failed?3.8:6.2,users:q.failed?300:4000,fresh:q.debt?35:75,launched:-200,rev:0,revM:0,hype:0,updates:2,status:"live",peak:5000,quality:50};fillProduct(L);if(q.debt)L.debt=70;G.products.push(L);G.stats.products=1;}
   if(q.rivalAi)G.rivals.forEach(function(r){r.str.ai=Math.max(r.str.ai,6.6);});
   if(q.inv)for(i=0;i<q.inv;i++)addInvestor(.25,i?"short":"growth");
   G.flags.angel=q.inv?1:G.flags.angel;chron("劇本「"+S.name+"」："+S.d,"stage");refreshCands();assignSeats();
@@ -258,7 +259,7 @@ function extMonthPre(){
   monthClients();monthWorld();monthSubs();monthSupply();
   var pat=Math.round(patentIncome());if(pat)addMoney(pat,"license");
   var pc=progCost();if(pc)addMoney(-pc,"perks");var fr=floorRent();if(fr)addMoney(-fr,"rent");
-  if(G.stage>=2){var f=G.fin.cur,pf=0;Object.keys(f).forEach(function(k){if(["invest","build","stage","ma","div","site"].indexOf(k)<0)pf+=f[k];});pf-=monthlyWages()+rentNow()+upkeepMonthly()+perksMonthly();if(pf>0)addMoney(-Math.round(pf*taxRate()),"tax");}
+  if(G.stage>=2){var f=G.fin.cur,pf=0;Object.keys(f).forEach(function(k){if(["invest","build","land","stage","ma","div","site"].indexOf(k)<0)pf+=f[k];});pf-=monthlyWages()+rentNow()+upkeepMonthly()+perksMonthly();if(pf>0)addMoney(-Math.round(pf*taxRate()),"tax");}
 }
 function extMonth(inc,exp){
   G.exp3.push(Math.round(inc-exp));if(G.exp3.length>3)G.exp3.shift();G.stats.profit=(G.stats.profit||0)+Math.round(inc-exp);
@@ -284,7 +285,7 @@ function readCode(code){
 }
 /* 公司名片：別人匯入後可以參觀、比較 */
 function companyCard(){return {v:1,name:G.name,color:G.color,year:G.year,month:G.month,stage:G.stage,mode:G.mode,diff:G.diff,staff:G.staff.length,val:Math.round(valuation()),users:Math.round(totalUsers()),best:G.stats.bestScore,score:finalScore(),mor:Math.round(avgMorale()),countries:countryCount(),posi:G.posi,ach:Object.keys(G.ach).length,seed:G.seed||0,
-  products:liveProducts().slice(0,6).map(function(p){return [p.name,p.cat,p.score,Math.round(p.users)];}),rooms:PLOT_BASE.map(function(k){return G.rooms[k]?[k,G.rooms[k].type,G.rooms[k].lv]:null;}).filter(Boolean),end:G.over||""};}
+  products:liveProducts().slice(0,6).map(function(p){return [p.name,p.cat,p.score,Math.round(p.users)];}),rooms:floorKeys(1).map(function(k){var P=PLOTS[k];return G.rooms[k]?[k,G.rooms[k].type,G.rooms[k].lv,P.x,P.y,P.w,P.h]:null;}).filter(Boolean),end:G.over||""};}
 /* 本週挑戰：同一週每個人拿到同樣的種子與規則 */
 function weekInfo(t){
   var d=new Date(t||Date.now()),day=(d.getDay()+6)%7,mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-day),w=Math.round(Date.UTC(mon.getFullYear(),mon.getMonth(),mon.getDate())/6048e5),L=[{k:"cash",n:"帳上現金最多",f:function(){return Math.round(G.money-G.loan);}},{k:"prod",n:"產品最高評分",f:function(){return Math.round(G.stats.bestScore*10)*1000+Math.min(999,Math.round(G.brand*10));}},{k:"happy",n:"員工最幸福",f:function(){return Math.round(avgMorale()*G.staff.length);}},{k:"val",n:"公司估值最高",f:function(){return Math.round(valuation());}},{k:"client",n:"完成最多外包案",f:function(){return G.stats.contracts*100+Math.round(G.rep);}}];
@@ -295,7 +296,7 @@ function weekInfo(t){
 var MOD_TPL={sunnymod:1,name:"我的模組",author:"你的名字",desc:"一句話介紹",products:[{id:"pet",name:"寵物科技",like:"tool",base:12000,arpu:0.09,pts:1.1,decay:0.2,desc:"會講話的項圈"}],clients:["貓咪旅館","夜市聯盟"],techs:[{id:"petlab",name:"寵物行為學",cost:180,need:["agile"],desc:"讓毛小孩聽得懂"}],rivals:[{name:"喵星集團",color:"#c98a6a",val:3000000,best:["game","social"]}],events:[{title:"辦公室來了一隻貓",text:"牠直接睡在鍵盤上。",choices:[{t:"收編",msg:"全公司都很開心",mor:6},{t:"送去收容所",msg:"大家有點難過",mor:-4}]}],mode:{revenue:1,cost:1}};
 function modCheck(m){
   var e=[];function str(v,n,max){if(typeof v!=="string"||!v.trim()||v.length>max){e.push(n+" 要是 1～"+max+" 個字");return false;}return true;}function num(v,n,a,b){if(typeof v!=="number"||!isFinite(v)||v<a||v>b){e.push(n+" 要在 "+a+"～"+b+" 之間");return false;}return true;}
-  if(!m||typeof m!=="object"||m.sunnymod!==1)return ["這不是晴光小公司的模組（缺少 \"sunnymod\": 1）"];
+  if(!m||typeof m!=="object"||m.sunnymod!==1)return ["這不是白日夢想家的模組（缺少 \"sunnymod\": 1）"];
   str(m.name,"模組名稱",20);if(JSON.stringify(m).length>40000)e.push("模組太大（上限 40,000 字）");
   function arr(k,max){if(m[k]==null)return [];if(!Array.isArray(m[k])||m[k].length>max){e.push(k+" 最多 "+max+" 筆");return [];}return m[k];}
   function id(v,n){if(!/^[a-z][a-z0-9]{1,11}$/.test(v||"")){e.push(n+" 的 id 要是 2～12 個小寫英數字");return false;}return true;}

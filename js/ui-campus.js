@@ -261,7 +261,7 @@ var _uAdvRow=advRow;advRow=function(a){return a.view?_uAdvRow(a).replace('data-v
 var _uAdvGo=ACT.advGo;ACT.advGo=function(t){if(t.indexOf(":")>0)ACT.sv(t);else _uAdvGo(t);};
 var _uChips=staffChips;staffChips=function(s){return s.camp&&G.camp.b[s.camp]?_uChips(s).replace('<span class="st-chip sus">沒座位</span>','<span class="st-chip young">'+campName(s.camp)+'</span>'):_uChips(s);};
 var _uStaffCard=staffCard;staffCard=function(s){
-  var h=_uStaffCard(s);if(s.camp&&G.camp.b[s.camp])h=h.replace("沒有座位（在大廳）","園區・"+campName(s.camp));
+  var h=_uStaffCard(s);if(s.camp&&G.camp.b[s.camp])h=h.replace("座位：沒有座位","座位：園區・"+campName(s.camp));
   var tw=LOT_KEYS.filter(campSeats);if(!tw.length)return h;
   return h+'<div class="card insp"><div class="frow"><span>園區大樓</span>'+sel("campSend",[[s.id+":","不在園區大樓"]].concat(tw.map(function(k){return [s.id+":"+k,campName(k)+" "+k+"（"+campStaff(k).length+"/"+campSeats(k)+"）"];})),s.id+":"+(s.camp||""),"園區大樓")+'</div></div>';
 };

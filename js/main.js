@@ -48,12 +48,12 @@ function frame(ts){
 function boot(){
   UI.init();initCanvas();
   // 背景先放一間示範公司，主選單後面才不會空空的
-  newGame({name:"晴光",color:"sun",style:"tech",diff:"normal",seed:20261221});
+  newGame({name:"白日夢想家",color:"sun",style:"tech",diff:"normal",seed:20261221});
   G.started=false;G.demo=true;G.clock=600;G.log=[];G.dow=1;
-  G.rooms.M3={type:"dev",lv:2,build:null};G.rooms.L3={type:"meeting",lv:1,build:null};G.rooms.M2.lv=2;
+  SP.lease({M2:["open",2],L2:["boss",1],M3:["dev",2],L3:["meeting",1]});
   for(var i=0;i<6;i++)G.staff.push(newStaff(pick(ROLE_BASE),irand(35,60)));
-  assignSeats();
-  setTicker("歡迎來到晴光小公司！");UI.hud();
+  assignSeats();fitCamera();
+  setTicker("歡迎來到白日夢想家！");UI.hud();
   $("importFile").onchange=function(e){
     var f=e.target.files[0];if(!f)return;
     var r=new FileReader();

@@ -6,26 +6,16 @@ var HOOK={log:function(){},toast:function(){},sfx:function(){},ach:function(){}}
 
 /* ---------- 房間與座位 ---------- */
 function plotOf(k){return PLOTS[k];}
-function roomAt(k){return G.rooms[k]||null;}
-function roomReady(k){var r=G.rooms[k];return r&&r.lv>0&&!r.build?r:null;}
-function rentedPlots(){return PLOT_KEYS.filter(function(k){return PLOTS[k].stage<=G.stage;});}
+/* 裝修好、門走得到、大小也夠，才能用（SP 在 sys-space.js） */
+function roomReady(k){var r=G.rooms[k],R;return r&&r.lv>0&&!r.build&&(R=SP.reg[k])&&R.open&&(R.t===r.type?R.ok:SP.on(k))?r:null;}
 function roomsOf(type){return PLOT_KEYS.filter(function(k){var r=roomReady(k);return r&&r.type===type;});}
 function roomLvSum(type){return sum(roomsOf(type),function(k){return G.rooms[k].lv;});}
-function isBigPlot(k){return PLOTS[k].h>=8;}
-/* 辦公桌位置（格座標，椅子中心）。每張桌子 2 格寬、每排 3 格高 */
-function seatSlots(k){
-  var P=PLOTS[k],iw=P.w-2,ih=P.h-2,cols=Math.floor((iw-1)/2),rows=Math.floor(ih/3),out=[];
-  var ox=P.x+1+(iw-(cols*2-1))/2,oy=P.y+1+(ih-rows*3)/2;
-  for(var r=0;r<rows;r++)for(var c=0;c<cols;c++)out.push({x:ox+c*2+.5,y:oy+r*3+1.75,dx:ox+c*2+.5,dy:oy+r*3+.75});
-  return out;
-}
-var SEAT_FRAC=[0,.5,.75,1];
-function seatCount(k,lv){var n=seatSlots(k).length;return Math.ceil(n*SEAT_FRAC[lv||0]);}
-function totalSeats(){return sum(PLOT_KEYS,function(k){var r=roomReady(k);return r&&ROOMS[r.type].office?seatCount(k,r.lv):0;});}
+/* 座位就是房間裡走得到的辦公桌，數量看玩家放了幾張（seatSlots、seatCount 在 sys-space.js） */
+function totalSeats(){return sum(PLOT_KEYS,function(k){var r=roomReady(k);return r&&ROOMS[r.type].office?seatCount(k):0;});}
 /* 依專屬部門優先、能力高者優先排座位 */
 function assignSeats(){
   var free={};
-  PLOT_KEYS.forEach(function(k){var r=roomReady(k);if(r&&ROOMS[r.type].office)free[k]=seatCount(k,r.lv);});
+  PLOT_KEYS.forEach(function(k){var r=roomReady(k);if(r&&ROOMS[r.type].office)free[k]=seatCount(k);});
   var used={};Object.keys(free).forEach(function(k){used[k]=[];});
   var list=G.staff.slice().sort(function(a,b){return b.skill-a.skill;});
   list.forEach(function(s){s.seat=null;});
@@ -107,7 +97,7 @@ function newGame(opt){
   srand(opt.seed||Date.now());
   var st=START_STYLES[opt.style]||START_STYLES.tech,df=DIFFS[opt.diff]||DIFFS.normal;
   G={v:1,started:true,demo:false,over:false,paused:false,speed:1,sound:true,
-    name:opt.name||"晴光",color:(BRAND_COLORS.filter(function(b){return b.id===opt.color;})[0]||BRAND_COLORS[0]).c,style:opt.style,diff:opt.diff,
+    name:opt.name||"白日夢想家",color:(BRAND_COLORS.filter(function(b){return b.id===opt.color;})[0]||BRAND_COLORS[0]).c,style:opt.style,diff:opt.diff,
     day:0,dow:0,dom:1,month:1,year:1,clock:DAY_START,
     money:df.money+(st.money||0),loan:0,loanMax:0,equity:1,rep:st.rep||8,brand:st.brand||3,
     stage:0,rooms:{},staff:[],nextId:1,cands:[],policy:{hours:0,perks:1},
@@ -118,8 +108,7 @@ function newGame(opt){
     debtMonths:0,flags:{},evCool:{},ticketsY:0,supToday:0,supUsed:0,idle:{tech:0,des:0,mkt:0},idleY:{tech:0,des:0},buzz:0,tutorial:0,lastReport:null,
     rev3:[]};
   fillDefaults(G,stateDefaults());          // 擴充系統的欄位（sys-core.js）
-  G.rooms.M2={type:"open",lv:1,build:null};
-  G.rooms.L2={type:"boss",lv:1,build:null};
+  startOffice();                            // 10×8 的地，中間一間小工作室（sys-space.js）
   st.team.forEach(function(role,i){var s=newStaff(role,st.skill[i],{age:irand(24,31)});s.mor=80;s.wage=Math.round(fairWage(s.skill)*.9/50)*50;G.staff.push(s);});
   G.rivals=RIVALS.map(function(r){var o={name:r.name,color:r.color,val:r.val*rand(.85,1.15),grow:r.grow,str:{}};
     CAT_KEYS.forEach(function(c){o.str[c]=(r.str[c]||5)+df.rival+rand(-.25,.25);});return o;});
@@ -132,7 +121,7 @@ function newGame(opt){
 }
 
 /* ---------- 金錢 ---------- */
-var FIN_NAMES={contract:"外包案收入",product:"產品收入",invest:"投資款",wage:"員工薪水",rent:"房租",upkeep:"房間維護",perks:"員工福利",
+var FIN_NAMES={contract:"外包案收入",product:"產品收入",invest:"投資款",wage:"員工薪水",rent:"土地租金",upkeep:"房間維護",land:"買地",perks:"員工福利",
   cloud:"雲端主機",hire:"招募與資遣",build:"裝修工程",mkt:"行銷活動",interest:"貸款利息",train:"員工培訓",event:"其他",stage:"公司升級",
   overseas:"海外收入",license:"授權與專利收入",sub:"子公司",site:"據點與海外營運",tax:"稅金",supply:"供應鏈與工廠",rnd:"專利、法務與創新",ma:"併購",div:"股利與股份"};
 var INCOME_KEYS=["contract","product","overseas","license"];
@@ -142,7 +131,7 @@ function upkeepMonthly(){
   var m=G.research.done.green?.8:1;
   return Math.round(sum(PLOT_KEYS,function(k){var r=G.rooms[k];if(!r||r.type==="boss"||!r.lv)return 0;return ROOMS[r.type].up*(1+.7*(r.lv-1));})*m*upkeepMult());
 }
-function rentNow(){return Math.round(STAGES[G.stage].rent*sty("fix",1));}
+function rentNow(){return rentAt(G.stage);}          // 照土地大小算（sys-space.js）
 function perksMonthly(){return Math.round(PERKS[G.policy.perks].cost*G.staff.length*(G.posi==="care"?1.15:1)*sty("fix",1));}
 function lastIncome(){return incomeOf(G.fin.last);}
 function avgRevenue3(){return G.rev3.length?sum(G.rev3)/G.rev3.length:0;}
@@ -155,26 +144,30 @@ function valuation(){
 function roomCost(type,lv){return Math.round(ROOMS[type].cost*ROOM_LV_COST[lv]*(1+G.stage*.08)/100)*100;}
 function canBuildRoom(k,type){
   var P=PLOTS[k],r=G.rooms[k],T=ROOMS[type];
-  if(P&&P.floor&&P.floor>G.floors)return "先租下 "+P.floor+" 樓";
-  if(T&&T.res&&!done(T.res))return "先研究「"+RESEARCH[T.res].name+"」";
-  if(!P||P.fixed)return "這裡不能改建";
-  if(P.stage>G.stage)return "升級公司後才能租下這裡";
-  if(r)return "這裡已經有房間了";
+  if(!P||!T)return "這裡不能改建";
+  if(T.res&&!done(T.res))return "先研究「"+RESEARCH[T.res].name+"」";
+  if(SP.reg[k].hall)return "這裡是走道，先取消走道";
+  if(r&&(r.type!=="open"||r.build))return "這裡已經有房間了";       // 開放辦公區可以直接改成專屬部門
+  if(type==="open")return "放進辦公桌就會變成開放辦公區";
+  if(type==="boss"&&PLOT_KEYS.some(function(q){return G.rooms[q]&&G.rooms[q].type==="boss";}))return "已經有老闆辦公室了";
   if(T.stage>G.stage)return STAGES[T.stage].name+"才能蓋";
-  if(T.big&&!isBigPlot(k))return "這間太小，要蓋在大房間";
+  if(roomShut(k)||roomFit(k,type))return roomShut(k)||roomFit(k,type);
+  if(!T.office&&SP.reg[k].desks)return "裡面有辦公桌，先搬走";
   if(G.money<roomCost(type,1))return "資金不足";
   return "";
 }
 function buildRoom(k,type){
   var e=canBuildRoom(k,type);if(e)return e;
-  addMoney(-roomCost(type,1),"build");
-  G.rooms[k]={type:type,lv:0,build:{to:1,left:ROOM_DAYS[1],total:ROOM_DAYS[1]}};
+  addMoney(-roomCost(type,1),"build");if(G.rooms[k])addMoney(demolishRefund(k),"build");
+  if(type==="boss"){G.rooms[k]={type:type,lv:1,build:null};memoClear();HOOK.log("有自己的老闆辦公室了","good");return "";}
+  G.rooms[k]={type:type,lv:0,build:{to:1,left:ROOM_DAYS[1],total:ROOM_DAYS[1]}};assignSeats();
   HOOK.log(ROOMS[type].name+" 開始裝修，"+ROOM_DAYS[1]+" 天後完工","");
   return "";
 }
 function canUpgradeRoom(k){
   var r=G.rooms[k];if(!r||r.type==="boss")return "不能升級";
   if(r.build)return "裝修中";
+  if(r.type==="open")return "開放辦公區不用升級，多放辦公桌就能多坐人";
   if(r.lv>=maxRoomLv(G.stage))return r.lv>=3?"已經是最高級":"升級為"+STAGES[2].name+"後才能升到 3 級";
   if(G.money<roomCost(r.type,r.lv+1))return "資金不足";
   return "";
@@ -189,7 +182,7 @@ function upgradeRoom(k){
   return "";
 }
 function demolishRoom(k){
-  var r=G.rooms[k];if(!r||r.type==="boss")return;
+  if(!G.rooms[k])return;
   delete G.rooms[k];delete G.decor[k];assignSeats();
 }
 function tickBuild(){
