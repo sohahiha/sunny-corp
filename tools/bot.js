@@ -21,7 +21,7 @@ function botYards(f){
 /* 蓋一塊地的隔間，回傳要多少錢；go 為假只估價 */
 function botShell(two,go){
   for(var f=1;f<=G.floors;f++){
-    if(f>1){var h=SP.fl[f].key[SP.fl[f].D.id[SP.GATE.y*BD.W+SP.GATE.x]];if(h&&!SP.reg[h].hall&&!G.rooms[h])setHall(h,true);}
+    if(f>1){var h=SP.fl[f].key[SP.fl[f].D.id[SP.fl[f].B.gate.y*BD.W+SP.fl[f].B.gate.x]];if(h&&!SP.reg[h].hall&&!G.rooms[h])setHall(h,true);}
     var q=botYards(f)[0];if(!q)continue;
     var R=botRect(f,q),P=SP.plan(f,"wall",BD.box(R[0],R[1],R[0]+R[2],R[1]+R[3]).concat(two?BD.path(R[0]+4,R[1],R[0]+4,R[1]+R[3]):[]));
     if(!go)return Math.max(P.cost,3000)+BD.COST.door*2;
@@ -70,12 +70,31 @@ function botBuild(){
     if(ROOMS[t].stage>G.stage)continue;
     if(G.money-roomCost(t,1)<=reserve)continue;
     var k=botSpace(t,reserve);if(!k)continue;
-    if(G.money-roomCost(t,1)>reserve&&!canBuildRoom(k,t)){buildRoom(k,t);if(ROOMS[t].office)botDesks(k,6,reserve);return;}
+    if(G.money-roomCost(t,1)>reserve&&!canBuildRoom(k,t)){buildRoom(k,t);botPut(k,needList(k,t),reserve*.4);if(ROOMS[t].office)botDesks(k,6,reserve);return;}
   }
-  // 其他升級
-  var ups=PLOT_KEYS.filter(function(k){var r=G.rooms[k];return r&&r.type!=="boss"&&!canUpgradeRoom(k)&&(r.type==="meeting"||r.type==="lab"||r.type==="pantry"&&G.staff.length>r.lv*12||r.type==="server"&&serverLoad()>serverCap()*.8||ROOMS[r.type].office&&seatsShort);});
-  if(STRAT.id==="contract")ups.sort(function(a,b){return (G.rooms[b].type==="meeting"?1:0)-(G.rooms[a].type==="meeting"?1:0);});
-  if(ups.length&&G.money-roomCost(G.rooms[ups[0]].type,G.rooms[ups[0]].lv+1)>reserve*1.5)upgradeRoom(ups[0]);
+  botRooms(reserve);
+}
+/* 把房間弄好：必要的家具先補齊，再照錢包加窗戶、加分家具、裝飾。一天最多做一件加分的事 */
+function botPut(k,l,reserve){
+  var R=SP.reg[k];if(!R)return false;var P=SP.plan(R.f,"furnish",k,l);if(!P.ok||P.no.length&&l.length===1||G.money-P.cost<=reserve)return false;return !SP.commit(R.f,P);
+}
+function botWindow(k,reserve){
+  var R=SP.reg[k],l=[],W=BD.W;R.r.cells.forEach(function(c){var x=c%W,y=(c-x)/W;[{o:"h",x:x,y:y},{o:"h",x:x,y:y+1},{o:"v",x:x,y:y},{o:"v",x:x+1,y:y}].forEach(function(e){if(BD.edge(SP.fl[R.f].B,e)===BD.WALL&&BD.outer(SP.fl[R.f].D,e))l.push(e);});});
+  if(!l.length||G.money-BD.COST.win<=reserve)return false;return !botGo(R.f,"window",[l[Math.floor(l.length/2)]]);
+}
+function botRooms(reserve){
+  var ks=PLOT_KEYS.filter(function(k){var r=G.rooms[k];return r&&r.type!=="open"&&!roomShut(k);});
+  for(var i=0;i<ks.length;i++){var m=needList(ks[i],G.rooms[ks[i]].type);if(m.length&&botPut(ks[i],m,reserve*.4))return;}
+  if(G.dow%2)return;var rich=reserve*1.5+4000;if(G.money<rich)return;
+  var w=PLOT_KEYS.filter(function(k){var r=G.rooms[k];return r&&SUN_NO.indexOf(r.type)<0&&!roomShut(k)&&roomLight(k)<.7;}).sort(function(a,b){return SP.reg[b].n-SP.reg[a].n;});
+  for(i=0;i<w.length&&i<4;i++)if(botWindow(w[i],rich))return;
+  var top=G.stage>=2?2.2:1.5,by=ks.filter(function(k){var r=G.rooms[k];return r.lv&&r.type!=="boss"&&roomPow(k)<top&&(ROOMS[r.type].office||r.type==="meeting"||r.type==="lab"||r.type==="pantry"&&G.staff.length>roomPow(k)*12||r.type==="server"&&serverLoad()>serverCap()*.8||G.money>rich*3);});
+  if(STRAT.id==="contract")by.sort(function(a,b){return (G.rooms[b].type==="meeting"?1:0)-(G.rooms[a].type==="meeting"?1:0);});
+  for(i=0;i<by.length;i++){
+    var o=roomCalc(by[i],G.rooms[by[i]].type),q=o.plus.filter(function(x){return x.have<x.n&&!(BD.ITEMS[x.id].deco&&DECO[BD.ITEMS[x.id].deco].war);}).sort(function(a,b){return b.v/BD.ITEMS[b.id].cost-a.v/BD.ITEMS[a.id].cost;});
+    for(var j=0;j<q.length&&j<3;j++)if(botPut(by[i],[q[j].id],rich))return;
+  }
+  if(G.money>rich*2&&officeScore().total<70&&PLOT_KEYS.length)botPut(pick(PLOT_KEYS.filter(function(k){return G.rooms[k];})),[pick(["plant","plant","d_plant","d_plant2","d_lamp","d_poster","d_rack"])],rich);
 }
 function botHire(){
   var reserve=Math.max(12000,botCosts()*1.3);
@@ -212,7 +231,7 @@ function botAdv(){
     if(liftSlow()>.015&&!G.lift.down&&!liftBlock()&&m>LIFT_COST[G.lift.lv+1]*3)liftUp();
     if(!floorBlock()&&totalSeats()-G.staff.length<6&&m>FLOORS[G.floors+1].cost*2)rentFloor();
     var big=["library","gym","uxlab","classroom","datalab","pmroom","opsroom","legal","finroom","seccenter","garden","proto","hwtest","content","showroom","press","innolab","museum","datacenter","board","gops","warehouse","solar","clinic"].filter(function(t){return !botHas(t)&&ROOMS[t].stage<=G.stage;});
-    for(var i=0;i<big.length;i++){if(totalSeats()-G.staff.length<=2||G.money-roomCost(big[i],1)<=rich*1.5)continue;var p=botSpace(big[i],rich);if(p&&!canBuildRoom(p,big[i])&&G.money-roomCost(big[i],1)>rich*1.5){buildRoom(p,big[i]);if(ROOMS[big[i]].office)botDesks(p,6,rich);break;}}
+    for(var i=0;i<big.length;i++){if(totalSeats()-G.staff.length<=2||G.money-roomCost(big[i],1)<=rich*1.5)continue;var p=botSpace(big[i],rich);if(p&&!canBuildRoom(p,big[i])&&G.money-roomCost(big[i],1)>rich*1.5){buildRoom(p,big[i]);botPut(p,needList(p,big[i]),rich);if(ROOMS[big[i]].office)botDesks(p,6,rich);break;}}
     if(totalSeats()-seatedStaff().length<=4)botSeats(rich);
     patentable().slice(0,1).forEach(function(k){if(G.money>patentCost(k)*8+rich)filePatent(k);});
     G.patents.forEach(function(p){if(p.st==="own"&&!p.lic)p.lic=true;});

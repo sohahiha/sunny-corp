@@ -97,7 +97,7 @@ function campDesc(t,lv,p,s){var T=CB[t],m=CLV[lv||1]*(p||1),o=[];if(T.seats)o.pu
 /* ---------- 買地、蓋、擴建、拆、對調 ---------- */
 function landBlock(z){var Z=CZ[z];if(!Z)return "沒有這塊地";if(G.camp.z[z])return "已經買下了";if(G.stage<Z.stage)return "要先成為"+STAGES[Z.stage].name;if(z!=="core"&&!G.camp.z.core)return "要先買下"+CZ.core.name;if(G.money<Z.cost)return "資金不足，需要 "+fmtMoney(Z.cost);return "";}
 function buyLand(z){
-  var e=landBlock(z);if(e)return e;addMoney(-CZ[z].cost,"build");G.camp.z[z]=G.year;memoClear();chron("買下園區"+CZ[z].name,"stage");HOOK.log("買下園區"+CZ[z].name+"！可以在新的土地蓋大樓了","good");
+  var e=landBlock(z);if(e)return e;addMoney(-CZ[z].cost,"land");G.camp.z[z]=G.year;memoClear();chron("買下園區"+CZ[z].name,"build");HOOK.log("買下園區"+CZ[z].name+"！可以在新的土地蓋大樓了","good");
   if(z==="core")newsPush(G.name+" 要在總部旁邊蓋公司園區");return "";
 }
 function campCost(t,lv,way){return Math.round(CB[t].cost*CLC[lv]*(CWAY[way]||CWAY.std).cost/1e5)*1e5;}

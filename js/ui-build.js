@@ -1,6 +1,6 @@
 "use strict";
 /* ================= 介面擴充（七）：建造模式、買地 =================
-   在地圖上圍房間、拉牆、裝門、放家具、拆除、買地。能不能蓋、多少錢都由 sys-space.js 的 SP.plan 決定，
+   在地圖上圍房間、拉牆、裝門、拆除、買地（家具、窗戶、地板、搬動和工具列寫在 ui-furn.js）。能不能蓋、多少錢都由 sys-space.js 的 SP.plan 決定，
    這裡只處理工具列、預覽和滑鼠觸控。進入建造模式時間會先暫停，可以自己按播放。 */
 var BM={on:false,tool:"pick",r:0,hover:null,drag:null,pts:{},pass:false,memo:null,was:false,wheel:0};
 function bmName(k){var r=G.rooms[k],R=SP.reg[k];return R&&R.hall?"走道":r?ROOMS[r.type].name:"空房間";}
@@ -27,7 +27,7 @@ BM.set=function(t){
 /* 地圖讓出上下兩條工具列的位置，才不會有東西被蓋住 */
 BM.fit=function(){
   var s=$("stage"),t=BM.on?$("buildTop").offsetHeight:0,b=BM.on?$("buildBar").offsetHeight:0;if(BM.ins===t+"|"+b)return;
-  BM.ins=t+"|"+b;s.style.setProperty("--bt",t+"px");s.style.setProperty("--bb",b+"px");resizeCanvas();
+  BM.ins=t+"|"+b;s.style.setProperty("--bt",t+"px");s.style.setProperty("--bb",b+"px");document.body.style.setProperty("--bb",b+"px");resizeCanvas();
 };
 window.addEventListener("resize",function(){if(BM.on)BM.fit();});
 ACT.buildOn=function(v){if(BM.on&&!v)BM.close();else BM.open(v||"pick");sfx("click");};
@@ -43,21 +43,12 @@ BM.home=function(R){          // 買地時「全區」要看到旁邊可以買�
 };
 var _bmHome=PX.home;PX.home=function(){var R=_bmHome();return R&&BM.on&&BM.tool==="land"&&curFloor()===1?BM.home(R):R;};
 
-/* ---------- 工具列 ---------- */
-BM.TIP={pick:"點房間可以指定用途，拖曳移動畫面。",box:"按住拖出一個方框，放開就圍好四面牆。",wall:"從一個格點拖到另一個格點拉出牆，轉彎會變成 L 型。",door:"點一面牆裝門，每間房間至少要有一扇。",off:"點牆、門或家具拆掉，退三成；按住拖曳可以一次拆一排牆。",land:"點標了價格的空地買下來。"};
-BM.bar=function(){
-  var el=$("buildBar"),h="";$("buildBtn").style.display=BM.on||!G.started?"none":"";
-  el.hidden=$("buildTop").hidden=!BM.on;if(!BM.on)return;
-  function b(t,n,s,dis){h+='<button type="button" data-act="bmTool" data-v="'+t+'" class="'+(BM.tool===t?"on":"")+'" aria-pressed="'+(BM.tool===t)+'"'+(dis?" disabled":"")+'>'+n+'<small>'+s+'</small></button>';}
-  b("pick","選取","看房間");h+="<i></i>";b("box","圍房間","每格 "+fmtMoney(BD.COST.wall));b("wall","拉牆","每格 "+fmtMoney(BD.COST.wall));b("door","裝門",fmtMoney(BD.COST.door));h+="<i></i>";
-  Object.keys(BD.ITEMS).forEach(function(k){if(!BD.ITEMS[k].fix)b(k,BD.ITEMS[k].name,fmtMoney(BD.ITEMS[k].cost));});h+="<i></i>";b("off","拆除","退三成");b("land","買地",G.bd.old?"老租約":yardOwn().length+"/"+yardMax()+" 塊",!!G.bd.old);h+="<i></i>";
-  h+='<button type="button" data-act="bmTurn"'+(BD.ITEMS[BM.tool]&&BD.ITEMS[BM.tool].turns>1?"":" disabled")+'>轉向<small>R 鍵</small></button>';
-  if(el.dataset.h!==h){var x=el.scrollLeft;el.dataset.h=h;el.innerHTML=h;el.scrollLeft=x;var o=el.querySelector(".on");if(o&&(o.offsetLeft<x||o.offsetLeft+o.offsetWidth>x+el.clientWidth))el.scrollLeft=o.offsetLeft-20;}
-  BM.top();
-};
+/* ---------- 上方的說明列 ---------- */
+BM.TIP={pick:"點房間可以看效果、指定用途，拖曳移動畫面。",wall:"從一個格點拖到另一個格點拉出牆，轉彎會變成 L 型。",door:"點一面牆裝門，每間房間至少要有一扇。",land:"點標了價格的空地買下來。"};
 BM.top=function(){
   var w=0;for(var f=1;f<=G.floors;f++)w+=spaceWarn(f).length;
-  var t='<b>建造模式</b><span>'+(BM.TIP[BM.tool]||"點一下放下去"+(BD.ITEMS[BM.tool].turns>1?"，按 R 或「轉向」換方向。":"。"))+(w?' <em>！'+w+' 個地方要處理</em>':"")+'</span><div>'+btn("復原 "+(SP.undo.length||""),"bmUndo","","ghost",!SP.undo.length)+btn("重做 "+(SP.redo.length||""),"bmRedo","","ghost",!SP.redo.length)+btn(G.paused?"▶ 時間":"❚❚ 時間","bmTime","","ghost")+btn("完成","buildOn","","")+'</div>',el=$("buildTop");
+  var ld=SP.undo.concat(SP.redo)[0];if(ld&&ld.day!==G.day){SP.undo=[];SP.redo=[];}      // 隔天就不能復原了
+  var t='<b>建造模式</b><span>'+BM.tipText()+(w?' <em>！'+w+' 個地方要處理</em>':"")+'</span><div>'+btn("復原 "+(SP.undo.length||""),"bmUndo","","ghost",!SP.undo.length)+btn("重做 "+(SP.redo.length||""),"bmRedo","","ghost",!SP.redo.length)+btn(G.paused?"▶ 時間":"❚❚ 時間","bmTime","","ghost")+btn("完成","buildOn","","")+'</div>',el=$("buildTop");
   if(el.dataset.h!==t){el.dataset.h=t;el.innerHTML=t;BM.fit();}
 };
 
@@ -70,7 +61,13 @@ function bmWall(w,far){            // 最近的一段牆，far 是最遠幾格�
     var d=o==="h"?Math.hypot(Math.max(x-gx,0,gx-x-1),gy-y):Math.hypot(gx-x,Math.max(y-gy,0,gy-y-1));if(d<bd){bd=d;best=e;}});
   return best;
 }
-function bmItem(w){var c=cellOf(w.x,w.y),L=bmFloor().B.items,i;if(c<0)return null;for(i=0;i<L.length;i++)if(BD.cells(L[i]).indexOf(c)>=0)return L[i];return null;}
+/* 指著哪件家具：先看佔的格子，再看高的家具往上伸出來的圖 */
+function bmItem(w){
+  var c=cellOf(w.x,w.y),L=bmFloor().B.items,i,b=null;if(c<0)return null;for(i=0;i<L.length;i++)if(BD.cells(L[i]).indexOf(c)>=0)return L[i];
+  for(i=0;i<L.length;i++){var it=L[i],y=w.y-it.y*32;if(y>0||y<-40||w.x<it.x*32||w.x>(it.x+BD.size(it)[0])*32||b&&b.y<=it.y)continue;
+    if(PX.furn(it).some(function(q){var X=it.x*32+q[1]-q[0].width/2,Y=it.y*32+q[2]-q[0].height;return w.x>=X&&w.x<X+q[0].width&&w.y>=Y+3;}))b=it;}
+  return b;
+}
 function bmYard(w){var x=w.x/32,y=w.y/32;return yardOpen().filter(function(q){return x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h;})[0]||null;}
 /* 試算目前的動作。同一個位置只算一次 */
 BM.preview=function(){
@@ -78,7 +75,9 @@ BM.preview=function(){
   var a=bmKnot(w);function memo1(key,fn){key=SP.ver+"|"+f+"|"+G.money+"|"+key;if(BM.memo&&BM.memo.k===key)return BM.memo;return BM.memo={k:key,P:fn()};}
   if(t==="wall"||t==="box"){
     if(!d)return {dot:a};var L=t==="box"?BD.box(d.x,d.y,a.x,a.y):BD.path(d.x,d.y,a.x,a.y,d.first);if(!L.length)return {dot:a};
-    return memo1([t,d.x,d.y,a.x,a.y,d.first].join(),function(){return SP.plan(f,"wall",L);});
+    return memo1([t,d.x,d.y,a.x,a.y,d.first].join(),function(){
+      var P=SP.plan(f,"wall",L),Q;if(t==="wall"&&!P.edges.length&&a.x!==d.x&&a.y!==d.y){Q=SP.plan(f,"wall",BD.path(d.x,d.y,a.x,a.y,d.first==="v"?"h":"v"));if(Q.ok)return Q;}      // 這個方向轉彎都已經有牆了，改走另一邊
+      return P;});
   }
   if(t==="door"){e=bmWall(w,.8);return e?memo1("door"+e.o+e.x+","+e.y,function(){return SP.plan(f,"door",e);}):null;}
   if(t==="off"){
@@ -101,7 +100,7 @@ BM.commit=function(){
 };
 ACT.buyYard=function(id){
   var q=yardOf(id),e=yardBlock(id);if(!q)return;if(e){toast(e);sfx("error");return;}
-  var now=rentNow(),add=Math.round(STAGES[G.stage].rent*sty("fix",1)*(yardCells()+yardMiss(q))/YARD_STD[G.stage]);
+  var now=rentNow(),add=rentAt(G.stage,yardMiss(q));
   confirmBox("買下"+yardName(id)+"的土地？",fmtMoney(yardCost(id))+"，多 "+yardMiss(q)+" 格空地。每月租金 "+fmtMoney(now)+" → "+fmtMoney(add)+"。",function(){
     var err=buyYard(id);if(err){toast(err);sfx("error");return;}
     toast("買下"+yardName(id)+"！現在有 "+yardCells()+" 格地");if(typeof WU!=="undefined"&&WU.boom)WU.boom(4);BM.done();if(BM.on)PX.flyFit();
@@ -130,13 +129,13 @@ BM.draw=function(c,z){
   }
   var v=BM.preview();if(!v)return;
   if(v.dot){c.fillStyle=PX.PAL.gold[2];c.fillRect(v.dot.x*32-5,v.dot.y*32-5,10,10);c.fillStyle=PX.EDGE;c.fillRect(v.dot.x*32-2,v.dot.y*32-2,4,4);return;}
+  if(!v.P)return;                                                // 搬動工具：還沒拿起東西，只是指著
   var P=v.P,col=P.ok?"rgba(47,140,98,.62)":"rgba(217,79,69,.62)",off=BM.tool==="off",txt;            // 綠色可以蓋，紅色不行
   if(P.rooms.length){c.fillStyle="rgba(79,178,134,.32)";P.rooms.forEach(function(r){r.cells.forEach(function(i){c.fillRect(i%W*32,Math.floor(i/W)*32,32,32);});});}
   P.edges.forEach(function(q){PX.edgeBar(c,q[0],off?"rgba(217,79,69,.62)":col);});P.bad.forEach(function(e){PX.edgeBar(c,e,"rgba(217,79,69,.75)");});
   P.add.forEach(function(it){BD.cells(it).forEach(function(i){c.fillStyle=col;c.fillRect(i%W*32+1,Math.floor(i/W)*32+1,30,30);});c.globalAlpha=.8;PX.drawFurn(c,it);c.globalAlpha=1;});
-  P.del.forEach(function(id){var it=BD.find(F.B,id);if(it)BD.cells(it).forEach(function(i){c.fillStyle="rgba(217,79,69,.5)";c.fillRect(i%W*32,Math.floor(i/W)*32,32,32);});});
-  if(!P.ok)txt=P.why;else if(off)txt="拆除，退 "+fmtMoney(-P.cost);
-  else txt=(P.edges.length&&P.edges[0][1]===BD.WALL?P.edges.length+" 段牆 ":"")+fmtMoney(P.cost)+(P.rooms.length?"・圍出 "+P.rooms.map(function(r){return r.n;}).join("、")+" 格":"");
+  P.del.forEach(function(id){var it=BD.find(F.B,id);if(it)BD.cells(it).forEach(function(i){c.fillStyle=P.move?"rgba(240,184,64,.3)":"rgba(217,79,69,.5)";c.fillRect(i%W*32,Math.floor(i/W)*32,32,32);});});
+  txt=P.ok?BM.word(P):P.why;
   bmSign(c,BM.hover.x,BM.hover.y-34/z,txt,P.ok?GR[2]:RD[0],P.ok?GR[4]:RD[1]);
 };
 
@@ -156,7 +155,8 @@ BM.draw=function(c,z){
       if(BM.tool==="pick"||e.button){BM.pass=true;BM.rb=e.button===2;BM.hover=null;return;}
       e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId);}catch(x){}
       BM.down={x:e.offsetX,y:e.offsetY,move:0};BM.hover=toWorld(e.offsetX,e.offsetY);PX.hover=null;PX.flyStop();
-      if(BM.tool==="wall"||BM.tool==="box"||BM.tool==="off"){var a=bmKnot(BM.hover);BM.drag={x:a.x,y:a.y,first:null,on:BM.tool!=="off"};}
+      if(BM.tool==="wall"||BM.tool==="box"||BM.tool==="off"||BM.tool==="window"||BM.tool==="floor"){var a=bmKnot(BM.hover),q=cellOf(BM.hover.x,BM.hover.y);BM.drag={x:a.x,y:a.y,first:null,on:BM.tool==="wall"||BM.tool==="box",cell:q<0?undefined:q};}
+      else if(BM.tool==="move"&&!BM.hold)BM.fresh=BM.grab();
       else if(BM.tool==="land")BM.drag={pan:{x:e.offsetX,y:e.offsetY}};
     },true);
     cv.addEventListener("pointermove",function(e){
@@ -169,7 +169,7 @@ BM.draw=function(c,z){
       BM.hover=toWorld(e.offsetX,e.offsetY);
       if(BM.drag){
         var d=BM.drag,a=bmKnot(BM.hover),dx=Math.abs(BM.hover.x/32-d.x),dy=Math.abs(BM.hover.y/32-d.y);
-        if(!d.first&&Math.max(dx,dy)>.5)d.first=dx>=dy?"h":"v";if(a.x===d.x&&a.y===d.y)d.first=null;if(BM.tool==="off"&&Math.max(dx,dy)>.8)d.on=true;
+        if(!d.first&&Math.max(dx,dy)>.5)d.first=dx>=dy?"h":"v";if(a.x===d.x&&a.y===d.y)d.first=null;if((BM.tool==="off"||BM.tool==="window")&&Math.max(dx,dy)>.8)d.on=true;
       }
     },true);
     function up(e){
@@ -177,6 +177,7 @@ BM.draw=function(c,z){
       if(BM.pass){if(!n())BM.pass=false;if(BM.rb){BM.rb=false;if(PTR.moved<8){PTR.moved=99;BM.set("pick");}}return;}
       e.stopImmediatePropagation();
       if(e.type==="pointercancel"){BM.drag=null;return;}
+      if(BM.tool==="move"&&(BM.fresh&&BM.down.move<10||!BM.fresh&&!BM.hold)){BM.fresh=false;return;}BM.fresh=false;      // 剛拿起來，還沒移動：先拿在手上
       if(!(BM.drag&&BM.drag.pan&&BM.down.move>=8))BM.commit();BM.drag=null;if(e.pointerType!=="mouse")BM.hover=null;
     }
     cv.addEventListener("pointerup",up,true);cv.addEventListener("pointercancel",up,true);
@@ -192,7 +193,7 @@ BM.draw=function(c,z){
     var k=e.key.toLowerCase();if(anyOverlay()||!G||!G.started||document.body.classList.contains("photo"))return keys0(e);
     if(k==="b"){ACT.buildOn("");return true;}
     if(BM.on&&k==="r"){ACT.bmTurn();return true;}
-    if(BM.on&&e.key==="Escape"){if(BM.drag)BM.drag=null;else if(BM.tool!=="pick")BM.set("pick");else BM.close();return true;}
+    if(BM.on&&e.key==="Escape"){if(BM.drag)BM.drag=null;else if(BM.hold){BM.hold=null;BM.memo=null;BM.bar();}else if(BM.tool!=="pick")BM.set("pick");else BM.close();return true;}
     return keys0(e);
   };
   UI.hud=function(){hud0();if(G)BM.bar();};
@@ -211,18 +212,25 @@ ACT.raze=function(k){
     var e=SP.commit(R.f,SP.plan(R.f,"raze",R.r.first));if(e){toast(e);sfx("error");}else sfx("build");OFF.sel=null;UI.insp=null;BM.done();});
 };
 ACT.addDesk=function(k){if(floorOf(k)!==UI.floor)UI.setFloor(floorOf(k));BM.open("desk");focusOn(k);OFF.sel=k;};
+/* 員工進不去的房間：為什麼、怎麼修 */
+function wayOut(k){
+  var w=roomShut(k),R=SP.reg[k];if(!w||!R)return "";
+  return '<p class="advice warn">'+w+"。"+(R.r.doors.length?"從"+(R.f>1?"樓梯口":"街上")+"走不到這扇門：被別的房間隔開，就在中間的牆上加一扇門；被家具擋住，就把家具搬開。":"用「裝門」在牆上加一扇門，門外要走得到"+(R.f>1?"樓梯口":"街上")+"。")+'</p>';
+}
 /* 房間卡最下面：和建造有關的操作 */
 function buildCard(k){
-  var R=SP.reg[k],r=G.rooms[k],w=roomShut(k)||r&&roomFit(k,r.type),b=[];if(!R)return "";
-  if(!R.hall&&(!r||ROOMS[r.type].office))b.push(btn(R.desks?"加辦公桌":"放辦公桌","addDesk",k,"ghost sm"));
+  var R=SP.reg[k],r=G.rooms[k],w=roomShut(k),b=[];if(!R)return "";
+  if(!R.hall&&(!r||ROOMS[r.type].office))b.push(btn(R.desks?"加辦公桌":"放辦公桌","addDesk",k,"ghost sm"));if(r&&!R.hall&&r.type!=="open")b.push(btn("擺家具","addFurn",k,"ghost sm"));
   if(w)b.push(btn(R.r.doors.length?"去建造模式看看":"去裝門","buildOn",R.r.doors.length?"pick":"door","sm"));
   if(!r&&!R.desks)b.push(btn(R.hall?"改回一般房間":"當作走道","hall",k,"ghost sm"));
+  if(r&&r.lv&&r.type!=="boss"&&r.type!=="open")b.push(btn("搬到別的位置","swapFrom",k,"ghost sm"));
   if(BM.on)b.push(btn("整間拆掉","raze",k,"ghost sm danger",!!(r&&r.build)));
-  return '<div class="card insp"><h2>空間</h2>'+sub(R.n+" 格・門 "+R.r.doors.length+" 扇"+(R.desks?"・辦公桌 "+R.desks+" 張":""))+(w?'<p class="advice warn">'+w+'。</p>':"")+(b.length?'<div class="btnrow">'+b.join("")+'</div>':"")+(R.hall?sub("走道只給人經過。隔著走道面對面的房間也算鄰居。"):"")+'</div>';
+  return '<div class="card insp"><h2>空間</h2>'+sub(R.n+" 格・門 "+R.r.doors.length+" 扇・窗 "+R.win+" 扇"+(R.desks?"・辦公桌 "+R.desks+" 張":""))+(r?wayOut(k):"")+(b.length?'<div class="btnrow">'+b.join("")+'</div>':"")+(R.hall?sub("走道只給人經過。隔著走道面對面的房間也算鄰居。"):"")+'</div>';
 }
 function landCard(){
   var o=yardOpen(),nx=G.stage+1,h='<div class="statline four">'+stat2("土地",yardCells()+" 格")+stat2("座位",G.staff.filter(function(s){return s.seat;}).length+"/"+totalSeats())+stat2("每月租金",fmtMoney(rentNow()+floorRent()))+stat2("每月維護",fmtMoney(upkeepMonthly()))+'</div>';
   if(G.bd.old)return card("土地",h+sub("這是整棟的老租約：租金照原本的談好，公司升級時會多給隔好的空房間，不用另外買地。牆和房間一樣可以改。"));
+  var cp=careParts(G.stage);h+=sub("維護包括全部 "+roomCells()+" 格室內的水電清潔 "+fmtMoney(cp.cell)+(cp.room?"、房間設備 "+fmtMoney(cp.room):"")+"。");
   h+=sub("有 "+yardOwn().length+" 塊地，"+STAGES[G.stage].name+"最多 "+yardMax()+" 塊"+(YARD_MAX[nx]>yardMax()?"，升級為"+STAGES[nx].name+"後最多 "+YARD_MAX[nx]+" 塊":"")+"。");
   return card("土地",h+o.map(function(q){var e=yardBlock(q.id);return item(yardName(q.id),yardMiss(q)+" 格"+(e?'・<span class="bad-t">'+e+'</span>':""),btn(fmtMoney(yardCost(q.id)),"buyYard",q.id,"sm",!!e,e),icBox("land"));}).join(""));
 }
@@ -234,16 +242,16 @@ function warnCard(){
 /* 每一層的房間清單 */
 function roomList(f){
   return floorKeys(f).slice().sort(function(a,b){return (SP.reg[a].hall?1:0)-(SP.reg[b].hall?1:0)||(G.rooms[a]?0:1)-(G.rooms[b]?0:1);}).map(function(k){
-    var r=G.rooms[k],R=SP.reg[k],T=r&&ROOMS[r.type],bad=roomShut(k)||r&&roomFit(k,r.type);
+    var r=G.rooms[k],R=SP.reg[k],T=r&&ROOMS[r.type],bad=roomShut(k)||r&&roomFit(k,r.type)||roomIdle(k);
     var s=bad?'<span class="bad-t">'+bad+'</span>':R.hall?R.n+" 格":!r?R.n+" 格・點一下指定用途":r.build?"裝修中，剩 "+r.build.left+" 天":r.type==="boss"?R.n+" 格":roomEffect(k);
-    return '<div class="item link" data-act="focusRoom" data-v="'+k+'"><span class="ic" style="background:'+(r?T.tone:"#f6efe2")+'">'+(r?icon(T.ic):R.hall?icon("office"):"+")+'</span><span class="who"><b>'+bmName(k)+(r&&r.type!=="boss"&&r.type!=="open"?" Lv"+(r.build?r.build.to:r.lv):"")+'</b><small>'+s+'</small></span></div>';}).join("")||sub("這層還沒有房間。");
+    return '<div class="item link" data-act="focusRoom" data-v="'+k+'"><span class="ic" style="background:'+(r?T.tone:"#f6efe2")+'">'+(r?icon(T.ic):R.hall?icon("office"):"+")+'</span><span class="who"><b>'+bmName(k)+(r&&r.type!=="boss"&&r.type!=="open"&&!r.build?" "+powText(roomPow(k)):"")+'</b><small>'+s+'</small></span></div>';}).join("")||sub("這層還沒有房間。");
 }
 function buildPanel(){
-  return (BM.on?"":'<button class="big-btn" data-act="buildOn" data-v="pick">進入建造模式</button>'+sub("圍房間、裝門、放辦公桌。進去後時間會先暫停。快捷鍵 B。"))+warnCard()+landCard()+
+  return (BM.on?"":'<button class="big-btn" data-act="buildOn" data-v="pick">進入建造模式</button>'+sub("圍房間、裝門窗、擺家具、鋪地板。進去後時間會先暫停。快捷鍵 B。"))+warnCard()+landCard()+
     card("房間"+(G.floors>1?"・"+UI.floor+" 樓":""),roomList(UI.floor||1))+
-    card("怎麼蓋",'<div class="steps">'+[["圍起來","選「圍房間」拖出方框，或用「拉牆」自己畫形狀。"],["裝門","每間房間至少一扇門，員工才進得去。"],["放辦公桌","有幾張走得到的桌子，就有幾個座位。放了桌子的房間會變成開放辦公區。"],["指定用途","點房間，選會議室、茶水間、專屬部門等等。"]].map(function(s,i){return '<div class="step"><span class="n">'+(i+1)+'</span><span><b>'+s[0]+'</b><br>'+s[1]+'</span></div>';}).join("")+'</div>');
+    card("怎麼蓋",'<div class="steps">'+[["圍起來","選「圍房間」拖出方框，或用「拉牆」自己畫形狀。"],["裝門","每間房間至少一扇門，員工才進得去。"],["放辦公桌","有幾張走得到的桌子，就有幾個座位。放了桌子的房間會變成開放辦公區。"],["指定用途","點房間，選會議室、茶水間、專屬部門等等，家具可以一鍵擺好。"],["讓它更好","裝窗戶採光，換地板，放加分的家具和裝飾。房間越大、家具越齊，效果越高。"]].map(function(s,i){return '<div class="step"><span class="n">'+(i+1)+'</span><span><b>'+s[0]+'</b><br>'+s[1]+'</span></div>';}).join("")+'</div>');
 }
 var _bmRoomCard=roomCard;roomCard=function(k){
   var h=_bmRoomCard(k),t='<div class="card insp">',i=h.indexOf(t,1);if(!SP.reg[k])return h;return i<0?h+buildCard(k):h.slice(0,i)+buildCard(k)+h.slice(i);      // 放在第二張
 };
-PX.HEAD=[[/^土地$/,"land"],[/^要處理/,"shield"],[/^怎麼蓋|^空間/,"office"]].concat(PX.HEAD);
+PX.HEAD=[[/^土地$/,"land"],[/^擴建花費/,"office"],[/^要處理/,"shield"],[/^怎麼蓋|^空間/,"office"]].concat(PX.HEAD);

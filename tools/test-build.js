@@ -49,7 +49,7 @@ t("盆栽可以放室外",BD.planItem(B,D(),N(),"plant",18,23,0).ok);
   t("共用牆可以拆",BD.planUnwall(B,D(),[{o:"v",x:26,y:26}],1).ok);
   BD.commit(B,BD.planDoor(B,{o:"v",x:26,y:27}));BD.refresh(S);t("裝門之後可以用",S.D.rooms.every(function(r){return r.open;}));
   P=BD.planItem(B,D(),N(),"desk",26,24,0);t("新房間放得下桌子",P.ok,P.why);BD.commit(B,P);BD.refresh(S);t("新桌子坐得到",Object.keys(S.seats).length===5);
-  P=BD.planRaze(B,D(),BD.detect(B).id[24*BD.W+27]);var c=-P.cost;t("整間拆掉退三成",P.ok&&c===9*36+0+180&&P.del.length===1,[c,P.edges.length]);BD.commit(B,P);t("拆完只剩工作室",D().rooms.length===1);
+  P=BD.planRaze(B,D(),BD.detect(B).id[24*BD.W+27]);var c=-P.cost;t("整間拆掉退三成",P.ok&&c===9*Math.round(BD.COST.wall*BD.REFUND)+180&&P.del.length===1,[c,P.edges.length]);BD.commit(B,P);t("拆完只剩工作室",D().rooms.length===1);
   while(B.undo.length)t("復原",!BD.back(B,"undo","redo"));t("全部復原和一開始一樣",snap(B)===a);
   while(B.redo.length)BD.back(B,"redo","undo");while(B.undo.length)BD.back(B,"undo","redo");t("重做再復原也一樣",snap(B)===a);
 })();

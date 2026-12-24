@@ -1,6 +1,6 @@
 "use strict";
 /* ================= 擴充規則（四）：辦公室佈局 =================
-   房間搭配與噪音、樓層特色、員工心願、電梯、裝飾倉庫、拆除退款、升級預覽、辦公室評級、開幕與建築事件。
+   房間搭配與噪音、樓層特色、員工心願、電梯、裝飾倉庫、拆除退款、辦公室評級、開幕與建築事件。
    不碰 DOM。共用一面牆的房間算隔壁，隔著走道面對面也算。 */
 
 /* ---------- 哪些房間互為隔壁 ---------- */
@@ -42,7 +42,7 @@ var LAY_LOUD=["gym","canteen","livestudio","press","warehouse","proto"],LAY_QUIE
 var LAY_PAIR={};
 LAYS_KEYS.forEach(function(id){LAYS[id].a.forEach(function(a){LAYS[id].b.forEach(function(b){[a+"|"+b,b+"|"+a].forEach(function(p){var l=LAY_PAIR[p]||(LAY_PAIR[p]=[]);if(l.indexOf(id)<0)l.push(id);});});});});
 function layLoud(a,b){return LAY_LOUD.indexOf(a)>=0&&LAY_QUIET.indexOf(b)>=0;}
-function layPower(la,lb){return 1+.25*(clamp(Math.min(la||1,lb||1),1,3)-1);}      // 兩間都升級，加成跟著變大
+function layPower(la,lb){return 1+.25*(clamp(Math.min(la||1,lb||1),1,3)-1);}      // 兩間的效果都高，加成跟著變大
 
 /* ---------- 樓層特色：同一層放滿同一類的房間 ---------- */
 var LAY_GRP={
@@ -61,7 +61,7 @@ function layCalc(rooms,plan){
   LAY_EDGE.forEach(function(e){
     var A=rooms[e[0]],B=rooms[e[1]];if(!ok(A,e[0])||!ok(B,e[1]))return;
     (LAY_PAIR[A.type+"|"+B.type]||[]).forEach(function(id){
-      var L=LAYS[id],p=layPower(A.type==="boss"?B.lv:A.lv,B.type==="boss"?A.lv:B.lv);o.good++;o.links.push({a:e[0],b:e[1],id:id,p:p});
+      var L=LAYS[id],x=layPow(e[0],A),y=layPow(e[1],B),p=layPower(A.type==="boss"?y:x,B.type==="boss"?x:y);o.good++;o.links.push({a:e[0],b:e[1],id:id,p:p});
       if(L.out){add(e[0],L.out*p);add(e[1],L.out*p);}
       ["rp","mor","bid","sick","grow","up","brand"].forEach(function(f){if(L[f])o[f]+=L[f]*p;});
     });
@@ -120,29 +120,23 @@ var _lBidChance=bidChance;bidChance=function(o,b){var T=THEMES[G.theme];return c
 var _lCandBase=candBase;candBase=function(){return _lCandBase()+(offRank().i>=1?1:0)+(offRank().i>=3?2:0);};
 
 /* ---------- 主題：除了加分，各有一個專屬效果 ---------- */
-[["tech","效率 +3，研究點數 +4%",{rp:.04}],["design","創意 +3，新人成長 +6%",{grow:.06}],["finance","品牌 +3，投標勝率 +4%",{bid:.04}],["gamey","舒適 +3，士氣 +1.5",{mor:1.5}],["eco","永續 +3，房間維護費 −5%",{up:-.05}],["future","創意與效率 +2，產出 +2%、研究點數 +3%",{out:.02,rp:.03}]].forEach(function(x){THEMES[x[0]].d=x[1];Object.assign(THEMES[x[0]],x[2]);});
+[["tech","裝飾 +2，研究點數 +4%",{rp:.04,pt:2}],["design","裝飾 +4，新人成長 +6%",{grow:.06,pt:4}],["finance","裝飾 +3，投標勝率 +4%",{bid:.04,pt:3}],["gamey","裝飾 +3，士氣 +1.5",{mor:1.5,pt:3}],["eco","綠化 +3，房間維護費 −5%",{up:-.05,gr:3}],["future","裝飾 +4，產出 +2%、研究點數 +3%",{out:.02,rp:.03,pt:4}]].forEach(function(x){THEMES[x[0]].d=x[1];Object.assign(THEMES[x[0]],x[2]);});
 
 /* ---------- 辦公室評級：五項分數加總 ---------- */
-var OFF_RANK=[{n:"普通的辦公室",s:0,d:"沒有額外效果"},{n:"舒服的辦公室",s:15,d:"應徵者能力 +1"},{n:"優質辦公室",s:30,d:"離職率 −8%"},{n:"人氣辦公室",s:50,d:"應徵者能力再 +2、投標勝率 +3%"},{n:"夢幻辦公室",s:70,d:"士氣 +2"}];
+var OFF_RANK=[{n:"普通的辦公室",s:0,d:"沒有額外效果"},{n:"舒服的辦公室",s:50,d:"應徵者能力 +1"},{n:"優質辦公室",s:62,d:"離職率 −8%"},{n:"人氣辦公室",s:75,d:"應徵者能力再 +2、投標勝率 +3%"},{n:"夢幻辦公室",s:88,d:"士氣 +2"}];
 function offRank(){return memo("orank",function(){var t=officeScore().total,i=0;OFF_RANK.forEach(function(r,j){if(t>=r.s)i=j;});return {i:i,t:t,now:OFF_RANK[i],next:OFF_RANK[i+1]||null};});}
 /* 每一項分數現在實際換到什麼 */
-function offFx(){var o=officeScore();return [["舒適",o.com,"士氣 +"+Math.min(4,o.com*.1).toFixed(1),"最多 +4"],["效率",o.eff,"產出 +"+(o.eff*.06).toFixed(1)+"%","最多 +3%"],["創意",o.cre,"新人成長 +"+(o.cre*.1).toFixed(1)+"%","最多 +5%"],["品牌",o.brd,"每月品牌 +"+(o.brd*.0006*28).toFixed(2),"最多 +0.84"],["永續",o.grn,"社會形象目標 +"+(o.grn*.5).toFixed(0),"最多 +25"]];}
+function offFx(){var o=officeScore();return [["採光",o.sun,"產出 +"+(o.eff*.06).toFixed(1)+"%","最多 +3%",25],["綠化",o.green,"社會形象目標 +"+(o.grn*.5).toFixed(0),"最多 +25",20],["裝飾",o.deco,"每月品牌 +"+(o.brd*.0006*28).toFixed(2),"最多 +0.84",25],["擁擠度",o.space,"士氣 +"+Math.min(4,o.com*.1).toFixed(1),"最多 +4",15],["噪音",o.quiet,"新人成長 +"+(o.cre*.1).toFixed(1)+"%","最多 +5%",15]];}
 
 /* ---------- 拆除退款、裝飾倉庫、搬動費 ---------- */
 var REFUND=.3;
-function demolishRefund(k){var r=G.rooms[k],s=0;if(!r||r.type==="boss")return 0;for(var i=r.type==="open"?2:1;i<=r.lv;i++)s+=roomCost(r.type,i);return Math.round(s*REFUND/100)*100;}
+function demolishRefund(k){var r=G.rooms[k],s=0;if(!r||r.type==="boss")return 0;for(var i=r.type==="open"?2:1;i<=(r.keep||1);i++)s+=roomCost(r.type,i);return Math.round(s*REFUND/100)*100;}
 function storeAdd(id,n){G.store[id]=(G.store[id]||0)+(n||1);}
 function storeCount(){return sum(Object.keys(G.store),function(k){return G.store[k];});}
 demolishRoom=function(k){
   var r=G.rooms[k];if(!r||r.build)return;
   SP.drop(k);SP.auto();assignSeats();
 };
-var _lAddDeco=addDeco;addDeco=function(k,id){
-  if(!(G.store[id]>0))return _lAddDeco(k,id);
-  if(!G.rooms[k]||!DECO[id])return "";var l=G.decor[k]||(G.decor[k]=[]);if(l.length>=DECO_MAX)return "這個房間最多放 "+DECO_MAX+" 件";
-  l.push({id:id});if(--G.store[id]<=0)delete G.store[id];memoClear();return "";
-};
-removeDeco=function(k,i){var l=G.decor[k];if(!l||!l[i])return;storeAdd(l[i].id);l.splice(i,1);if(!l.length)delete G.decor[k];memoClear();};
 function sellDeco(id){if(!(G.store[id]>0))return "倉庫裡沒有這個";addMoney(Math.round(DECO[id].cost*.4),"build");if(--G.store[id]<=0)delete G.store[id];return "";}
 /* 每個月第一次搬房間免費，讓人敢試不同的擺法 */
 function moveKey(){return G.year*12+G.month;}
@@ -151,20 +145,9 @@ var _lSwapRooms=swapRooms;swapRooms=function(a,b){
   var free=!moveCost(),fee=Math.round(2000*(1+G.stage*.6)/100)*100,m=G.money;
   if(free)G.money=Math.max(m,0)+fee;                       // 先墊著，搬完再把帳還原
   var e=_lSwapRooms(a,b);
-  if(free){if(!e&&G.money!==Math.max(m,0)+fee){G.fin.cur.build+=fee;G.flags.mvM=moveKey();}G.money=m;}
+  if(free){if(!e&&G.money!==Math.max(m,0)+fee){G.fin.cur.build+=fee;capexAdd(-fee,"build");G.flags.mvM=moveKey();}G.money=m;}
   memoClear();return e;
 };
-
-/* ---------- 升級預覽：實際排一次座位，再還原 ---------- */
-function upImpact(k){
-  var r=G.rooms[k];if(!r||r.type==="boss"||r.type==="open"||r.build||r.lv>=3)return null;
-  function out(){return sum(G.staff,function(s){return away(s)||s.sick>0||s.train>0?0:staffRate(s);});}
-  function none(){return seatedStaff().filter(function(s){return !s.seat;});}
-  var o={to:r.lv+1,days:ROOM_DAYS[r.lv+1],cost:roomCost(r.type,r.lv+1),here:seatedIn(k).length,office:!!ROOMS[r.type].office};
-  o.up0=ROOMS[r.type].up*(1+.7*(r.lv-1))*upkeepMult();o.up1=ROOMS[r.type].up*(1+.7*r.lv)*upkeepMult();
-  memoClear();var a=out(),n0=none().length;r.build={to:o.to,left:1,total:1};assignSeats();var b=out(),l=none();o.lost=Math.max(0,l.length-n0);o.names=l.slice(0,4).map(function(s){return s.name;});
-  r.build=null;assignSeats();o.drop=a>0?clamp(1-b/a,0,1):0;return o;
-}
 
 /* ---------- 員工的佈局心願 ---------- */
 function wishDone(w){return layNow().links.some(function(l){return l.id&&[G.rooms[l.a].type,G.rooms[l.b].type].sort().join()===[w.a,w.b].sort().join();});}
@@ -190,18 +173,18 @@ function layDay(){
 
 /* ---------- 開幕活動：新樓層與指標性的大房間 ---------- */
 var OPEN_BIG=["showroom","press","museum","board","gops","innolab"];
-function openParty(name,flag){
+function openParty(name,flag,quiet){
   if(G.demo||G.flags[flag])return;G.flags[flag]=1;var c=scaleCash(4000),c2=c*4;
   G.queue.push({type:"event",ev:{title:name+"開幕",text:name+"完工了，要怎麼慶祝？",choices:[
     {t:"簡單剪綵",sub:"不花錢，士氣 +2",fn:function(){mor(2);return "大家拍了一張合照";}},
     {t:"員工開放日",sub:"花 "+fmtMoney(c)+"，士氣 +7",fn:function(){addMoney(-c,"event");mor(7);return "家人和朋友都來參觀了";}},
     {t:"邀請客戶與媒體",sub:"花 "+fmtMoney(c2)+"，品牌、名聲和客戶信任 +",fn:function(){addMoney(-c2,"event");G.brand=clamp(G.brand+2.5,0,100);G.rep=clamp(G.rep+2,0,100);G.clients.forEach(function(x){x.trust=clamp(x.trust+3,0,100);});newsPush(G.name+name+"開幕，現場很熱鬧");return "隔天上了新聞";}}]}});
-  chron(name+"開幕","stage");
+  if(!quiet)chron(name+"開幕","build");                    // 樓層和重要房間有自己的紀錄（sys-grow.js）
 }
-var _lRentFloor=rentFloor;rentFloor=function(){var e=_lRentFloor();if(!e)openParty(G.floors+" 樓","openF"+G.floors);return e;};
+var _lRentFloor=rentFloor;rentFloor=function(){var e=_lRentFloor();if(!e)openParty(G.floors+" 樓","openF"+G.floors,true);return e;};
 var _lTickBuild=tickBuild;tickBuild=function(){
   var w=OPEN_BIG.filter(function(t){return !G.flags["open_"+t]&&PLOT_KEYS.some(function(k){var r=G.rooms[k];return r&&r.type===t&&r.build&&r.lv===0&&r.build.left<=1;});});
-  _lTickBuild();w.forEach(function(t){openParty(ROOMS[t].name,"open_"+t);});
+  _lTickBuild();w.forEach(function(t){openParty(ROOMS[t].name,"open_"+t,true);});
 };
 
 /* ---------- 建築與城市事件 ---------- */

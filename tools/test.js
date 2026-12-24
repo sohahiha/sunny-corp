@@ -1,4 +1,4 @@
-/* 規則測試：node tools/test.js [組別]　組別：rules rules2 rules3 rules4 job save scen scen2 modes edge mods war war2 war3 war4 lay lay2 camp camp2 camp3 p0 found space perf（不寫就全部跑） */
+/* 規則測試：node tools/test.js [組別]　組別：rules rules2 rules3 rules4 job save scen scen2 modes edge mods war war2 war3 war4 lay lay2 camp camp2 camp3 p0 found space furn stair grow perf（不寫就全部跑） */
 var L=require("./load.js"),vm=require("vm"),want=process.argv.slice(2),bad=0,ok=0,store={};
 var ctx=L.load({bot:true});ctx.console={log:function(){},error:console.error};
 ctx.localStorage={getItem:function(k){return k in store?store[k]:null;},setItem:function(k,v){store[k]=String(v);},removeItem:function(k){delete store[k];}};
@@ -115,21 +115,17 @@ group("lay",function(){
   t("大廳兩側不算隔壁",run('LAY_NB.L2.indexOf("L3")<0'));
   t("每種搭配都有辦法蓋出來",run('LAYS_KEYS.every(function(id){return LAYS[id].a.some(function(a){return LAYS[id].b.some(function(b){var P=a==="boss"?["L2"]:PLOT_BASE.filter(function(k){return k!=="L2"&&(!ROOMS[a].big||isBigPlot(k));});return P.some(function(k){return LAY_NB[k].some(function(n){return !ROOMS[b].big||isBigPlot(n);});});});});})'));
   run('R({M3:["dev",1],M4:["studio",1]});');t("隔壁有搭配，產出增加",run('Math.abs(layNow().rooms.M3-.05)<1e-9&&Math.abs(layNow().rooms.M4-.05)<1e-9'),run('JSON.stringify(layNow().rooms)'));
-  run('R({M3:["dev",3],M4:["studio",3]});');t("兩間都升級，加成變大",run('Math.abs(layNow().rooms.M3-.075)<1e-9'));
+  run('R({M3:["dev",3],M4:["studio",3]});');t("兩間的效果都高，加成變大",run('Math.abs(layNow().rooms.M3-.075)<1e-9'));
   run('R({M3:["dev",1],T4:["studio",1]});');t("沒有相鄰就沒有加成",run('!layNow().rooms.M3'));
   run('R({M3:["dev",1],M4:["studio",1]});G.rooms.M4.build={to:2,left:3,total:5};assignSeats();');t("施工中不算搭配",run('!layNow().rooms.M3'));
   run('R({L3:["library",1],L4:["gym",1]});');t("太吵會扣分",run('layNow().bad===1&&layNow().mor<0'),run('layNow().mor'));
   run('R({T1:["dev",1],T2:["server",1],T3:["lab",1],T4:["pmroom",1],M3:["datalab",1]});');t("同層 5 間同類房間成為科技樓",run('layNow().floors[1].g==="tech"&&layNow().floors[1].lv===1'));
   t("單間加成有上限",run('(function(){var o=layCalc({M2:{type:"dev",lv:3},M1:{type:"studio",lv:3},M3:{type:"server",lv:3},T2:{type:"support",lv:3},L2:{type:"pmroom",lv:3}});return o.rooms.M2;})()')===0.15);
   t("預覽跟實際蓋好後相同",run('(function(){R({M3:["dev",1]});var a=layTry("M4","studio").map(function(x){return x.id;}).join();R({M3:["dev",1],M4:["studio",1]});return a&&a===layOfRoom("M4",layNow()).map(function(x){return x.id;}).join();})()'));
-  // 升級預覽不能改到遊戲
-  run('R({M3:["open",2],M2:["dev",1]});var S0=JSON.stringify(G),u=upImpact("M2"),S1=JSON.stringify(G);');t("升級預覽不會改到存檔",run('S0===S1'));t("升級預覽算得出影響",run('u.office&&u.here>0&&u.lost>=0&&u.drop>=0'),run('JSON.stringify(u)'));
-  t("開放辦公區不能升級，也沒有預覽",run('!!canUpgradeRoom("M3")&&upImpact("M3")===null'));
-  run('R({M2:["dev",1]});var n1=G.staff.filter(function(s){return !s.seat;}).length,u2=upImpact("M2"),n0=seatedIn("M2").length;upgradeRoom("M2");');t("預覽的沒座位人數跟實際一樣",run('n0>0&&u2.lost===G.staff.filter(function(s){return !s.seat;}).length-n1&&u2.lost===n0'),run('u2.lost+"/"+n0'));
   // 拆除、倉庫
-  run('R({M3:["dev",2]});G.money=1e8;G.store={};addDeco("M3","sofa");addDeco("M3","plant");var m0=G.money,rf=demolishRefund("M3");demolishRoom("M3");');t("拆除退三成",run('rf>0&&G.money-m0===rf&&rf<=(roomCost("dev",1)+roomCost("dev",2))*.31'));t("裝飾回到倉庫",run('G.store.sofa===1&&G.store.plant===1&&!G.decor.M3'));
-  run('var m1=G.money;addDeco("M2","sofa");');t("倉庫的裝飾擺回去免費",run('G.money===m1&&!G.store.sofa&&G.decor.M2.length===1'));run('var m2=G.money;sellDeco("plant");');t("倉庫可以賣掉",run('G.money>m2&&storeCount()===0&&!!sellDeco("plant")'));
-  t("買了再賣不會賺錢",run('(function(){var a=G.money;addDeco("M2","game");removeDeco("M2",G.decor.M2.length-1);sellDeco("game");return G.money<a;})()'));t("蓋了再拆不會賺錢",run('(function(){var a=G.money;buildRoom("M4","dev");G.rooms.M4.lv=1;G.rooms.M4.build=null;demolishRoom("M4");return G.money<a;})()'));
+  run('R({M3:["dev",2]});G.money=1e8;G.store={};addDeco("M3","sofa");addDeco("M3","plant");var m0=G.money,rf=demolishRefund("M3");demolishRoom("M3");');t("拆除退三成",run('rf>0&&G.money-m0===rf&&rf<=(roomCost("dev",1)+roomCost("dev",2))*.31'));run('function itemOf(k,t){return SP.byId(SP.reg[k].f)[SP.reg[k].r.items.filter(function(i){return SP.byId(SP.reg[k].f)[i].t===t;}).pop()];}function pull(k,t){var f=SP.reg[k].f;return SP.commit(f,SP.plan(f,"remove",itemOf(k,t).id));}var cs0=SP.count("M3").sofa,pe=pull("M3","sofa")||pull("M3","d_plant");');t("取消用途時家具留在原地，拆下來的裝飾回到倉庫",run('cs0===1&&!pe&&G.store.sofa===1&&G.store.plant===1&&!SP.count("M3").sofa'),run('pe'));
+  run('var m1=G.money;addDeco("M2","sofa");');t("倉庫的裝飾擺回去免費",run('G.money===m1&&!G.store.sofa&&SP.count("M2").sofa===1'));run('var m2=G.money;sellDeco("plant");');t("倉庫可以賣掉",run('G.money>m2&&storeCount()===0&&!!sellDeco("plant")'));
+  t("買了再賣不會賺錢",run('(function(){var a=G.money;addDeco("M2","game");pull("M2","d_game");sellDeco("game");return G.money<a;})()'));t("蓋了再拆不會賺錢",run('(function(){var a=G.money;buildRoom("M4","dev");G.rooms.M4.lv=1;G.rooms.M4.build=null;demolishRoom("M4");return G.money<a;})()'));
   // 搬房間
   run('R({M3:["dev",1]});G.flags.mvM=0;G.money=500;G.fin.cur.build=0;var e1=swapRooms("M3","M4");');t("每月第一次搬房間免費",run('!e1&&G.money===500&&G.fin.cur.build===0&&G.rooms.M4.type==="dev"'),run('e1+" "+G.money+" "+G.fin.cur.build'));
   t("同一個月再搬要付錢",run('!!swapRooms("M4","M3")&&G.money===500'));run('G.money=1e6;var e3=swapRooms("M4","M3");');t("付錢可以再搬",run('!e3&&G.money<1e6'));
@@ -230,7 +226,6 @@ group("p0",function(){                   // 接案警告、名聲、階級說明
   t("說可以再擴大的階級，土地上限真的變大",run('STAGES.every(function(S,i){return /擴大|都能用/.test(S.desc)===(i>0&&YARD_MAX[i]>YARD_MAX[i-1]);})'));
   t("說整片街區的階級，才能買下所有的地",run('STAGES.map(function(S,i){return S.desc.indexOf("整片街區")>=0?i:"";}).join("")==String(YARD_MAX.indexOf(YARD.length))'));
   t("說往上加開樓層的階級，就是二樓開放的階級",run('STAGES.map(function(S,i){return S.desc.indexOf("加開樓層")>=0?i:"";}).join("")==String(FLOORS[2].stage)'));
-  t("說房間升到 3 級的階級寫對",run('STAGES.every(function(S,i){return S.desc.indexOf("升到 3 級")<0||maxRoomLv(i)===3&&maxRoomLv(i-1)===2;})'));
   // 產品名稱
   run('NG();var _p=pick;pick=function(a){return a[0];};var N=[];for(var i=0;i<12;i++)N.push(startProduct({cat:"game",aud:"stu",size:0}).name);pick=_p;');
   t("同類產品預設名不重複",run('N.filter(function(x,i){return N.indexOf(x)!==i;}).length')===0&&run('N[1]===N[0]+" 2"&&N[2]===N[0]+" 3"'),run('N.join()'));t("預設名不超過 10 字",run('N.every(function(x){return x.length<=10;})'));
@@ -266,7 +261,7 @@ group("found",function(){
   t("數據分析師 7 天前和 3 天前各提醒一次",warn("data")==="7,3",warn("data"));t("其他背景只在 3 天前提醒",warn("tech")==="3",warn("tech"));
   t("數據分析師評分 −0.2、工作量 +5%",near(v("data",'scoreAdd({cat:"tool"})')-v("tech",'scoreAdd({cat:"tool"})'),-.2)&&Math.abs(v("data",'productCost("tool",2)')/v("tech",'productCost("tool",2)')-1.05)<.01);
   // 財務會計
-  t("財務：房租、維護、福利 −15%",v("tech",'rentNow()')===1389&&v("fin",'rentNow()')===1181&&near(v("fin",'upkeepMult()')/v("tech",'upkeepMult()'),.85)&&v("fin",'G.policy.perks=2;perksMonthly()/G.staff.length')===323);
+  t("財務：房租、維護、福利 −15%",v("tech",'rentNow()-RENT_CELL[0]*yardCells()')===0&&near(v("fin",'rentNow()')/v("tech",'rentNow()'),.85)&&near(v("fin",'upkeepMult()')/v("tech",'upkeepMult()'),.85)&&v("fin",'G.policy.perks=2;perksMonthly()/G.staff.length')===323);
   t("財務：利率 −20%、稅 −15%",near(v("fin",'loanRate()')/v("tech",'loanRate()'),.8)&&near(v("fin",'taxRate()')/v("tech",'taxRate()'),.85));
   function die(k){ng(k);return run('var n=0;G.staff=[];while(!G.over&&n<9){G.money=-1e6;endMonth();n++;}n');}t("財務可以多撐一個月",die("tech")===2&&die("fin")===3,die("tech")+" "+die("fin"));
   t("財務：研發慢只有第一年",near(v("fin",'roleOut("eng")')/v("tech",'roleOut("eng")'),.85)&&near(v("fin",'G.year=2;memoClear();roleOut("eng")')/v("tech",'G.year=2;memoClear();roleOut("eng")'),1)&&near(v("fin",'roleOut("sal")')/v("tech",'roleOut("sal")'),1));
@@ -320,18 +315,18 @@ group("space",function(){
   run('var k2=rk(30,25);');t("沒有門不能指定用途",run('/門/.test(canBuildRoom(k2,"meeting"))'));run('go(1,"door",{o:"h",x:32,y:30});');t("有門就可以",run('canBuildRoom(k2,"meeting")===""'),run('canBuildRoom(k2,"meeting")'));
   run('go(1,"wall",BD.path(32,23,32,30));');t("隔成兩間，門留給其中一間",run('PLOT_KEYS.length===3&&rk(29,25)!==rk(34,25)&&[rk(29,25),rk(34,25)].filter(function(k){return roomShut(k);}).length===1'));
   run('go(1,"door",{o:"v",x:32,y:26});var kb=rk(34,25),ka=rk(29,25);');t("隔壁關係：共用一面牆",run('LAY_NB[ka].indexOf(kb)>=0&&LAY_NB[kb].indexOf(ka)>=0'));
-  t("太小的房間不能蓋大型設施",run('/太小/.test(canBuildRoom(kb,"canteen"))'));run('var e2=buildRoom(kb,"meeting");for(var i=0;i<4;i++)tickBuild();');t("裝修三天後會議室能用",run('!e2&&roomsOf("meeting").length===1'),run('e2'));
+  t("太小的房間不能蓋大型設施",run('/太小/.test(canBuildRoom(kb,"canteen"))'));run('var e2=buildRoom(kb,"meeting");for(var i=0;i<4;i++)tickBuild();var n2=roomsOf("meeting").length,w2=roomIdle(kb),f2=go(1,"furnish",kb);');t("裝修好但沒有會議桌還不能用，補齊家具就能用",run('!e2&&n2===0&&/會議桌/.test(w2)&&!f2&&roomsOf("meeting").length===1'),run('e2+w2+f2'));
   t("會議室不能放辦公桌",run('/不能放/.test(go(1,"item","desk",33,24,0))'),run('go(1,"item","desk",33,24,0)'));
-  run('addDeco(kb,"sofa");go(1,"unwall",BD.path(32,23,32,30));');t("拆掉中間的牆，會議室留著",run('rk(29,25)===kb&&rk(34,25)===kb&&G.rooms[kb].type==="meeting"&&PLOT_KEYS.length===2&&G.decor[kb].length===1'));
+  run('addDeco(kb,"sofa");go(1,"unwall",BD.path(32,23,32,30));');t("拆掉中間的牆，會議室留著",run('rk(29,25)===kb&&rk(34,25)===kb&&G.rooms[kb].type==="meeting"&&PLOT_KEYS.length===2&&SP.count(kb).sofa===1'));
   run('var ref=demolishRefund(kb),m2=G.money;var rz=go(1,"raze",25*46+30);');t("整間拆掉：退裝修費、裝飾進倉庫",run('!rz&&!G.rooms[kb]&&G.store.sofa===1&&G.money>m2+ref&&PLOT_KEYS.length===1'),run('rz+" "+(G.money-m2)+" "+ref'));
-  run('SP.back("undo","redo");');t("整間拆掉也能復原",run('G.rooms[kb].type==="meeting"&&!G.store.sofa&&G.decor[kb].length===1&&G.money===m2'));
+  run('SP.back("undo","redo");');t("整間拆掉也能復原",run('G.rooms[kb].type==="meeting"&&!G.store.sofa&&SP.count(kb).sofa===1&&G.money===m2'));
   t("拆了再蓋不會賺錢",run('(function(){N2(1);var a=G.money;go(1,"item","desk",22,26,0);var i=SP.fl[1].B.items.slice(-1)[0].id;go(1,"remove",i);SP.fl[1].B.items.filter(function(q){return q.t==="desk";}).forEach(function(q){go(1,"remove",q.id);});for(var j=0;j<20;j++){go(1,"item","desk",18,24,0);go(1,"remove",SP.fl[1].B.items.slice(-1)[0].id);}return G.money<=a+4*180;})()'));
   // 直接把開放辦公區改成專屬部門
   run('N2(1);var e3=buildRoom("R1","dev");');t("裝修中座位先停用",run('!e3&&totalSeats()===0'),run('e3'));run('for(var i=0;i<4;i++)tickBuild();');t("完工後只給工程師坐",run('totalSeats()===4&&G.staff.every(function(s){return !!s.seat===(s.role==="eng");})'));
   run('demolishRoom("R1");');t("取消用途變回開放辦公區",run('G.rooms.R1.type==="open"&&G.staff.every(function(s){return s.seat;})'));
   // 樓上
   run('N2(5,1e8);var rf=rentFloor();');t("新樓層是一整片空樓板，有電梯",run('!rf&&SP.keys[2].length===1&&SP.fl[2].B.items[0].t==="lift"&&SP.reg[SP.keys[2][0]].open'),run('rf+JSON.stringify(SP.keys)'));
-  t("電梯不能拆，電梯口不能擋",run('!!go(2,"remove",SP.fl[2].B.items[0].id)&&!!go(2,"item","plant",19,26,0)&&!!go(2,"raze",24*46+19)'));
+  t("電梯不能拆，電梯口不能擋",run('!!go(2,"remove",SP.fl[2].B.items[0].id)&&!!go(2,"item","plant",SP.fl[2].B.gate.x,SP.fl[2].B.gate.y,0)&&!!go(2,"raze",24*46+19)'));
   run('go(2,"item","desk",22,24,0);');t("樓上放桌子有座位",run('totalSeats()===5&&liftUse()>=0'),run('totalSeats()'));run('buyYard("33");');t("買地時樓上的樓板一起變大",run('SP.fl[2].B.land[25*46+30]===1&&SP.fl[2].B.land[30*46+30]===0'));
   // 存檔
   run('var J1=serialize(),q1=JSON.stringify([SP.keys,totalSeats(),G.rooms]);newGame({name:"b",color:"sun",style:"tech",diff:"normal",seed:3});applySave(J1);');t("新格式存檔讀得回來",run('JSON.stringify([SP.keys,totalSeats(),G.rooms])===q1&&(function(){function f(j){var o=JSON.parse(j);delete o.queue;delete o.rs;return JSON.stringify(o);}return f(J1)===f(serialize())&&JSON.parse(J1).rs===G.rs;})()'));
@@ -343,10 +338,101 @@ group("space",function(){
   t("多給的房間和直接轉換的格局一樣",run('(function(){var a=JSON.stringify(G.bd.f[1]);var r={};Object.keys(G.rooms).forEach(function(k){r[k]=[G.rooms[k].type,G.rooms[k].lv];});var e=LAY_EDGE.map(function(x){return x.slice().sort().join("-");}).sort().join();SP.lease(r);var F=JSON.parse(a);return F.l===G.bd.f[1].l&&F.h===G.bd.f[1].h&&F.v===G.bd.f[1].v&&e===LAY_EDGE.map(function(x){return x.slice().sort().join("-");}).sort().join();})()'));
   run('G.stage=9;G.floors=4;memoClear();');t("老租約加開樓層也有隔好的房間",run('SP.keys[4].length===13&&PLOT_KEYS.filter(function(k){return /^F4/.test(k);}).length===12'),run('JSON.stringify(SP.keys[4])'));
   // 機器人玩兩年，建造全部成功
-  run('BOTERR.length=0;runBot({strat:"adv",style:"design",diff:"normal",seed:31,years:1.5});');t("機器人蓋房間沒有失敗",!run('BOTERR.join()'),run('BOTERR.slice(0,3).join()'));t("機器人的公司沒有走不到的座位",!run('spaceWarn(1).map(function(w){return w.t;}).join()'),run('spaceWarn(1).map(function(w){return w.t;}).join()'));
-  t("地產支出有分類",run('G.hist.length>0&&FIN_NAMES.land==="買地"&&(G.stats.yard||0)>0'));
+  t("家具代號不會和建造工具撞名",run('["pick","box","wall","door","window","floor","move","off","land","item","unwall","furnish"].every(function(k){return !BD.ITEMS[k];})'));
+  run('BOTERR.length=0;runBot({strat:"adv",style:"design",diff:"normal",seed:31,years:1.5});');t("機器人蓋房間沒有失敗",!run('BOTERR.join()'),run('BOTERR.slice(0,3).join()'));t("機器人的公司沒有走不到的座位",!run('spaceWarn(1).map(function(w){return w.t;}).filter(function(x){return !/家具不齊|缺/.test(x);}).join()'),run('spaceWarn(1).map(function(w){return w.t;}).join()'));
+  t("地產支出有分類",run('G.hist.length>0&&FIN_NAMES.land==="買地擴建"&&(G.stats.yard||0)>0'));
 });
 
+/* ---------- 家具、窗戶、房間效果、辦公室分數 ---------- */
+group("furn",function(){
+  run('function go(f,k,a,c,d,e){return SP.commit(f,SP.plan(f,k,a,c,d,e));}function NR(w,h,type,st){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:21});G.stage=9;G.money=1e9;RES_KEYS.forEach(function(k){G.research.done[k]=1;});memoClear();SP.grow(function(x,y){return x>0&&x<45&&y>0&&y<31;});var e=go(1,"wall",BD.box(4,4,4+w,4+h))||go(1,"door",{o:"h",x:4+(w<4?w-1:w>>1),y:4+h});if(e)throw new Error(e);var k=SP.fl[1].key[SP.fl[1].D.id[4*46+4]];if(type)G.rooms[k]={type:type,lv:1,build:null};memoClear();return k;}');
+  t("40 種用途都有需求，家具都存在",run('ROOM_KEYS.every(function(k){return RNEED[k];})&&ROOM_KEYS.length===40&&Object.keys(RNEED).every(function(k){var q=RNEED[k];return ROOMS[k]&&q.need.concat(q.plus).every(function(x){return BD.ITEMS[x.id]&&BD.ITEMS[x.id].cat;})&&q.min[0]>=q.min[1]*q.min[2]&&q.good>q.min[0];})'),run('ROOM_KEYS.length+" "+ROOM_KEYS.filter(function(k){return !RNEED[k];}).join()'));
+  t("22 種裝飾都能自己擺",run('Object.keys(DECO).length===22&&Object.keys(DECO).every(function(k){var T=BD.ITEMS[DECO[k].it];return T&&T.deco===k&&T.cost===DECO[k].cost;})'));
+  t("家具資料完整",run('FURN_KEYS.filter(function(k){var T=BD.ITEMS[k];return !(T.name&&T.cost>0&&T.w>0&&T.h>0&&T.solid&&FURN_CATS.some(function(c){return c[0]===T.cat;})&&T.solid.every(function(q){return q[0]>=0&&q[1]>=0&&q[0]+q[2]<=T.w+1e-9&&q[1]+q[3]<=T.h+1e-9;}));}).join()')==="",run('FURN_KEYS.length'));
+  // 每種用途：最小的房間放得下必要家具，補齊之後剛好能用
+  run('var bad=[],top=[];Object.keys(RNEED).forEach(function(ty){var q=RNEED[ty].min,k=NR(q[2],Math.max(q[1],Math.ceil(q[0]/q[2])),ty),e=go(1,"furnish",k),p=roomPow(k),m=roomMiss(k,ty);if(ty!=="open"&&ty!=="boss"&&e||m.length||p<1||roomFit(k,ty)||!SP.on(k)||roomShut(k))bad.push(ty+":"+e+" "+missText(m)+" "+p+roomFit(k,ty));});');
+  t("最小的房間也放得下必要家具，效果至少 100%",!run('bad.join()'),run('bad.join(" | ")'));
+  // 寬敞的房間：家具放滿可以到 300%
+  run('var low=[];Object.keys(RNEED).forEach(function(ty){if(ty==="open"||ty==="boss")return;var q=RNEED[ty],w=Math.ceil(Math.sqrt(q.good*1.5)),k=NR(w,Math.ceil(q.good/w)+1,ty),l=needList(k,ty);q.plus.forEach(function(x){for(var i=0;i<x.n;i++)l.push(x.id);});Object.keys(DECO).forEach(function(d){G.store[d]=9;});go(1,"furnish",k,l);if(roomPow(k)<2.7)low.push(ty+" "+roomPow(k)+" "+JSON.stringify([roomCalc(k,ty).raw,roomCalc(k,ty).area]));});');
+  t("寬敞、家具齊全的房間接近 300%",!run('low.join()'),run('low.join(" | ")'));
+  // 效果計算
+  run('var k=NR(4,3,"meeting"),p0=roomPow(k);go(1,"furnish",k);var p1=roomPow(k);go(1,"furnish",k,["whiteb"]);var p2=roomPow(k);');t("沒有會議桌是 0，有了是 100%，加白板更高",run('p0===0&&p1===1&&p2>p1&&p2<1.2'),run('[p0,p1,p2].join()'));
+  run('go(1,"unwall",[]);var K2=NR(9,6,"meeting");go(1,"furnish",K2);');t("同樣的家具，房間大效果比較好",run('roomPow(K2)>p1'),run('roomPow(K2)'));
+  run('var k=NR(5,4,"lab");go(1,"furnish",k,["bench"]);');t("必要家具少一樣，效果打折",run('Math.abs(roomPow(k)-.5*(1+roomCalc(k,"lab").area))<.02&&/白板/.test(roomIdle(k))'),run('roomPow(k)+roomIdle(k)'));
+  t("太小會提醒擴大或換用途",run('(function(){var k=NR(3,3,"meeting");return spaceWarn(1).some(function(w){return /太小/.test(w.t)&&/擴大/.test(w.t)&&/換/.test(w.t);})&&!SP.on(k);})()'));
+  t("會議室效果 200% 可以接更大的案子",run('(function(){var k=NR(9,6,"meeting"),l=needList(k,"meeting");RNEED.meeting.plus.forEach(function(x){for(var i=0;i<x.n;i++)l.push(x.id);});go(1,"furnish",k,l);return meetingLv()>=2;})()'),run('meetingLv()'));
+  // 窗戶
+  run('var k=NR(6,4,"meeting"),m0=G.money,e1=go(1,"window",[{o:"h",x:5,y:4}]),m1=G.money,l1=roomLight(k),e2=go(1,"window",[{o:"h",x:5,y:4}]),e3=go(1,"window",[{o:"h",x:7,y:8}]),e4=go(1,"window",[{o:"h",x:20,y:12}]);');
+  t("外牆可以裝窗，付錢、變亮",run('!e1&&m0-m1===BD.COST.win&&Math.abs(l1-9/24)<1e-9'),run('e1+l1'));t("重複、門上、沒有牆都不能裝",run('/已經有/.test(e2)&&/門/.test(e3)&&/牆上/.test(e4)'),run('e2+e3+e4'));
+  run('go(1,"wall",BD.path(7,4,7,8));var e5=go(1,"window",[{o:"v",x:7,y:5}]);');t("兩間房間中間的牆不能裝窗",run('/外牆/.test(e5)'),run('e5'));
+  run('go(1,"wall",BD.box(4,1,7,4));var k5=SP.fl[1].key[SP.fl[1].D.id[4*46+4]];');t("窗外蓋了別的房間就沒有光",run('roomLight(k5)===0'),run('roomLight(k5)'));
+  run('var k=NR(6,4,"meeting");go(1,"window",BD.path(4,4,10,4));var full=roomLight(k),u=go(1,"unwall",[{o:"h",x:5,y:4}],true);');t("拖一排可以一次裝好，拆窗會留下牆",run('full===1&&!u&&SP.fl[1].B.H[4*46+5]===1'),run('full+u'));
+  // 搬家具、地板
+  run('var k=NR(6,5,"meeting");go(1,"furnish",k);var it=itemOf2("meet"),m0=G.money,e6=go(1,"move",it.id,4,4,0),i2=SP.byId(1)[it.id];function itemOf2(t){return SP.fl[1].B.items.filter(function(i){return i.t===t;})[0];}');t("家具可以免費搬動",run('!e6&&G.money===m0&&i2.x===4&&i2.y===4'),run('e6'));run('SP.back("undo","redo");');t("搬動可以復原",run('SP.byId(1)[it.id].x===it.x'));
+  run('var cs=SP.reg[k].r.cells,m0=G.money,f1=go(1,"floor",cs,4),m1=G.money,f2=go(1,"floor",cs.slice(0,2),6);');t("地板可以整間或一格一格換",run('!f1&&!f2&&m0-m1===cs.length*BD.FLOORS[4].cost&&SP.fl[1].B.floor[cs[0]]===6&&SP.fl[1].B.floor[cs[5]]===4'),run('f1+f2'));
+  run('var J=serialize();applySave(J);');t("窗戶、地板、家具存讀檔後相同",run('serialize()===J||SP.fl[1].B.floor[cs[0]]===6&&JSON.stringify(JSON.parse(J).bd)===JSON.stringify(G.bd)'));t("7 種主題都有地板",run('Object.keys(THEMES).length===7&&Object.keys(THEMES).every(function(k){return BD.FLOORS.some(function(f){return f&&f.th===k;});})'));
+  // 對調
+  run('var a=NR(6,5,"meeting");go(1,"wall",BD.box(12,4,18,9));go(1,"door",{o:"h",x:14,y:9});var b=SP.fl[1].key[SP.fl[1].D.id[4*46+12]];go(1,"furnish",a);G.rooms[b]={type:"pantry",lv:1,build:null};go(1,"furnish",b);var e7=swapRooms(a,b);');t("對調用途時家具跟著搬",run('!e7&&G.rooms[a].type==="pantry"&&roomPow(a)>=1&&roomPow(b)>=1&&SP.count(b).meet===1'),run('e7'));
+  // 辦公室分數
+  run('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:21});var s0=officeScore();G.money=1e6;go(1,"window",[{o:"h",x:19,y:24}]);var s1=officeScore();');t("五項相加就是總分，上限 100",run('OS_KEYS.length===5&&sum(OS_KEYS,function(k){return OS_MAX[k];})===100&&s0.total===sum(OS_KEYS,function(k){return s0[k];})'),run('JSON.stringify(s0)'));t("裝窗戶會增加採光",run('s1.sun>s0.sun'));
+  run('var g0=officeScore();SP.commit(1,SP.plan(1,"furnish","R1",["plant"]));addDeco("R1","trophy");var g1=officeScore();');t("放盆栽和裝飾會加分",run('g1.green>=g0.green&&g1.deco>g0.deco'),run('JSON.stringify([g0,g1])'));
+  t("解鎖條件沒到的裝飾不能買",run('/解鎖/.test(addDeco("R1","throne"))'),run('addDeco("R1","throne")'));
+  // 舊存檔：等級變成效果下限，家具自動補齊，裝飾和辦公室分數不會變差
+  ctx.OLD=require("fs").readFileSync(__dirname+"/save-1.0.json","utf8");run('var O=JSON.parse(OLD),lvs={},dn=0;Object.keys(O.rooms).forEach(function(k){var r=O.rooms[k];lvs[r.type]=(lvs[r.type]||0)+(r.build?r.build.to:r.lv);});Object.keys(O.decor||{}).forEach(function(k){dn+=O.decor[k].length;});applySave(OLD);var ms=PLOT_KEYS.filter(function(k){return G.rooms[k]&&G.rooms[k].type!=="open"&&roomMiss(k,G.rooms[k].type).length;}).map(function(k){return k+G.rooms[k].type+missText(roomMiss(k,G.rooms[k].type));});');
+  t("舊存檔的房間家具都補齊",!run('ms.join()'),run('ms.join()'));t("舊存檔的效果不會比以前低",run('Object.keys(lvs).every(function(t){return sum(PLOT_KEYS,function(k){return G.rooms[k]&&G.rooms[k].type===t?roomPow(k):0;})>=lvs[t]-1e-9;})'),run('JSON.stringify(lvs)'));
+  t("舊存檔的裝飾都還在",run('decoCount()+storeCount()>=dn'),run('[decoCount(),storeCount(),dn].join()'));t("舊存檔的座位都走得到，也沒有警告",run('!spaceWarn(1).length&&G.staff.length>0'),run('JSON.stringify(spaceWarn(1))'));
+  run('var J=serialize();applySave(J);');t("轉換過的存檔再讀一次不會變",run('JSON.stringify(JSON.parse(J).bd)===JSON.stringify(G.bd)&&JSON.stringify(JSON.parse(J).rooms)===JSON.stringify(G.rooms)'));
+});
+/* ---------- 樓梯與電梯 ---------- */
+group("stair",function(){
+  run('function go(f,k,a,c,d,e){return SP.commit(f,SP.plan(f,k,a,c,d,e));}function at(f){var i=SP.liftAt(f);return i?i.x+","+i.y:"";}function NF(st,m){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:21});G.stage=st;G.money=m;memoClear();}');
+  run('NF(5,1e8);var none=at(1),e1=rentFloor(),p1=at(1),p2=at(2);');t("加蓋二樓時一樓也有樓梯和電梯，上下同一個位置",run('none===""&&!e1&&p1&&p1===p2&&SP.upOk()&&!spaceWarn(1).length'),run('[e1,p1,p2].join(" ")+JSON.stringify(spaceWarn(1))'));
+  run('var e2=rentFloor();');t("再加蓋一層，還是同一個位置",run('!e2&&at(3)===p1&&SP.fl[3].B.gate.x===SP.fl[1].B.core.x'),run('e2+at(3)'));
+  t("一樓的樓梯不能拆，出入口不能放東西、不能蓋牆",run('var c=SP.fl[1].B.core;!!go(1,"remove",SP.liftAt(1).id)&&/樓梯/.test(go(1,"item","plant",c.x,c.y,0))&&!!go(1,"wall",[{o:"h",x:c.x,y:c.y}])&&!!go(1,"wall",[{o:"v",x:c.x+1,y:c.y}])'));
+  run('var c=SP.fl[1].B.core,bx=go(1,"wall",BD.box(c.x-1,c.y-1,c.x+3,c.y+2)),w1=spaceWarn(1).map(function(w){return w.t;}).join(),s2=SP.reg[SP.keys[2][0]].open;SP.back("undo","redo");');t("把樓梯圍起來又沒有門：會警告，樓上先停用；復原就好了",run('!bx&&/樓梯/.test(w1)&&!s2&&SP.reg[SP.keys[2][0]].open&&!spaceWarn(1).length'),run('bx+w1+s2'));
+  run('var J=serialize();applySave(J);');t("存讀檔後樓梯還在原位",run('at(1)===p1&&at(2)===p1&&!!SP.fl[1].B.core&&JSON.stringify(JSON.parse(J).bd)===JSON.stringify(G.bd)'));
+  run('var m0=G.money,to=null;for(var y=1;y<29&&!to;y++)for(var x=1;x<44&&!to;x++)if(!SP.coreWhy(x,y)&&x+","+y!==p1)to=[x,y];var e3=moveCore(to[0],to[1]);');t("可以付錢把樓梯和電梯搬到別的位置，每層一起搬",run('!e3&&at(1)===to.join()&&at(2)===to.join()&&at(3)===to.join()&&m0-G.money===Math.round(CORE_MOVE*3*(1+G.stage*.4))&&SP.upOk()'),run('e3+to+(m0-G.money)'));
+  t("壓到桌子或超出土地就不能搬",run('/家具|牆|辦公/.test(moveCore(18,24))&&/土地/.test(moveCore(2,2))'),run('moveCore(18,24)+moveCore(2,2)'));
+  run('var g0=yardBlock("33")||buyYard("33");');t("買地之後樓梯還是走得到",run('!g0&&SP.upOk()&&!spaceWarn(1).length'),run('g0+JSON.stringify(spaceWarn(1))'));
+  // 小工作室塞滿桌子，放不下的時候要講清楚
+  run('NF(3,1e8);var b=0;for(var y=20;y<30;y++)for(var x=14;x<30;x++)if(!go(1,"item","plant",x,y,0))b++;var e4=rentFloor();');t("一樓沒有空位時不會扣錢，會說明原因",run('/2×2/.test(e4)&&G.floors===1&&!SP.liftAt(1)||!e4&&SP.upOk()'),run('e4+b'));
+  // 舊存檔
+  ctx.OLD=require("fs").readFileSync(__dirname+"/save-1.0.json","utf8");run('applySave(OLD);');t("舊存檔有樓上時，一樓會補上樓梯和電梯",run('G.floors<2||at(1)===at(2)&&SP.upOk()'),run('G.floors+" "+at(1)+" "+at(2)'));
+  run('N2x();function N2x(){NF(7,1e9);SP.lease({M2:["open",3],L2:["boss",1],M3:["open",1]});for(var i=0;i<3;i++)rentFloor();}');t("老租約的大樓樓梯在大廳",run('at(1)==="19,25"&&at(4)==="19,25"&&SP.upOk()&&!spaceWarn(1).length'),run('at(1)+" "+at(4)+JSON.stringify(spaceWarn(1))'));
+  // 上一版的存檔：有樓上，但一樓還沒有樓梯
+  run('NF(5,1e8);rentFloor();var o=JSON.parse(serialize());o.bd.f[1].i=o.bd.f[1].i.filter(function(a){return a[1]!=="lift";});applySave(o);');t("上一版的存檔讀進來會自動補樓梯",run('!!SP.liftAt(1)&&SP.upOk()&&!spaceWarn(1).length'),run('at(1)'));
+});
+/* ---------- 擴建的里程碑與開銷 ---------- */
+group("grow",function(){
+  run('function go(f,k,a,c,d,e){return SP.commit(f,SP.plan(f,k,a,c,d,e));}function NW(st,m){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:21});G.stage=st;G.money=m;memoClear();}function builds(){return G.chron.filter(function(x){return x.k==="build";}).map(function(x){return x.t;});}');
+  // 租金和維護
+  run('NW(0,1e6);var r0=rentNow(),u0=upkeepMonthly();');t("一開始的租金和維護照格數算",run('r0===RENT_CELL[0]*80&&careParts(0).cell===CARE_CELL[0]*roomCells()&&u0===careParts(0).cell+careParts(0).room'),run('r0+" "+u0+" "+roomCells()'));
+  t("階級越高，每格租金、清潔費和設備保養都越貴",run('[RENT_CELL,CARE_CELL,CARE_ROOM].every(function(A){return A.length===STAGES.length&&A.every(function(v,i){return !i||v>A[i-1];});})'));
+  t("升級前看得到之後的租金和維護",run('rentAt(1)>rentNow()&&upkeepAt(1)>upkeepMonthly()'));
+  run('go(1,"wall",BD.box(24,24,28,29));go(1,"door",{o:"h",x:26,y:29});');t("多蓋一間，維護就多那幾格的錢",run('upkeepMonthly()-u0===CARE_CELL[0]*20'),run('upkeepMonthly()+" "+roomCells()'));
+  t("財務背景的租金和維護一樣打折",run('var a=rentNow(),b=upkeepMonthly();G.style="fin";memoClear();var c=rentNow()/a,d=upkeepMonthly()/b;G.style="tech";memoClear();Math.abs(c-.85)<.01&&Math.abs(d-.85)<.01'),run('c+" "+d'));
+  // 買地
+  run('NW(0,1e6);var m0=G.money,k=yardCost("33"),e=buyYard("33");');t("買地記在「買地擴建」，也算進累計",run('!e&&G.fin.cur.land===-k&&G.stats.capex.land===k&&m0-G.money===k'),run('JSON.stringify(G.stats.capex)'));
+  t("第一次擴建寫進公司史，馬上拿到成就",run('builds().length===1&&/^第一次擴建：買下/.test(builds()[0])&&!!G.ach.gr1'),run('builds().join()'));
+  run('buyYard("13");');t("第二次就不寫第一次了",run('builds().length===2&&/^買下/.test(builds()[1])'),run('builds().join()'));
+  run('go(1,"wall",BD.box(24,24,28,29));go(1,"door",{o:"h",x:26,y:29});var b1=G.stats.capex.build;SP.back("undo","redo");SP.back("undo","redo");');t("裝修復原後，累計花費也退回來",run('b1>0&&!G.stats.capex.build'),run('b1+" "+G.stats.capex.build'));
+  // 加蓋
+  run('NW(3,1e8);var e2=rentFloor();');t("加蓋記在「加蓋樓層」，寫進公司史、拿到成就",run('!e2&&G.fin.cur.floor===-FLOORS[2].cost&&!G.fin.cur.build&&builds().length===1&&/加蓋 2 樓/.test(builds()[0])&&!!G.ach.gf1'),run('e2+builds().join()+JSON.stringify(G.fin.cur)'));
+  // 重要房間
+  run('NW(2,1e8);G.research.done.green=true;buyYard("33");go(1,"wall",BD.box(28,23,36,30));go(1,"door",{o:"h",x:32,y:30});var q=PLOT_KEYS.filter(function(k){return !G.rooms[k]&&SP.reg[k].n>40;})[0],c=roomCost("lab",1),m1=G.money,e3=buildRoom(q,"lab");');
+  t("蓋重要房間記在「重要房間」",run('!e3&&G.fin.cur.big===-c'),run('e3+JSON.stringify(G.fin.cur)'));
+  run('for(var i=0;i<30;i++)tickBuild();');t("裝修好了，家具沒擺齊還不算落成",run('!!G.rooms[q].lv&&!!roomIdle(q)&&!G.stats.big.lab&&!builds().some(function(x){return /落成/.test(x);})'),run('JSON.stringify(G.rooms[q])+roomIdle(q)+builds().join()'));
+  run('var e4=go(1,"furnish",q,needList(q,"lab"));tickBuild();tickBuild();');t("家具擺齊就落成，公司史只寫一次，拿到成就",run('!e4&&!!G.stats.big.lab&&builds().filter(function(x){return /研發實驗室落成/.test(x);}).length===1&&!!G.ach.gb1&&bigCount()===1'),run('e4+roomIdle(q)+builds().join()'));
+  run('var J=JSON.parse(serialize());delete J.stats.big;delete J.stats.capex;J.chron=[];applySave(J);tickBuild();');t("以前的存檔：已經有的房間直接算，不補寫公司史",run('bigCount()===1&&!builds().length'),run('builds().join()'));
+  t("重要房間的代號都存在、不重複",run('BIG_ROOMS.every(function(k,i){return ROOMS[k]&&BIG_ROOMS.indexOf(k)===i;})&&OPEN_BIG.every(bigRoom)'));
+  t("成就代號不重複、每個都有說明",run('var o={};ACH.every(function(a){var ok=!o[a[0]]&&a[1]&&a[2];o[a[0]]=1;return ok;})'),run('ACH.length'));
+  t("每一種財務分類都有名稱",run('CAPEX_KEYS.every(function(k){return !!FIN_NAMES[k];})'));
+  // 擴建的錢不用繳稅
+  run('function tax(cat){NW(2,1e8);G.fin.cur={contract:9e6};if(cat)G.fin.cur[cat]=-5e6;extMonthPre();return G.fin.cur.tax||0;}var t0=tax(""),ts=CAPEX_KEYS.map(tax);');t("擴建類的支出不會影響稅金",run('t0<0&&ts.every(function(x){return x===t0;})'),run('t0+" "+ts'));
+  // 老租約：租金照舊，維護只算房間
+  ctx.OLD=require("fs").readFileSync(__dirname+"/save-1.0.json","utf8");run('applySave(OLD);');t("舊存檔的租金照舊，不收水電清潔",run('G.bd.old&&rentNow()===Math.round(STAGES[G.stage].rent*sty("fix",1))&&careParts(G.stage).cell===0'),run('rentNow()+JSON.stringify(careParts(G.stage))'));
+  run('for(var i=0;i<3;i++)tickBuild();');t("舊存檔讀進來不會冒出一堆落成紀錄",run('!builds().some(function(x){return /落成/.test(x);})'),run('builds().join()'));
+});
 group("perf",function(){
   run('runBot({strat:"care",style:"design",diff:"normal",seed:314187,years:4})');var a=Date.now();run('for(var i=0;i<56;i++){var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();}');var ms=(Date.now()-a)/56;t("後期每天計算少於 25 毫秒",ms<25,ms.toFixed(1)+" ms，員工 "+run('G.staff.length'));
   var kb=run('serialize().length')/1024;t("存檔小於 700 KB",kb<700,kb.toFixed(0)+" KB");console.log("  後期每天 "+ms.toFixed(1)+" ms、存檔 "+kb.toFixed(0)+" KB、員工 "+run('G.staff.length'));

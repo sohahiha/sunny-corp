@@ -4,15 +4,17 @@
    牆蓋在格線上，不佔格子：H 是橫向格線（第 y 條、第 x 格），V 是直向格線（第 x 條、第 y 格）。
    房間不存檔，每次由牆重新算：被牆、門圍起來、碰不到外面的一塊，就是一間。
    所有建造都走「先試算 plan → 再 commit」，復原就是把 commit 記下的反向改動套回去。 */
-var BD={W:46,H:34,STREET:31,Q:4,WALL:1,DOOR:2,REFUND:.3};      // 拆除退三成，和現在遊戲拆房間一樣
-BD.COST={wall:120,door:350};                                    // 暫定價格，階段 5 再平衡
-/* r=0 的樣子；seat 是椅子中心，solid 是擋路的範圍 [x,y,寬,高]，單位都是格。轉向由 BD.turn 換算 */
+var BD={W:46,H:34,STREET:31,Q:4,WALL:1,DOOR:2,WIN:3,REFUND:.3};      // 拆除退三成，和現在遊戲拆房間一樣
+BD.COST={wall:180,door:500,win:400};
+BD.LIT=9;                                                       // 一扇窗照亮幾格
+/* r=0 的樣子；seat 是椅子中心，solid 是擋路的範圍 [x,y,寬,高]，單位都是格。轉向由 BD.turn 換算。
+   這裡只放基本的幾種，其他家具在 data-furn.js 加進來 */
 BD.ITEMS={
   desk:{name:"辦公桌",cost:600,w:2,h:2,seat:[1,1.2],solid:[[0,0,2,1],[.6,1.1,.8,.5]],turns:4},
   shelf:{name:"書架",cost:300,w:2,h:1,solid:[[0,0,2,1]],turns:4},
   cooler:{name:"飲水機",cost:250,w:1,h:1,solid:[[.15,.15,.7,.75]],turns:1},
   plant:{name:"盆栽",cost:80,w:1,h:1,solid:[[.15,.2,.7,.7]],turns:1,out:1},
-  lift:{name:"電梯",cost:0,w:2,h:1,solid:[[0,0,2,1]],turns:1,fix:1}      // 樓上才有，不能搬也不能拆
+  lift:{name:"電梯",cost:0,w:2,h:1,solid:[[0,0,2,1]],turns:1,fix:1}      // 有樓上才有，規則在 sys-stairs.js
 };
 
 /* ---------- 資料 ---------- */
@@ -98,8 +100,8 @@ BD.nav=function(B){
   }
   BD.eachEdge(B,function(e,v){
     var x=e.x,y=e.y;
-    if(e.o==="h"){if(v===BD.WALL)blk(x-.3,x+1.3,y-.3,y+.1);else{blk(x-.3,x+.3,y-.3,y+.1);blk(x+.7,x+1.3,y-.3,y+.1);}}
-    else if(v===BD.WALL)blk(x-.3,x+.3,y-.3,y+1.1);else{blk(x-.3,x+.3,y-.3,y+.1);blk(x-.3,x+.3,y+.7,y+1.1);}
+    if(e.o==="h"){if(v!==BD.DOOR)blk(x-.3,x+1.3,y-.3,y+.1);else{blk(x-.3,x+.3,y-.3,y+.1);blk(x+.7,x+1.3,y-.3,y+.1);}}
+    else if(v!==BD.DOOR)blk(x-.3,x+.3,y-.3,y+1.1);else{blk(x-.3,x+.3,y-.3,y+.1);blk(x-.3,x+.3,y+.7,y+1.1);}
   });
   B.items.forEach(function(it){BD.solids(it).forEach(function(q){blk(q[0]-.22,q[0]+q[2]+.22,q[1]-.2,q[1]+q[3]);});});
   // 一樓從街上走進來，樓上從電梯口走出來
@@ -111,6 +113,8 @@ BD.nav=function(B){
   while(st.length){var n=st.pop();[1,-1,NW,-NW].forEach(function(d){if(free[n+d]&&!reach[n+d]){reach[n+d]=1;st.push(n+d);}});}
   return {free:free,reach:reach,gate:any};
 };
+/* 一樓的樓梯和電梯口走不走得到 */
+BD.coreOk=function(B,N){var g=B.core;return !g||BD.nearNode(B,N,g.x+.5,g.y+.5,.6)>=0&&BD.nearNode(B,N,g.x+1.5,g.y+.5,.6)>=0;};
 /* 兩點連線有沒有穿過牆或門 */
 BD.crosses=function(B,x0,y0,x1,y1){
   var px=Math.floor(x0),py=Math.floor(y0),i;if(px===Math.floor(x1)&&py===Math.floor(y1))return false;      // 都在同一格裡，不可能穿牆
@@ -165,20 +169,21 @@ BD.fail=function(P,why){if(P.ok){P.ok=false;P.why=why;}return P;};
 BD.pay=function(B,P){if(P.ok&&P.cost>B.money)BD.fail(P,"資金不夠");return P;};
 /* 改完之後的樣子，只用來試算，不動到原本的資料 */
 BD.trial=function(B,P){
-  var T={land:B.land,H:B.H,V:B.V,items:B.items,gate:B.gate};
+  var T={land:B.land,H:B.H,V:B.V,items:B.items,gate:B.gate,core:B.core};
   if(P.edges.length){T.H=B.H.slice();T.V=B.V.slice();P.edges.forEach(function(q){(q[0].o==="h"?T.H:T.V)[BD.ei(q[0])]=q[1];});}
   if(P.add.length||P.del.length)T.items=B.items.filter(function(i){return P.del.indexOf(i.id)<0;}).concat(P.add);
   return T;
 };
 BD.plan=function(){return {ok:true,why:"",cost:0,edges:[],add:[],del:[],bad:[],rooms:[]};};
 BD.planWall=function(B,D,path){
-  var P=BD.plan(),m=BD.itemMap(B);
+  var P=BD.plan(),m=BD.itemMap(B),g=B.gate||B.core;
   path.forEach(function(e){
     if(!BD.has(e))return;
     var s=BD.sides(e),a=s[0],b=s[1];
     if(!((a>=0&&B.land[a])||(b>=0&&B.land[b]))){P.bad.push(e);BD.fail(P,"超出自己的土地");return;}
     if(BD.edge(B,e))return;
     if(a>=0&&b>=0&&m[a]&&m[a]===m[b]){P.bad.push(e);BD.fail(P,"有家具擋著");return;}
+    if(g&&(e.o==="h"?e.y===g.y&&e.x>=g.x&&e.x<g.x+g.w:e.x===g.x+1&&e.y===g.y)){P.bad.push(e);BD.fail(P,"會擋住樓梯和電梯口");return;}
     P.edges.push([e,BD.WALL]);P.cost+=BD.COST.wall;
   });
   if(!P.edges.length&&P.ok)return BD.fail(P,"這裡已經有牆了");
@@ -190,38 +195,68 @@ BD.planDoor=function(B,e){
   var P=BD.plan(),m=BD.itemMap(B),v=BD.edge(B,e),s=BD.sides(e);
   P.edges.push([e,BD.DOOR]);P.cost=BD.COST.door;
   if(v===BD.DOOR)return BD.fail(P,"這裡已經有門了");
-  if(v!==BD.WALL)return BD.fail(P,"門要裝在牆上");
+  if(!v)return BD.fail(P,"門要裝在牆上");
+  if(v===BD.WIN)P.cost-=Math.round(BD.COST.win*BD.REFUND);
   if(!BD.canStand(B,s[0])||!BD.canStand(B,s[1]))return BD.fail(P,"門外不是你的土地");
   if(m[s[0]]||m[s[1]])return BD.fail(P,"門口有家具擋著");
   return BD.pay(B,P);
 };
-BD.planItem=function(B,D,N,t,x,y,r){
-  var T=BD.ITEMS[t],it={id:B.nid,t:t,x:x,y:y,r:r%T.turns},P=BD.plan(),s=BD.size(it),m=BD.itemMap(B),W=BD.W,i,j;
-  P.add.push(it);P.cost=T.cost;
-  if(x<0||y<0||x+s[0]>W||y+s[1]>BD.H)return BD.fail(P,"超出自己的土地");
+/* 窗戶：只能裝在外牆。path 是一段牆，拖曳時一次裝一排，不能裝的那幾格跳過 */
+BD.planWindow=function(B,D,path){
+  var P=BD.plan(),why="";
+  path.forEach(function(e){
+    var v=BD.has(e)&&BD.edge(B,e),s=v&&BD.sides(e),a=v&&s[0]>=0?D.id[s[0]]:0,b=v&&s[1]>=0?D.id[s[1]]:0;
+    var w=!v?"窗戶要裝在牆上":v===BD.DOOR?"這裡是門，不能裝窗戶":v===BD.WIN?"這裡已經有窗戶了":a&&b?"窗戶只能裝在外牆，這面牆的另一邊是別的房間":!a&&!b?"這段牆還沒圍成房間":"";
+    if(w){why=why||w;P.bad.push(e);return;}P.edges.push([e,BD.WIN]);P.cost+=BD.COST.win;
+  });
+  if(!P.edges.length)return BD.fail(P,why||"窗戶要裝在牆上");P.bad=[];return BD.pay(B,P);
+};
+/* 地板：cells 是要換的格子，v 是地板編號。只能鋪在圍好的房間裡，已經是同一種的跳過 */
+BD.planFloor=function(B,D,cells,v,cost){
+  var P=BD.plan();P.floor=[];cells.forEach(function(c){if(D.id[c]&&B.floor[c]!==v){P.floor.push([c,v]);P.cost+=cost;}});
+  if(!cells.some(function(c){return D.id[c];}))return BD.fail(P,"地板要鋪在圍好的房間裡");
+  if(!P.floor.length)return BD.fail(P,"這裡已經是這種地板了");return BD.pay(B,P);
+};
+/* 只看位置合不合，不管走道會不會堵住。回傳空字串或原因；m 是 BD.itemMap */
+BD.canPut=function(B,D,m,it){
+  var T=BD.ITEMS[it.t],s=BD.size(it),W=BD.W,x=it.x,y=it.y,i,j;
+  if(x<0||y<0||x+s[0]>W||y+s[1]>BD.H)return "超出自己的土地";
   var cs=BD.cells(it);
-  if(cs.some(function(c){return !B.land[c];}))return BD.fail(P,"超出自己的土地");
-  for(j=0;j<s[1];j++)for(i=0;i<s[0];i++){if(i&&B.V[(y+j)*(W+1)+x+i]||j&&B.H[(y+j)*W+x+i])return BD.fail(P,"會卡到牆");}
-  if(cs.some(function(c){return m[c];}))return BD.fail(P,"和別的家具重疊");
-  if(!T.out&&cs.some(function(c){return !D.id[c];}))return BD.fail(P,"要放在圍好的房間裡");
-  if(cs.some(function(c){var u=c%W,v=(c-u)/W;return B.H[c]===BD.DOOR||B.H[c+W]===BD.DOOR||B.V[v*(W+1)+u]===BD.DOOR||B.V[v*(W+1)+u+1]===BD.DOOR;}))return BD.fail(P,"會擋住門");
-  var g=B.gate;if(g&&cs.some(function(c){var u=c%W,v=(c-u)/W;return u>=g.x&&u<g.x+g.w&&v>=g.y&&v<g.y+g.h;}))return BD.fail(P,"會擋住電梯口");
+  if(cs.some(function(c){return !B.land[c];}))return "超出自己的土地";
+  for(j=0;j<s[1];j++)for(i=0;i<s[0];i++){if(i&&B.V[(y+j)*(W+1)+x+i]||j&&B.H[(y+j)*W+x+i])return "會卡到牆";}
+  if(cs.some(function(c){return m[c];}))return "和別的家具重疊";
+  if(!T.out&&cs.some(function(c){return !D.id[c];}))return "要放在圍好的房間裡";
+  if(cs.some(function(c){var u=c%W,v=(c-u)/W;return B.H[c]===BD.DOOR||B.H[c+W]===BD.DOOR||B.V[v*(W+1)+u]===BD.DOOR||B.V[v*(W+1)+u+1]===BD.DOOR;}))return "會擋住門";
+  var g=B.gate||B.core;return g&&cs.some(function(c){var u=c%W,v=(c-u)/W;return u>=g.x&&u<g.x+g.w&&v>=g.y&&v<g.y+g.h;})?"會擋住樓梯和電梯口":"";
+};
+/* 搬動：同一件家具換位置、換方向，不用錢 */
+BD.planMove=function(B,D,N,id,x,y,r){
+  var it=BD.find(B,id),P=BD.plan();if(!it)return BD.fail(P,"找不到這件家具");if(BD.ITEMS[it.t].fix)return BD.fail(P,BD.ITEMS[it.t].name+"不能搬");
+  var X={money:B.money,land:B.land,H:B.H,V:B.V,gate:B.gate,core:B.core,nid:B.nid,items:B.items.filter(function(i){return i.id!==id;})};
+  P=BD.planItem(X,D,N,it.t,x,y,r,1);P.add[0].id=id;P.del=[id];P.cost=0;P.move=1;return P;
+};
+BD.planItem=function(B,D,N,t,x,y,r,free){
+  var T=BD.ITEMS[t],it={id:B.nid,t:t,x:x,y:y,r:r%T.turns},P=BD.plan(),W=BD.W,w;
+  P.add.push(it);P.cost=free?0:T.cost;
+  w=BD.canPut(B,D,BD.itemMap(B),it);if(w)return BD.fail(P,w);var cs=BD.cells(it);
   // 放下去之後，原本走得到的門和座位都還要走得到
   var X=BD.trial(B,P),N2=BD.nav(X),cut=false;
   BD.eachEdge(B,function(e,v){if(v!==BD.DOOR||cut)return;var a=BD.doorOk(N,e),b=BD.doorOk(N2,e);cut=a[0]&&!b[0]||a[1]&&!b[1];});
   if(!cut)cut=B.items.some(function(q){return BD.ITEMS[q.t].seat&&BD.seatNode(X,N2,q)<0&&BD.seatNode(B,N,q)>=0;});
+  if(!cut&&B.core)cut=BD.coreOk(B,N)&&!BD.coreOk(X,N2);
   if(cut)return BD.fail(P,"會把通道堵死");
   var room=D.id[cs[0]];
   if(T.seat&&room&&D.rooms[room-1].open&&BD.seatNode(X,N2,it)<0)return BD.fail(P,"員工走不到這張椅子");
   return BD.pay(B,P);
 };
-/* 拆牆：會讓房間直接對室外敞開的拆法不行。單點一扇門只拆門、留下牆 */
+BD.back1=function(v){return v===BD.DOOR?Math.round(BD.COST.door*BD.REFUND):v===BD.WIN?Math.round(BD.COST.win*BD.REFUND):0;};
+/* 拆牆：會讓房間直接對室外敞開的拆法不行。單點一扇門或窗只拆門窗、留下牆 */
 BD.planUnwall=function(B,D,path,tap){
   var P=BD.plan();
   path.forEach(function(e){
     var v=BD.has(e)&&BD.edge(B,e);if(!v)return;
-    if(v===BD.DOOR)P.cost-=Math.round(BD.COST.door*BD.REFUND);
-    if(v===BD.DOOR&&tap){P.edges.push([e,BD.WALL]);return;}
+    P.cost-=BD.back1(v);
+    if(v!==BD.WALL&&tap){P.edges.push([e,BD.WALL]);return;}
     P.edges.push([e,0]);P.cost-=Math.round(BD.COST.wall*BD.REFUND);
   });
   if(!P.edges.length)return BD.fail(P,"這裡沒有牆");
@@ -240,23 +275,27 @@ BD.planRaze=function(B,D,rid){
   BD.eachEdge(B,function(e,v){
     var s=BD.sides(e),a=s[0]<0?0:D.id[s[0]],b=s[1]<0?0:D.id[s[1]];
     if((a!==rid&&b!==rid)||(a&&b&&a!==b))return;
-    P.edges.push([e,0]);P.cost-=Math.round(BD.COST.wall*BD.REFUND)+(v===BD.DOOR?Math.round(BD.COST.door*BD.REFUND):0);
+    P.edges.push([e,0]);P.cost-=Math.round(BD.COST.wall*BD.REFUND)+BD.back1(v);
   });
-  if(R.items.some(function(id){return BD.ITEMS[BD.find(B,id).t].fix;}))return BD.fail(P,"裡面有電梯，不能整間拆");
+  if(R.items.some(function(id){return BD.ITEMS[BD.find(B,id).t].fix;}))return BD.fail(P,"裡面有樓梯和電梯，不能整間拆");
   R.items.forEach(function(id){P.del.push(id);P.cost-=Math.round(BD.ITEMS[BD.find(B,id).t].cost*BD.REFUND);});
   return P;
 };
 
+/* 每間房間有幾扇對外的窗：{房間編號:扇數} */
+BD.windows=function(B,D){var o={};BD.eachEdge(B,function(e,v){if(v!==BD.WIN)return;var s=BD.sides(e),a=s[0]<0?0:D.id[s[0]],b=s[1]<0?0:D.id[s[1]];if(!a!==!b)o[a||b]=(o[a||b]||0)+1;});return o;};
+
 /* ---------- 套用、復原、重做 ---------- */
 BD.apply=function(B,P){
-  var R={edges:[],add:[],del:[],floor:[],cost:-P.cost};
+  var R={edges:[],add:[],del:[],floor:[],cost:-P.cost},seen={};
   P.edges.forEach(function(q){var A=q[0].o==="h"?B.H:B.V,i=BD.ei(q[0]);R.edges.push([q[0],A[i]]);A[i]=q[1];});
   P.del.forEach(function(id){R.add.push(BD.find(B,id));});
   B.items=B.items.filter(function(i){return P.del.indexOf(i.id)<0;}).concat(P.add);
   P.add.forEach(function(it){R.del.push(it.id);B.nid=Math.max(B.nid,it.id+1);});
   // 圍起來的地方自動鋪上基本地板，變回室外就收掉
+  (P.floor||[]).forEach(function(q){seen[q[0]]=1;R.floor.push([q[0],B.floor[q[0]]]);B.floor[q[0]]=q[1];});
   var id=BD.detect(B).id;
-  for(var i=0;i<id.length;i++){var f=id[i]?B.floor[i]||1:0;if(f!==B.floor[i]){R.floor.push([i,B.floor[i]]);B.floor[i]=f;}}
+  for(var i=0;i<id.length;i++){var f=id[i]?B.floor[i]||1:0;if(f!==B.floor[i]){if(!seen[i])R.floor.push([i,B.floor[i]]);B.floor[i]=f;}}
   B.money-=P.cost;return R;
 };
 BD.commit=function(B,P){if(!P.ok)return false;B.undo.push(BD.apply(B,P));if(B.undo.length>60)B.undo.shift();B.redo=[];return true;};

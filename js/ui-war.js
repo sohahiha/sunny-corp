@@ -368,7 +368,6 @@ var _wuVisit=ACT.visit;ACT.visit=function(i){
   var add=function(){r0();if(!G.started||G.over||!G.war)return;$("productBody").insertAdjacentHTML("beforeend",'<div class="mini strong">商戰</div>'+item(esc(c.wt||"無名小公司"),"地位值 "+(c.wf||0)+"・"+(c.ww||0)+" 勝。照名片當時的實力變成對手",btn("加入對手名單","warShadow",i,"sm")));};UI.dlgR=add;add();
 };
 wact("warShadow",function(i){return shadowAdd(legacy().cards[+i]);},"朋友的公司出現在商戰裡了","good");
-var _wuDeco=ACT.decoDlg;ACT.decoDlg=function(k){_wuDeco(k);var r0=UI.dlgR,f=function(){r0();document.querySelectorAll('#productBody [data-act="decoAdd"]').forEach(function(b){var id=b.dataset.v.split(":")[1];if(!decoOk(id)){b.disabled=true;b.insertAdjacentHTML("beforeend","<small>"+DECO[id].how+"</small>");}});};UI.dlgR=f;f();};
 Object.assign(CUE,{horn:"♪ 商戰開打",victory:"♪ 晉級"});
 /* 朋友名片裡的商戰資料：逐項檢查後才保留 */
 var _wuClean=cleanCard;cleanCard=function(c){

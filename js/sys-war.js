@@ -299,7 +299,7 @@ function warPreEvent(b,f){
     {title:"媒體預測這場商戰",text:"記者問你對"+f.n+"有什麼看法，他們的預測是「"+(b.p0<.45?f.n:G.name)+"會贏」。",choices:[{t:"接受專訪",sub:"花 "+fmtMoney(c)+"，聲量 +4",fn:function(){addMoney(-c,"war");b.spent+=c;b.me.voice+=4;return "專訪登上首頁";}},{t:"專心準備",sub:"團隊勢頭 +1.5",fn:function(){b.me.mom+=1.5;return "大家早早進會議室";}}]},
     {title:"員工主動請戰",text:"好幾位同事說想加入這次的專案，"+(G.staff[0]?G.staff[0].name:"大家")+"連企劃都寫好了。",choices:[{t:"讓他們放手做",sub:"勢頭 +3，疲勞 +3",fn:function(){b.me.mom+=3;tireTeam(b,3);return "會議室的燈亮到很晚";}},{t:"感謝，但別太累",sub:"士氣 +2",fn:function(){mor(2);return "大家覺得被照顧";}}]}];
   if(G.invs.length)L.push({title:"投資人想知道策略",text:"投資人打電話來，問你這場仗要怎麼打、會花多少錢。",choices:[{t:"詳細說明計畫",sub:"投資人滿意度 +3",fn:function(){G.invs.forEach(function(i){i.sat=clamp(i.sat+3,0,100);});return "他們說會支持到底";}},{t:"請他們加碼",sub:"成功的話資金耐力 +5",fn:function(){if(chance(invSat()/110)){b.me.cash+=5;return "投資人多給了一筆預備金";}G.invs.forEach(function(i){i.sat=clamp(i.sat-3,0,100);});return "投資人要你先省著用";}}]});
-  if(G.war.ally.length)L.push({title:"盟友表態",text:(foeById(G.war.ally[0].foe)||{n:"盟友"}).n+"公開支持你們。",choices:[{t:"一起開記者會",sub:"聲量 +3、信任 +4",fn:function(){b.me.voice+=3;G.war.ally[0].tr=clamp(G.war.ally[0].tr+4,0,100);return "照片裡大家都在笑";}},{t:"私下道謝",sub:"信任 +6",fn:function(){G.war.ally[0].tr=clamp(G.war.ally[0].tr+6,0,100);return "對方說隨時可以幫忙";}}]});
+  if(G.war.ally.length)L.push({title:"盟友表態",text:(foeById(G.war.ally[0].foe)||{n:"盟友"}).n+"公開支持你們。",choices:[{t:"一起開記者會",sub:"聲量 +3、信任 +4",fn:function(){b.me.voice+=3;allyTrust(4);return "照片裡大家都在笑";}},{t:"私下道謝",sub:"信任 +6",fn:function(){allyTrust(6);return "對方說隨時可以幫忙";}}]});
   return pick(L);
 }
 function tireTeam(b,v){warTeam(b.type).slice(0,4+b.rd).forEach(function(t){var s=findStaff(t.id);if(s)s.fat=clamp(s.fat+v,0,100);});}
@@ -543,6 +543,8 @@ function comeGo(k){
 
 /* ================= 聯盟與借力打力 ================= */
 function allyBy(id){return G.war.ally.filter(function(a){return a.foe===id;})[0]||null;}
+/* 事件跳出來到按下選項之間，盟約可能已經結束 */
+function allyTrust(n){var a=G.war.ally[0];if(a)a.tr=clamp(a.tr+n,0,100);}
 function allyPower(a,ty){var f=foeById(a.foe);if(!f)return 0;return clamp(2+(f.pw-30)*.05+(WTYPE[ty].w[WALLY[a.t].c]>=.14?2.4:.6)+(a.tr-50)*.03,1,8);}
 function allyCost(f){return Math.round(WLV[clamp(f.lv,1,9)].cost*.35/100)*100;}
 function allyBlock(f){var w=W();if(!f)return "";if(w.ally.length>=3)return "最多 3 個盟友";if(allyBy(f.id))return "已經是盟友";if(f.lv>w.lv+1)return "對方規模太大，還看不上我們";if(relOf(f)<10+(isNem(f)?10:0))return "關係不夠好（要 "+(10+(isNem(f)?10:0))+" 以上）";if(f.r==="x")return "王座上的公司不需要盟友";var c=allyCost(f);return G.money<c?"資金不足，需要 "+fmtMoney(c):"";}
@@ -825,7 +827,6 @@ var _wRevMult=revMult;revMult=function(p){return _wRevMult(p)*(isLeadLv(8)?1.03:
 var _wPotMult=potMult;potMult=function(p){return _wPotMult(p)*(G.war&&G.war.king==="me"?1.04:1);};
 var _wLoanRate=loanRate;loanRate=function(){return _wLoanRate()*(1-fameK()*.08);};
 var _wRaise=raiseTerms;raiseTerms=function(){var o=_wRaise();o.cash=Math.round(o.cash*(1+fameK()*.08)/10000)*10000;return o;};
-var _wAddDeco=addDeco;addDeco=function(k,id){var D=DECO[id];if(D&&D.war&&!decoOk(id))return "解鎖條件："+D.how;return _wAddDeco(k,id);};
 function decoOk(id){var D=DECO[id],w=G.war;return !D.war||!!w&&(D.war==="win"?(w.st.win||0)>=5:!!w.trophy[D.war]);}
 var _wCompanyCard=companyCard;companyCard=function(){var c=_wCompanyCard();if(G.war){c.wt=warTitle();c.wf=Math.round(G.war.fame);c.wr=G.war.rank;c.ww=G.war.st.win||0;c.wl=G.war.lv;var m=myComp(null,null);c.wc=Object.keys(WCOMP).map(function(k){return Math.round(m[k]);});}return c;};
 /* 朋友的公司名片可以變成影子對手（照名片當時的實力） */

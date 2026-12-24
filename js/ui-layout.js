@@ -1,6 +1,6 @@
 "use strict";
 /* ================= 介面擴充（五）：辦公室佈局 =================
-   佈局小頁、隔壁搭配提示、升級預覽、電梯、評級、倉庫，以及地圖上的搭配標記。規則都在 sys-layout.js。 */
+   佈局小頁、隔壁搭配提示、電梯、評級、倉庫，以及地圖上的搭配標記。規則都在 sys-layout.js。 */
 var LU={show:false};
 function rmName(k){var r=G.rooms[k];return r?ROOMS[r.type].name:"空房間";}
 function layNames(l){return ROOMS[G.rooms[l.a].type].name+" × "+ROOMS[G.rooms[l.b].type].name;}
@@ -19,7 +19,7 @@ function layCard(k){
   var sug=LAYS_KEYS.filter(function(id){var L=LAYS[id];return (L.a.indexOf(r.type)>=0||L.b.indexOf(r.type)>=0)&&!l.some(function(x){return x.id===id;});}).map(function(id){var L=LAYS[id],o=L.a.indexOf(r.type)>=0?L.b:L.a;return o===LAY_OFFICE?"任何辦公部門":o.map(function(t){return ROOMS[t].name;}).join("或");}).slice(0,3);
   var wait=l.some(function(x){return G.rooms[k].build||G.rooms[x.k].build;});
   return '<div class="card insp"><h2>隔壁搭配</h2>'+(h||sub("目前跟隔壁沒有搭配。"))+(wait?sub("施工中的房間要完工後才算。"):"")+(sug.length?sub("旁邊還可以放："+sug.join("、")):"")+
-    sub(nb.length?"隔壁："+nb.map(rmName).join("、")+"。共用一面牆，或隔著走道面對面都算。":"旁邊沒有別的房間。共用一面牆，或隔著走道面對面都算鄰居。")+(LAY_LOUD.indexOf(r.type)>=0?sub("這間比較吵，別放在需要安靜的房間旁邊。"):LAY_QUIET.indexOf(r.type)>=0?sub("這間需要安靜。"):"")+'</div>';
+    sub(nb.length?"隔壁："+nb.map(rmName).join("、")+"。共用一面牆，或隔著走道面對面都算。":"旁邊沒有別的房間。共用一面牆，或隔著走道面對面都算鄰居。")+(LAY_LOUD.indexOf(r.type)>=0?sub("這間比較吵，別放在需要安靜的房間旁邊。"):LAY_QUIET.indexOf(r.type)>=0?sub("這間需要安靜。"):"")+layRules()+'</div>';
 }
 var _yRoomCard=roomCard;roomCard=function(k){var h=_yRoomCard(k),r=G.rooms[k];return r&&PLOTS[k]&&plotOpen(k)?h+layCard(k):h;};
 
@@ -60,7 +60,7 @@ function layPanel(){
   h+=card("佈局圖"+(G.floors>1?"・"+f+" 樓":""),(G.floors>1?'<div class="seg">'+Array.apply(null,Array(G.floors)).map(function(_,i){return '<button class="'+(f===i+1?"on":"")+'" data-act="floor" data-v="'+(i+1)+'">'+(i+1)+' 樓</button>';}).join("")+'</div>':"")+layMap(f)+sub("綠色「+」是搭配，紅色「!」是太吵。點一下可以看說明，點房間可以改建。")+fl+
     '<div class="btnrow">'+btn(LU.show?"地圖上收起名稱":"地圖上顯示搭配","layShow","",LU.show?"sm":"ghost sm")+btn("搬動房間","sv","office:floor","ghost sm")+'</div>');
   var tot=[["搭配",o.good+" 組"],["太吵",o.bad+" 處"],["研究點數",o.rp?layPct(o.rp):"0%"],["士氣",(o.mor>0?"+":o.mor<0?"−":"")+Math.abs(Math.round(o.mor*10)/10)],["投標勝率",o.bid?layPct(o.bid):"0%"],["每月品牌","+"+Math.round(o.brand*100)/100]];
-  h+=card("整間公司的佈局效果",'<div class="statline three">'+tot.map(function(x){return stat2(x[0],x[1]);}).join("")+'</div>'+sub("部門的產出加成只給坐在那間的人，單一房間最多 +15%。兩間都升級，加成會變大。"));
+  h+=card("整間公司的佈局效果",'<div class="statline three">'+tot.map(function(x){return stat2(x[0],x[1]);}).join("")+'</div>'+sub("部門的產出加成只給坐在那間的人，單一房間最多 +15%。兩間的效果都提高，加成會變大。"));
   h+=card("搭配圖鑑 "+sn+"/"+LAYS_KEYS.length,sub("第一次完成新的搭配會得到研究點數。")+longList("lays",LAYS_KEYS.slice().sort(function(a,b){return (G.lay.seen[b]?1:0)-(G.lay.seen[a]?1:0);}),function(id){var L=LAYS[id],s=G.lay.seen[id];
     return item((s?"✓ ":"")+L.name,(L.a===LAY_OFFICE?"任何辦公部門":L.a.map(function(t){return ROOMS[t].name;}).join("／"))+" × "+L.b.map(function(t){return ROOMS[t].name;}).join("／")+"<br>"+layFx(L,1),"","",s?"done":"");},8));
   h+=card("樓層特色",LAY_GRP_KEYS.map(function(g){var q=LAY_GRP[g];return item(q.name,layFx({rp:q.rp,mor:q.mor,bid:q.bid,brand:q.brand},1)+"<br>"+q.rooms.map(function(t){return ROOMS[t].name;}).join("、"));}).join("")+sub("同一層有 "+LAY_NEED[0]+" 間同類房間就成立，"+LAY_NEED[1]+" 間效果加倍。"));
@@ -70,37 +70,29 @@ function layPanel(){
 /* 樓層小頁裡的電梯 */
 function liftCard(){
   if(G.floors<2)return "";var e=liftBlock(),n=liftUse(),c=LIFT_CAP[G.lift.lv],s=liftSlow();
-  return card("電梯 Lv"+G.lift.lv,bar(Math.min(n,c),c,n>c?"var(--bar-bad,#d2664f)":"var(--bar-info)")+sub("樓上有 "+n+" 人上班，電梯可以載 "+c+" 人。"+(G.lift.down?"正在維修，還要 "+G.lift.down+" 天，樓上產出 −6%。":s>0?"要排隊，樓上產出 "+layPct(-s)+"。":"目前很順暢。"))+
-    (G.lift.lv<3?item("升級到 Lv"+(G.lift.lv+1),"可以載 "+LIFT_CAP[G.lift.lv+1]+" 人"+(G.lift.lv===2?"，而且不會再故障":""),btn(fmtMoney(LIFT_COST[G.lift.lv+1]),"liftUp","","sm",!!e,e)):sub("最高級的電梯不會故障。")));
+  return card("樓梯與電梯 Lv"+G.lift.lv,bar(Math.min(n,c),c,n>c?"var(--bar-bad,#d2664f)":"var(--bar-info)")+sub("樓上有 "+n+" 人上班，電梯可以載 "+c+" 人。"+(G.lift.down?"正在維修，還要 "+G.lift.down+" 天，樓上產出 −6%。":s>0?"要排隊，樓上產出 "+layPct(-s)+"。":"目前很順暢。"))+
+    (G.lift.lv<3?item("升級到 Lv"+(G.lift.lv+1),"可以載 "+LIFT_CAP[G.lift.lv+1]+" 人"+(G.lift.lv===2?"，而且不會再故障":""),btn(fmtMoney(LIFT_COST[G.lift.lv+1]),"liftUp","","sm",!!e,e)):sub("最高級的電梯不會故障。"))+
+    item("搬到別的位置","每一層會一起搬，出入口要走得到",btn(fmtMoney(coreMoveCost()),"coreMove","","ghost sm")));
 }
 act("liftUp",liftUp,"電梯升級好了","build");
+ACT.coreMove=function(){var o=SP.liftAt(UI.floor);if(!o)return;BM.open("move");BM.hold={id:o.id,t:"lift"};BM.r=0;BM.bar();CAM.x=(o.x+1)*TS;CAM.y=(o.y+1)*TS;clampCam();};
 /* 佈置小頁裡的評級與倉庫 */
 function offCard(){
   var r=offRank(),o=officeScore();
   return card("辦公室評級：「"+r.now.n+"」",bar(o.total,r.next?r.next.s:100,"var(--bar-info)")+sub("總分 "+o.total+(r.next?"，"+r.next.s+" 分升為「"+r.next.n+"」（"+r.next.d+"）":"，已經是最高評級"))+
     OFF_RANK.filter(function(x,i){return i>0;}).map(function(x){return '<div class="wreq'+(o.total>=x.s?" ok":"")+'"><i>'+(o.total>=x.s?"✓":"")+'</i>'+x.s+" 分："+x.d+'</div>';}).join("")+
-    '<table class="ltable"><tr><th>項目</th><th>分數</th><th>現在的效果</th><th>上限</th></tr>'+offFx().map(function(x){return '<tr><td>'+x[0]+'</td><td>'+x[1]+'/50</td><td>'+x[2]+'</td><td>'+x[3]+'</td></tr>';}).join("")+'</table>');
+    '<table class="ltable"><tr><th>項目</th><th>分數</th><th>現在的效果</th><th>上限</th></tr>'+offFx().map(function(x){return '<tr><td>'+x[0]+'</td><td>'+x[1]+"/"+x[4]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td></tr>';}).join("")+'</table>');
 }
 function storeCard(){
   var ks=Object.keys(G.store).filter(function(k){return DECO[k]&&G.store[k]>0;});if(!ks.length)return "";
-  return card("裝飾倉庫 "+storeCount()+" 件",sub("收起來和拆房間留下的裝飾都在這裡，擺回去不用錢。")+ks.map(function(k){return item(DECO[k].name+" ×"+G.store[k],"賣掉一件可以拿回 "+fmtMoney(Math.round(DECO[k].cost*.4)),btn("賣一件","decoSell",k,"ghost sm"));}).join(""));
+  return card("裝飾倉庫 "+storeCount()+" 件",sub("拆下來的裝飾都在這裡，再擺出來不用錢。")+ks.map(function(k){return item(DECO[k].name+" ×"+G.store[k],"賣掉一件可以拿回 "+fmtMoney(Math.round(DECO[k].cost*.4)),btn("擺出來","placeDeco",k,"sm")+btn("賣一件","decoSell",k,"ghost sm"));}).join(""));
 }
 act("decoSell",sellDeco,"賣掉了","click");
 
-/* ---------- 升級預覽、拆除 ---------- */
-ACT.upRoom=function(k){
-  var e=canUpgradeRoom(k);if(e){toast(e);sfx("error");UI.render();return;}
-  UI.dlg("升級預覽",rmName(k)+" 升到 Lv"+(G.rooms[k].lv+1),function(){
-    var m=upImpact(k);if(!m)return sub("這間房間現在不能升級。");var T=ROOMS[G.rooms[k].type],c=layOfRoom(k).filter(function(x){return !x.bad;}).length;
-    return '<div class="statline three">'+stat2("費用",fmtMoney(m.cost))+stat2("施工",m.days+" 天")+stat2("每月維護",fmtMoney(m.up0)+" → "+fmtMoney(m.up1))+'</div>'+
-      (m.office?card("完工後",sub((T.bonus&&T.roles.length===1?"這個部門的產出再 +4%，":"")+"隔壁搭配的加成也會變大。座位看辦公桌數量，不會變。")):"")+
-      card("施工期間",sub("這間房間 "+m.days+" 天不能用"+(c?"，"+c+" 組隔壁搭配也會暫停":"")+"。")+(m.office&&m.here?'<p class="advice '+(m.lost?"warn":"good")+'">'+(m.lost?"會有 "+m.lost+" 人沒座位（"+esc(m.names.join("、"))+(m.lost>m.names.length?"等":"")+"），全公司產出大約少 "+pct(m.drop)+"。":"這裡的 "+m.here+" 人都有別的位置可以坐"+(m.drop>.005?"，全公司產出大約少 "+pct(m.drop):"，幾乎沒有影響")+"。")+'</p>'+(m.lost?sub("想避免的話，先在別的房間多放幾張辦公桌，或等手上的急案做完再升級。"):""):""));
-  },function(){return '<button class="big-btn" data-act="upGo" data-v="'+k+'"'+(canUpgradeRoom(k)?" disabled":"")+'>開始升級</button>';});
-};
-ACT.upGo=function(k){var e=upgradeRoom(k);if(e){toast(e);sfx("error");}else{toast("升級施工中");sfx("build");}ACT.dlgX();};
+/* ---------- 取消用途 ---------- */
 ACT.demolish=function(k){
-  var r=G.rooms[k],d=(G.decor[k]||[]).length;if(!r)return;
-  confirmBox("取消「"+ROOMS[r.type].name+"」的用途？","房間會變回空的，牆和辦公桌留著。退回三成裝修費 "+fmtMoney(demolishRefund(k))+"。"+(ROOMS[r.type].office&&seatedIn(k).length?"坐在這裡的 "+seatedIn(k).length+" 人要換位置。":"")+(d?"裡面的 "+d+" 件裝飾會收進倉庫。":""),function(){demolishRoom(k);sfx("build");UI.render();});
+  var r=G.rooms[k];if(!r)return;
+  confirmBox("取消「"+ROOMS[r.type].name+"」的用途？","房間會變回空的，牆和家具都留著。退回三成裝修費 "+fmtMoney(demolishRefund(k))+"。"+(ROOMS[r.type].office&&seatedIn(k).length?"坐在這裡的 "+seatedIn(k).length+" 人要換位置。":""),function(){demolishRoom(k);SP.auto();assignSeats();sfx("build");UI.render();});
 };
 /* 搬動房間清單的說明 */
 function swapHint(a,b){var x=laySwap(a,b),d=x.next-x.now;return d>0?tagG("搭配 +"+d):d<0?tagB("搭配 −"+(-d)):"";}

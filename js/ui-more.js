@@ -26,7 +26,7 @@ ACT.achF=function(v){UI.achF=v;UI.render();};
 ACT.retire=function(){confirmBox("創辦人退休？","這一局會結算，公司交給 "+G.heir.name+"。之後可以選擇由接班人繼續經營。",function(){retireFounder();UI.render();});};
 
 /* ---------- 公司史 ---------- */
-var CH_K={stage:["里程碑","flag"],product:["產品","prod"],deal:["合作與投資","brief"],people:["人物","staff"],world:["世界","globe"],crisis:["危機","shield"],tech:["研究","lab"]};
+var CH_K={stage:["里程碑","flag"],build:["建設","office"],product:["產品","prod"],deal:["合作與投資","brief"],people:["人物","staff"],world:["世界","globe"],crisis:["危機","shield"],tech:["研究","lab"]};
 PANELS.story=function(){
   var v=views("story",[["book","年表"],["char","角色"],["mem","紀念"]]),c=UI.view.story;
   if(c==="char")return v+card("角色",CHAR_KEYS.map(function(k){var C=CHARS[k],r=charRel(k);return '<div class="item">'+icBox(C.ic)+'<span class="who"><b>'+C.name+'</b><small>'+C.role+"・"+C.want+'</small>'+pline("交情",r)+'<small class="'+(r>=70?"good-t":"")+'">'+(r>40?"目前幫助 "+pct(charPerk(k,1))+"：":"交情 40 以上開始幫忙：")+CHAR_PERK[k]+'</small></span></div>';}).join(""))+
@@ -55,8 +55,8 @@ function poster(title,subt,paint,h){
 function showPoster(c,name){UI.poster=[c,name];UI.mapOn=false;UI.dlg("分享","圖片預覽",function(){return '<img class="poster" alt="'+esc(name)+'" src="'+c.toDataURL("image/png")+'">';},btn("存成圖片","posterSave","",""));}
 ACT.posterSave=function(){UI.poster[0].toBlob(function(b){download(UI.poster[1]+".png",b);toast("圖片存好了");});sfx("shutter");};
 function officeShot(w,h){var c=document.createElement("canvas"),s=$("game"),r=Math.max(w/s.width,h/s.height),W=w/r,H=h/r;c.width=w;c.height=h;var g=c.getContext("2d");g.drawImage(s,(s.width-W)/2,(s.height-H)/2,W,H,0,0,w,h);return c;}
-ACT.posterH=function(){var l=G.chron.filter(function(x){return ["stage","product","tech","crisis","world"].indexOf(x.k)>=0;});if(l.length>17)l=l.filter(function(x,i){return i===0||x.k==="stage"&&x.t.indexOf("年結束")<0||(i*17/l.length|0)!==((i-1)*17/l.length|0);}).slice(-17);
-  showPoster(poster(G.name+" 公司年表","第 "+G.year+" 年 "+G.month+" 月・"+STAGES[G.stage].name+"・總分 "+finalScore(),function(g,tx,W,H,B){l.forEach(function(x,i){var y=190+i*42;g.fillStyle=B.wood[1];if(i<l.length-1)g.fillRect(150,y,4,42);g.fillStyle=PX.EDGE;g.fillRect(143,y-13,18,18);g.fillStyle={stage:B.gold[2],product:B.green[2],tech:B.blue[2],crisis:B.red[0],world:B.purple[2]}[x.k]||B.orange[2];g.fillRect(146,y-10,12,12);tx(x.y+" 年 "+x.m+" 月",130,y+3,16,"#6b4a2e",700,"right");tx(x.t,176,y+4,18,null,500,"left",W-230);});}),G.name+"-公司年表");};
+ACT.posterH=function(){var l=G.chron.filter(function(x){return ["stage","build","product","tech","crisis","world"].indexOf(x.k)>=0;});if(l.length>17)l=l.filter(function(x,i){return i===0||x.k==="stage"&&x.t.indexOf("年結束")<0||(i*17/l.length|0)!==((i-1)*17/l.length|0);}).slice(-17);
+  showPoster(poster(G.name+" 公司年表","第 "+G.year+" 年 "+G.month+" 月・"+STAGES[G.stage].name+"・總分 "+finalScore(),function(g,tx,W,H,B){l.forEach(function(x,i){var y=190+i*42;g.fillStyle=B.wood[1];if(i<l.length-1)g.fillRect(150,y,4,42);g.fillStyle=PX.EDGE;g.fillRect(143,y-13,18,18);g.fillStyle={stage:B.gold[2],build:B.orange[1],product:B.green[2],tech:B.blue[2],crisis:B.red[0],world:B.purple[2]}[x.k]||B.orange[2];g.fillRect(146,y-10,12,12);tx(x.y+" 年 "+x.m+" 月",130,y+3,16,"#6b4a2e",700,"right");tx(x.t,176,y+4,18,null,500,"left",W-230);});}),G.name+"-公司年表");};
 ACT.posterC=function(){showPoster(poster(G.name,"公司名片・第 "+G.year+" 年",function(g,tx,W,H,B){g.imageSmoothingEnabled=false;g.fillStyle=PX.EDGE;g.fillRect(52,166,616,260);g.drawImage(officeShot(610,254),55,169);[["階級",STAGES[G.stage].name],["估值",fmtMoney(valuation())],["員工",G.staff.length+" 人"],["使用者",fmtNum(totalUsers())],["海外市場",countryCount()+" 個"],["最高評分",(G.stats.bestScore||0).toFixed(1)],["平均士氣",Math.round(avgMorale())],["總分",finalScore()]].forEach(function(x,i){var X=56+(i%4)*154,Y=470+(i/4|0)*76;tx(x[0],X,Y,15,"#6b4a2e",500);tx(x[1],X,Y+30,23,null,900,"left",146);});tx("定位："+(G.posi?POSI[G.posi].name:"還在摸索")+"　結局："+endingOf().name,56,640,18,null,700);},720),G.name+"-公司名片");};
 ACT.posterP=function(id){var p=productById(+id);showPoster(poster(p.name,CATS[p.cat].name+"・"+G.name+" 出品",function(g,tx,W,H,B){var s=new Image();g.fillStyle=B.gold[1];g.fillRect(60,176,600,320);for(var i=0;i<20;i++){g.fillStyle=i%2?B.gold[2]:B.orange[1];g.fillRect(60+i*30,176,15,320);}g.fillStyle=PX.EDGE;g.fillRect(210,206,300,260);g.fillStyle="#fffaf0";g.fillRect(216,212,288,248);tx(p.score.toFixed(1),360,380,120,"#85440c",900,"center");tx("媒體評分",360,430,22,"#6b4a2e",700,"center");tx("主打"+SELLS[p.sell].name+"，給"+AUDS[p.aud]+"的"+CATS[p.cat].name,360,550,26,null,900,"center",600);tx(CATS[p.cat].desc,360,592,18,"#6b4a2e",500,"center",600);[["使用者",fmtNum(p.users)],["最高峰",fmtNum(p.peak)],["版本","v"+p.ver.toFixed(1)]].forEach(function(x,j){tx(x[0],180+j*180,680,17,"#6b4a2e",500,"center");tx(x[1],180+j*180,716,28,null,900,"center");});},800),p.name+"-海報");};
 ACT.posterW=function(){WM.bk=null;var o=WM.layer;WM.layer="mine";var m=document.createElement("canvas");WM.draw(m,0);WM.layer=o;WM.bk=null;showPoster(poster(G.name+" 全球據點",countryCount()+" 個海外市場・"+G.sites.length+" 個據點",function(g,tx,W){g.imageSmoothingEnabled=false;var w=W-112,h=Math.round(w*m.height/m.width);g.fillStyle=PX.EDGE;g.fillRect(53,173,w+6,h+6);g.drawImage(m,56,176,w,h);var l=worldList().map(function(k){return COUNTRIES[k].name+" "+fmtNum(G.world[k].users)+" 人";}).concat(G.sites.map(function(t){return CITIES[t.city].name+" "+SITE_TYPES[t.type].name;}));l.slice(0,15).forEach(function(s,i){tx("・"+s,60+(i%3)*204,h+220+(i/3|0)*32,17,null,500,"left",196);});if(!l.length)tx("從台北出發，下一站是世界",W/2,h+240,22,null,700,"center");},680),G.name+"-全球據點");};
@@ -86,17 +86,19 @@ ACT.carryOn=function(){carryOn();G.paused=false;memoClear();closeOverlay("report
 
 /* ---------- 新手提示：第一次遇到時才出現，看過就不再出現 ---------- */
 var TIPS=[["start","先接一個案子","打開左邊的「專案」，在「案子」裡接一個小案。員工會自動開始做。",function(){return G.day<20&&!G.stats.contracts&&!G.projects.length;}],
-  ["build","可以自己蓋房間","按地圖左下角的「建造」：圍房間、裝門、放辦公桌，也可以買旁邊的地。",function(){return !G.bd.old&&G.day>=2&&G.projects.length>0&&PLOT_KEYS.length<2;}],
+  ["build","來蓋第一間房間","辦公室旁邊還有空地。花一分鐘，跟著做一次：拉牆、裝門、放桌子。大約要 $3,500。",function(){return !G.bd.old&&G.day>=1&&(G.projects.length>0||G.stats.contracts>0)&&PLOT_KEYS.length<2&&G.money>8000;},["帶我做","tutGo","a"]],
+  ["land","可以擴建了","旁邊的空地買下來，就能蓋更多房間。要不要帶你做第一次擴建？",function(){return !G.bd.old&&G.day>=10&&PLOT_KEYS.length>1&&yardOwn().length===1&&yardOpen().some(function(q){return !yardBlock(q.id)&&G.money>yardCost(q.id)*2+monthlyWages()+rentNow();});},["帶我做","tutGo","b"]],
   ["cash","月底要發薪水","右下角會顯示離發薪日還有幾天。帳上要留得下薪水和房租。",function(){return G.dom>=18&&G.day<28;}],
-  ["seat","有人沒有座位","按「建造」多放幾張辦公桌。沒座位的人產出會少很多。",function(){return seatedStaff().some(function(s){return !s.seat;});}],
+  ["seat","有人沒有座位","按「建造」裡的「家具」多放幾張辦公桌。沒座位的人產出會少很多。",function(){return seatedStaff().some(function(s){return !s.seat;});}],
   ["product","可以試著做自己的產品","在「專案」按「開發新產品」。上市後每天都有收入。",function(){return G.day>21&&!G.stats.products&&!G.projects.some(function(p){return p.kind==="product";});}],
   ["update","產品會慢慢變舊","到「產品」按「更新版本」可以救回新鮮度；技術債高時要重構。",function(){return liveProducts().some(function(p){return p.fresh<60;});}],
   ["lab","該研究新技術了","「研發」的科技樹分成六個分支，會解鎖新產品和新職位。",function(){return roomsOf("lab").length>0&&!Object.keys(G.research.done).length;}],
   ["mgr","人變多了，需要主管","到「組織」幫人多的部門選一位主管。",function(){return ROLE_KEYS.some(function(r){return staffOf(r).length>=6;});}],
   ["bid","大案子要投標","有些案子會有別家公司競爭，報價、期限和品質都會影響得標機率。",function(){return G.offers.some(function(o){return o.bid;});}],
   ["fund","可以找投資人","「財務」的「投資人」可以用股份換資金，但要顧到他們的期待。",function(){return G.stage===1&&G.day>120;}],
+  ["furn","房間缺家具","點那間房間，按「自動擺好缺的家具」就能用了。面積和加分家具會讓效果更高。",function(){return PLOT_KEYS.some(function(k){return !!roomIdle(k);});}],
   ["lay","房間放哪裡有差","合得來的房間放在隔壁會有加成。到「辦公室」的「佈局」看哪些房間適合當鄰居。",function(){return Object.keys(G.rooms).length>=3&&G.day>5;}],
-  ["floor","可以租新樓層","到「辦公室」的「樓層」租下二樓，再自己隔房間。地圖左上角會出現樓層按鈕。",function(){return !floorBlock();}],
+  ["floor","可以加蓋樓層","到「辦公室」的「樓層」加蓋二樓，再自己隔房間。同事會從一樓走樓梯或搭電梯上去。地圖左上角會出現樓層按鈕。",function(){return !floorBlock();}],
   ["ipo","上市之後","「財務」的「股市」可以看股價和分析師預期。季末的財報會影響股價。",function(){return !!G.stock;}],
   ["world","走向海外","打開「全球」的地圖，點一個國家看看當地人喜歡什麼產品。",function(){return worldOpen()&&!countryCount();}],
   ["heir","想想以後","能力 65 以上的員工可以培養成接班人，讓公司一直走下去。",function(){return G.year>=6&&G.stage>=3&&!G.heir;}]];
@@ -104,7 +106,7 @@ UI.tip=function(){
   var el=$("tipBox");if(!el)return;if(!G.started||!SETTINGS.tuto||anyOverlay()){if(!UI.tipId)el.style.display="none";return;}
   if(UI.tipId){var cur=TIPS.filter(function(t){return t[0]===UI.tipId;})[0];if(cur&&cur[3]())return;UI.tipId=null;el.style.display="none";}
   G.flags.tips=G.flags.tips||{};var t=TIPS.filter(function(x){return !G.flags.tips[x[0]]&&!UI.seen[x[0]]&&x[3]();})[0];if(!t)return;
-  UI.tipId=t[0];el.innerHTML='<b>'+t[1]+'</b><p>'+t[2]+'</p><div class="btnrow">'+btn("知道了","tipOk","","sm")+btn("不再提示","tipOff","","ghost sm")+'</div>';el.style.display="block";
+  UI.tipId=t[0];el.innerHTML='<b>'+t[1]+'</b><p>'+t[2]+'</p><div class="btnrow">'+(t[4]?btn(t[4][0],t[4][1],t[4][2],"sm")+btn("我自己來","tipOk","","ghost sm"):btn("知道了","tipOk","","sm")+btn("不再提示","tipOff","","ghost sm"))+'</div>';el.style.display="block";
 };
 UI.seen={};
 ACT.tipOk=function(){if(!UI.tipId)return;G.flags.tips[UI.tipId]=1;UI.seen[UI.tipId]=1;var L=legacy();L.seen[UI.tipId]=1;legacySave(L);UI.tipId=null;$("tipBox").style.display="none";};

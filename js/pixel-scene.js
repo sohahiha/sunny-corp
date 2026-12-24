@@ -281,8 +281,8 @@ PX.outdoor=function(c,p){
   var M=PX.M,S=PX.SC,N=PX.PAL.grey,r=PX.rng(20261),i,x,y,L=-M,Wd=WORLD_W+M*2;
   PX.fill(c,L,L,Wd,WORLD_H+M*2,"grass",PX.season||"");
   function put(s,x,base){p(x-s.width*.32,base-5,s.width*.7,7,PX.SHADE);p(x-s.width*.22,base+2,s.width*.5,2,PX.SHADE);PX.put(c,s,x-s.width/2,base-s.height);}
-  function free(x,y){return (x<0||x>WORLD_W||y<0)&&y<960||y>1130;}
-  for(i=0;i<420;i++){x=L+r()*Wd;y=L+r()*(WORLD_H+M*2);if(y>980&&y<1110||x>20&&x<1450&&y>20&&y<1000)continue;PX.put(c,PX.item("flower",["white","gold","pink"][i%3]),x,y);}
+  function free(x,y){return (x<0||x>WORLD_W||y<0)&&y<960||y>1190;}
+  for(i=0;i<420;i++){x=L+r()*Wd;y=L+r()*(WORLD_H+M*2);if(y>980&&y<1134||x>20&&x<1450&&y>20&&y<1000)continue;PX.put(c,PX.item("flower",["white","gold","pink"][i%3]),x,y);}
   // 人行道、路緣石、道路
   PX.fill(c,L,996,Wd,24,"walk");p(L,995,Wd,1,S.walk[3]);p(L,1018,Wd,6,S.walk[2]);p(L,1018,Wd,2,S.walk[0]);p(L,1023,Wd,1,PX.EDGE);
   for(x=L;x<L+Wd;x+=32)p(x,1018,1,5,S.walk[3]);
@@ -290,7 +290,12 @@ PX.outdoor=function(c,p){
   for(x=L;x<L+Wd;x+=40){if(x>640&&x<810)continue;p(x,1055,24,4,N[1]);p(x,1058,24,1,N[2]);}
   p(L,1028,Wd,1,S.road[0]);p(L,1088,Wd,1,S.road[0]);
   for(i=0;i<5;i++){x=Math.round(21*TS+i*TS*.8);p(x,1030,15,56,N[1]);p(x,1030,15,1,N[0]);p(x,1085,15,1,N[2]);for(var n=0;n<5;n++)p(x+Math.floor(r()*12),1032+Math.floor(r()*50),2,1,S.road[0]);}
-  p(L,1092,Wd,1,PX.EDGE);p(L,1093,Wd,5,S.walk[1]);p(L,1093,Wd,2,S.walk[0]);p(L,1098,Wd,1,S.walk[3]);
+  // 對面的人行道、斑馬線兩頭的斜坡、停止線、人孔蓋
+  p(L,1092,Wd,1,PX.EDGE);p(L,1093,Wd,5,S.walk[1]);p(L,1093,Wd,2,S.walk[0]);PX.fill(c,L,1098,Wd,24,"walk");p(L,1098,Wd,1,S.walk[3]);p(L,1122,Wd,1,S.walk[3]);p(L,1123,Wd,2,PX.SHADE);
+  p(664,1018,128,6,S.walk[1]);p(664,1018,128,1,S.walk[0]);p(664,1093,128,5,S.walk[1]);[664,788].forEach(function(q){p(q,1018,4,5,S.walk[3]);p(q,1093,4,5,S.walk[3]);});
+  p(650,1059,5,28,N[1]);p(806,1029,5,26,N[1]);[[300,1072],[1010,1040],[-260,1040],[1560,1072]].forEach(function(q){p(q[0]-9,q[1]-4,18,9,S.road[3]);p(q[0]-7,q[1]-5,14,11,S.road[3]);p(q[0]-7,q[1]-3,14,7,S.road[1]);p(q[0]-5,q[1]-1,10,1,S.road[3]);p(q[0]-5,q[1]+2,10,1,S.road[3]);});
+  // 步道旁邊的草邊
+  for(x=L;x<L+Wd;x+=9){y=2+Math.floor(r()*4);p(x,995-y,3,y,S.grass[3]);p(x+4,996-y,2,y-1,S.grass[2]);p(x+2,1123,3,y,S.grass[3]);}
   // 導盲磚
   for(x=704;x<768;x+=8)for(y=998;y<1016;y+=6){p(x,y,8,6,PX.PAL.gold[2]);p(x+2,y+1,3,2,PX.PAL.gold[1]);p(x+7,y,1,6,PX.PAL.gold[3]);p(x,y+5,8,1,PX.PAL.gold[3]);}
   // 樹：地圖四周與畫面外圍，依遠近排列

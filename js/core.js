@@ -7,9 +7,10 @@ var HOOK={log:function(){},toast:function(){},sfx:function(){},ach:function(){}}
 /* ---------- 房間與座位 ---------- */
 function plotOf(k){return PLOTS[k];}
 /* 裝修好、門走得到、大小也夠，才能用（SP 在 sys-space.js） */
-function roomReady(k){var r=G.rooms[k],R;return r&&r.lv>0&&!r.build&&(R=SP.reg[k])&&R.open&&(R.t===r.type?R.ok:SP.on(k))?r:null;}
+function roomReady(k){var r=G.rooms[k],R;return r&&r.lv>0&&!r.build&&(R=SP.reg[k])&&R.open&&(R.t===r.type&&R.tk===r.keep?R.ok:SP.on(k))?r:null;}
 function roomsOf(type){return PLOT_KEYS.filter(function(k){var r=roomReady(k);return r&&r.type===type;});}
-function roomLvSum(type){return sum(roomsOf(type),function(k){return G.rooms[k].lv;});}
+/* 同一種房間的效果加總，1 是 100%（roomPow 在 sys-furn.js） */
+function roomLvSum(type){return sum(roomsOf(type),roomPow);}
 /* 座位就是房間裡走得到的辦公桌，數量看玩家放了幾張（seatSlots、seatCount 在 sys-space.js） */
 function totalSeats(){return sum(PLOT_KEYS,function(k){var r=roomReady(k);return r&&ROOMS[r.type].office?seatCount(k):0;});}
 /* 依專屬部門優先、能力高者優先排座位 */
@@ -121,16 +122,15 @@ function newGame(opt){
 }
 
 /* ---------- 金錢 ---------- */
-var FIN_NAMES={contract:"外包案收入",product:"產品收入",invest:"投資款",wage:"員工薪水",rent:"土地租金",upkeep:"房間維護",land:"買地",perks:"員工福利",
+var FIN_NAMES={contract:"外包案收入",product:"產品收入",invest:"投資款",wage:"員工薪水",rent:"土地租金",upkeep:"房間維護",land:"買地擴建",floor:"加蓋樓層",big:"重要房間",perks:"員工福利",
   cloud:"雲端主機",hire:"招募與資遣",build:"裝修工程",mkt:"行銷活動",interest:"貸款利息",train:"員工培訓",event:"其他",stage:"公司升級",
   overseas:"海外收入",license:"授權與專利收入",sub:"子公司",site:"據點與海外營運",tax:"稅金",supply:"供應鏈與工廠",rnd:"專利、法務與創新",ma:"併購",div:"股利與股份"};
 var INCOME_KEYS=["contract","product","overseas","license"];
 function incomeOf(f){return sum(INCOME_KEYS,function(k){return Math.max(0,f[k]||0);});}
-function addMoney(v,cat){G.money+=v;G.fin.cur[cat]=(G.fin.cur[cat]||0)+v;}
-function upkeepMonthly(){
-  var m=G.research.done.green?.8:1;
-  return Math.round(sum(PLOT_KEYS,function(k){var r=G.rooms[k];if(!r||r.type==="boss"||!r.lv)return 0;return ROOMS[r.type].up*(1+.7*(r.lv-1));})*m*upkeepMult());
-}
+var CAPEX_KEYS=["land","floor","big","build"];      // 擴建類的支出：不算進課稅的獲利，另外累計在 G.stats.capex
+function capexAdd(v,cat){var c=G.stats.capex;if(!c||typeof c!=="object")c=G.stats.capex={};c[cat]=(c[cat]||0)+v;}
+function addMoney(v,cat){G.money+=v;G.fin.cur[cat]=(G.fin.cur[cat]||0)+v;if(CAPEX_KEYS.indexOf(cat)>=0)capexAdd(-v,cat);}
+function upkeepMonthly(){return upkeepAt(G.stage);}   // 房間保養＋水電清潔（sys-space.js）
 function rentNow(){return rentAt(G.stage);}          // 照土地大小算（sys-space.js）
 function perksMonthly(){return Math.round(PERKS[G.policy.perks].cost*G.staff.length*(G.posi==="care"?1.15:1)*sty("fix",1));}
 function lastIncome(){return incomeOf(G.fin.last);}
@@ -158,38 +158,21 @@ function canBuildRoom(k,type){
 }
 function buildRoom(k,type){
   var e=canBuildRoom(k,type);if(e)return e;
-  addMoney(-roomCost(type,1),"build");if(G.rooms[k])addMoney(demolishRefund(k),"build");
+  addMoney(-roomCost(type,1),bigRoom(type)?"big":"build");if(G.rooms[k])addMoney(demolishRefund(k),"build");
   if(type==="boss"){G.rooms[k]={type:type,lv:1,build:null};memoClear();HOOK.log("有自己的老闆辦公室了","good");return "";}
   G.rooms[k]={type:type,lv:0,build:{to:1,left:ROOM_DAYS[1],total:ROOM_DAYS[1]}};assignSeats();
   HOOK.log(ROOMS[type].name+" 開始裝修，"+ROOM_DAYS[1]+" 天後完工","");
   return "";
 }
-function canUpgradeRoom(k){
-  var r=G.rooms[k];if(!r||r.type==="boss")return "不能升級";
-  if(r.build)return "裝修中";
-  if(r.type==="open")return "開放辦公區不用升級，多放辦公桌就能多坐人";
-  if(r.lv>=maxRoomLv(G.stage))return r.lv>=3?"已經是最高級":"升級為"+STAGES[2].name+"後才能升到 3 級";
-  if(G.money<roomCost(r.type,r.lv+1))return "資金不足";
-  return "";
-}
-function upgradeRoom(k){
-  var e=canUpgradeRoom(k);if(e)return e;
-  var r=G.rooms[k],to=r.lv+1;
-  addMoney(-roomCost(r.type,to),"build");
-  r.build={to:to,left:ROOM_DAYS[to],total:ROOM_DAYS[to]};
-  assignSeats();
-  HOOK.log(ROOMS[r.type].name+" 升級施工中","");
-  return "";
-}
 function demolishRoom(k){
   if(!G.rooms[k])return;
-  delete G.rooms[k];delete G.decor[k];assignSeats();
+  delete G.rooms[k];assignSeats();
 }
 function tickBuild(){
   PLOT_KEYS.forEach(function(k){
     var r=G.rooms[k];if(!r||!r.build)return;
     r.build.left--;
-    if(r.build.left<=0){r.lv=r.build.to;r.build=null;HOOK.log(ROOMS[r.type].name+" 完工（Lv"+r.lv+"）","good");HOOK.sfx("build");assignSeats();}
+    if(r.build.left<=0){r.lv=r.build.to;r.build=null;HOOK.log(ROOMS[r.type].name+" 完工"+(roomIdle(k)?"。"+roomIdle(k):"，效果 "+powText(roomPow(k))),"good");HOOK.sfx("build");assignSeats();}
   });
 }
 
@@ -200,7 +183,7 @@ function resMult(out){
 }
 function roomMult(s){
   if(!s.seat)return .35;
-  var t=ROOMS[G.rooms[s.seat.k].type];return 1+(t.bonus||0)+(t.roles.length===1?.04*(G.rooms[s.seat.k].lv-1):0);
+  var t=ROOMS[G.rooms[s.seat.k].type],p=roomPow(s.seat.k);return 1+(t.bonus||0)*Math.min(1,p)+(t.roles.length===1?.04*Math.max(0,p-1):0);
 }
 function staffRate(s){   // 每分鐘點數
   var r=s.skill/600*(.55+.45*s.mor/100)*(1-s.fat/220)*roomMult(s)*resMult(ROLES[s.role].out);
@@ -320,7 +303,7 @@ function addOffer(size,tplId){
 }
 function offerBlock(o,bidding){
   var S=CSIZE[o.size];
-  if(S.room>meetingLv())return "需要 "+S.room+" 級會議室";
+  if(S.room>meetingLv())return S.room>1?"會議室效果要 "+S.room*100+"%":"需要會議室";
   if(o.bid&&!bidding)return "要先投標";
   if(G.projects.filter(function(p){return p.kind==="contract";}).length>=4+G.stage)return "同時進行的外包案太多";
   return "";
@@ -455,7 +438,7 @@ function canResearch(k){
   return "";
 }
 function labRP(){
-  var lv=sum(roomsOf("lab"),function(k){return LAB_RP[G.rooms[k].lv];});
+  var lv=sum(roomsOf("lab"),function(k){return powAt(LAB_RP,roomPow(k));});
   if(!lv)return 0;
   var eng=sum(staffOf("eng").filter(present),function(s){return s.skill;});
   return lv*(1+eng/450)*(roomLvSum("dev")?1.15:1)*(G.year===1?sty("rd",1):1);
@@ -470,7 +453,7 @@ function tickResearch(){
     checkAch();
   }
 }
-function serverCap(){return sum(roomsOf("server"),function(k){return SERVER_CAP[G.rooms[k].lv];})*(G.research.done.cloud?1.5:1);}
+function serverCap(){return sum(roomsOf("server"),function(k){return powAt(SERVER_CAP,roomPow(k));})*(G.research.done.cloud?1.5:1);}
 function serverLoad(){return sum(G.products,function(p){return p.status==="live"?p.users*CATS[p.cat].load:0;});}
 function ticketsOf(p){return p.status!=="live"?0:p.cat==="saas"?p.users*.06:p.users/1700;}
 function supportCap(){return (G.supToday+8)*(G.research.done.bot?1.5:1);}
@@ -532,7 +515,7 @@ function endDay(){
   if(G.dom>MONTH_DAYS){endMonth();G.dom=1;}
   checkObjectives(false);
 }
-function meetingLv(){var ks=roomsOf("meeting");return ks.length?Math.max.apply(null,ks.map(function(k){return G.rooms[k].lv;})):0;}
+function meetingLv(){var ks=roomsOf("meeting");return ks.length?Math.max.apply(null,ks.map(function(k){return Math.floor(roomPow(k)+.001);})):0;}
 function leadCost(i){return CSIZE[i].lead*(1+Math.min(6,G.stage)*.4);}
 function genOffers(){
   G.leads+=7+G.rep/5+G.brand/10;

@@ -2,15 +2,17 @@
 /* ================= 擴充規則（六）：自由建造接到正式遊戲 =================
    空間模型在 build-core.js（牆、門、家具、房間偵測、能不能走到），這裡把它接到遊戲狀態 G。不碰 DOM。
    G.bd 是存檔用的空間資料：f[樓層] 是壓縮過的土地、牆、地板、家具；k[房間代號] 記這間房間在哪一層、裡面的一格。
-   房間的形狀不存檔，每次由牆重新偵測，再用那一格對回代號。用途、等級、裝飾照舊放在 G.rooms、G.decor。
+   房間的形狀不存檔，每次由牆重新偵測，再用那一格對回代號。用途放在 G.rooms，家具和裝飾都是 f[樓層] 裡的物件。
    其他規則讀的 PLOTS、PLOT_KEYS、LAY_EDGE、LAY_NB 都由 SP.index 依目前的隔間重新產生。 */
 var OLD_KEYS=PLOT_BASE,OLD_PLOTS=PLOTS;                        // 以前固定的 12 間，只用來轉換舊存檔和老租約
 var SP={g:null,fl:[],reg:{},slots:{},keys:[],gap:{},undo:[],redo:[],ver:0};
 
 /* ---------- 土地：20 塊，由一樓的格子決定哪些已經買下 ---------- */
-var YARD=[],YARD_HOME="23",YARD_RING=[0,1,2,4,8,14],YARD_CELL=75;
+var YARD=[],YARD_HOME="23",YARD_RING=[0,1,4,14,45,110],YARD_CELL=75;
 var YARD_MAX=[3,7,12,20,20,20,20,20,20,20];                     // 各階級最多可以有幾塊地
-var YARD_STD=[144,330,590,930,1218,1218,1218,1218,1218,1218];     // 租金的基準：地有這麼多格時，租金和階級表寫的一樣
+/* 每月的固定開銷，依公司階級：RENT_CELL 是每格土地的租金，CARE_CELL 是每格室內的水電清潔，CARE_ROOM 是房間設備保養的倍率。
+   公司越大，地段、設備和安全標準越高，所以每格會變貴。老租約不用這三張表 */
+var RENT_CELL=[18,38,105,250,620,1200,2100,3400,4800,5800],CARE_CELL=[4,10,20,45,120,220,380,580,760,900],CARE_ROOM=[1,2,3.5,6,14,26,42,62,80,92];
 (function(){
   var X=[[2,8],[10,8],[18,10],[28,8],[36,8]],Y=[[2,7],[9,7],[16,7],[23,8]];
   Y.forEach(function(y,j){X.forEach(function(x,i){YARD.push({id:""+i+j,i:i,j:j,x:x[0],y:y[0],w:x[1],h:y[1],ring:Math.abs(i-2)+3-j});});});
@@ -40,39 +42,49 @@ function buyYard(id){
   var e=yardBlock(id);if(e)return e;
   var c=yardCost(id),q=yardOf(id),r=rentNow();addMoney(-c,"land");SP.grow(function(x,y){return x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h;});
   var n=yardOwn().length;G.stats.yard=(G.stats.yard||0)+1;
-  chron("買下"+yardName(id)+"的土地，公司現在有 "+yardCells()+" 格地","stage");
+  chron((G.stats.yard===1?"第一次擴建：":"")+"買下"+yardName(id)+"的土地，公司現在有 "+yardCells()+" 格地","build");
   HOOK.log("買下"+yardName(id)+"的土地！現在有 "+n+" 塊地、"+yardCells()+" 格，每月租金 "+fmtMoney(r)+" → "+fmtMoney(rentNow()),"good");HOOK.sfx("fanfare");return "";
 }
 function yardCells(){return SP.cells||0;}
-/* 每月租金：照一樓土地的格數算。老租約（舊存檔轉過來的辦公室）維持原本的總額 */
-function rentAt(st){var r=STAGES[st].rent*sty("fix",1);return Math.round(G.bd&&!G.bd.old?r*yardCells()/YARD_STD[st]:r);}
+/* 每月租金：照一樓土地的格數算。老租約（舊存檔轉過來的辦公室）維持原本的總額。more 是再多幾格 */
+function rentAt(st,more){return Math.round((G.bd&&!G.bd.old?RENT_CELL[st]*(yardCells()+(more||0)):STAGES[st].rent)*sty("fix",1));}
+/* 每月維護：每間房間的設備保養＋全部樓層的水電清潔。老租約只算房間 */
+function careNew(){return !!G.bd&&!G.bd.old;}
+function roomCells(){return sum(PLOT_KEYS,function(k){return SP.reg[k]?SP.reg[k].n:0;});}
+function careParts(st){
+  var m=(G.research.done.green?.8:1)*upkeepMult(),r=sum(PLOT_KEYS,function(k){return roomUp(k,st);});
+  return {room:Math.round(r*m),cell:careNew()?Math.round(CARE_CELL[st]*roomCells()*m):0};
+}
+function upkeepAt(st){var c=careParts(st);return c.room+c.cell;}
 /* 一樓多出土地，樓上的樓板跟著變大 */
 SP.grow=function(f){
   var n=0;SP.fl.forEach(function(F,i){if(!i)return;for(var y=0;y<BD.H;y++)for(var x=0;x<BD.W;x++){var c=y*BD.W+x;if(F.B.land[c]||!f(x,y)||i>1&&y>=30)continue;F.B.land[c]=1;if(i===1)n++;}F.src=null;});
-  SP.undo=[];SP.redo=[];SP.save();SP.load();return n;
+  SP.undo=[];SP.redo=[];SP.save();SP.load();SP.fl.forEach(function(F){if(F)F.N=BD.nav(F.B);});SP.index();return n;
 };
 
-/* ---------- 壓縮：值＋連續幾格（36 進位） ---------- */
-SP.rle=function(A){var o="",i=0;while(i<A.length){var v=A[i],j=i;while(j<A.length&&A[j]===v)j++;o+=v+(j-i).toString(36)+".";i=j;}return o;};
-SP.unrle=function(s,A){var i=0;if(typeof s!=="string")return false;s.split(".").forEach(function(q){if(!q)return;var v=+q[0],n=parseInt(q.slice(1),36);if(!(v>=0&&v<3)||!(n>0))i=1e9;for(;n>0&&i<A.length;n--)A[i++]=v;if(n>0)i=1e9;});return i===A.length;};
+/* ---------- 壓縮：值＋連續幾格（都是 36 進位） ---------- */
+SP.rle=function(A){var o="",i=0;while(i<A.length){var v=A[i],j=i;while(j<A.length&&A[j]===v)j++;o+=v.toString(36)+(j-i).toString(36)+".";i=j;}return o;};
+SP.unrle=function(s,A,max){var i=0;max=max||1;if(typeof s!=="string")return false;s.split(".").forEach(function(q){if(!q)return;var v=parseInt(q[0],36),n=parseInt(q.slice(1),36);if(!(v>=0&&v<=max)||!(n>0))i=1e9;for(;n>0&&i<A.length;n--)A[i++]=v;if(n>0)i=1e9;});return i===A.length;};
 SP.pack=function(B){return {l:SP.rle(B.land),p:SP.rle(B.floor),h:SP.rle(B.H),v:SP.rle(B.V),i:B.items.map(function(t){return [t.id,t.t,t.x,t.y,t.r];}),n:B.nid};};
 SP.unpack=function(s,f){
   if(!s||typeof s!=="object")return null;var B=BD.create(0),ids={},m=new Uint8Array(BD.W*BD.H);
-  if(!SP.unrle(s.l,B.land)||!SP.unrle(s.h,B.H)||!SP.unrle(s.v,B.V))return null;
-  if(!SP.unrle(s.p,B.floor))B.floor.fill(0);
+  if(!SP.unrle(s.l,B.land)||!SP.unrle(s.h,B.H,3)||!SP.unrle(s.v,B.V,3))return null;
+  var i,z;if(!SP.unrle(s.p,B.floor,BD.FLOORS.length-1)){for(i=0,id=BD.detect(B).id;i<id.length;i++)B.floor[i]=id[i]?1:0;}
   (Array.isArray(s.i)?s.i:[]).forEach(function(a){
-    if(!Array.isArray(a)||!Object.prototype.hasOwnProperty.call(BD.ITEMS,a[1])||ids[a[0]])return;var it={id:a[0],t:a[1],x:a[2],y:a[3],r:a[4]},z;
+    if(!Array.isArray(a)||!Object.prototype.hasOwnProperty.call(BD.ITEMS,a[1])||ids[a[0]])return;var it={id:a[0],t:a[1],x:a[2],y:a[3],r:a[4]};
     if(![it.id,it.x,it.y,it.r].every(function(v){return Math.floor(v)===v;})||it.id<1||it.r<0||it.r>3)return;z=BD.size(it);
     if(it.x<0||it.y<0||it.x+z[0]>BD.W||it.y+z[1]>BD.H||BD.cells(it).some(function(c){return m[c]||!B.land[c];}))return;
     BD.cells(it).forEach(function(c){m[c]=1;});ids[it.id]=1;B.items.push(it);
   });
   B.nid=B.items.reduce(function(a,b){return Math.max(a,b.id+1);},Math.floor(s.n)||1);
-  if(f>1)B.gate=SP.GATE;return B;
+  // 樓梯和電梯前面的出入口：樓上從這裡走出來，一樓從這裡上去
+  for(i=0,z=null;i<B.items.length;i++)if(B.items[i].t==="lift")z=B.items[i];
+  if(f>1)B.gate=z?{x:z.x,y:z.y+1,w:2,h:1}:SP.GATE;else if(z)B.core={x:z.x,y:z.y+1,w:2,h:1};return B;
 };
 SP.save=function(){SP.fl.forEach(function(F,i){if(i&&!F.src){F.src=SP.pack(F.B);G.bd.f[i]=F.src;}});};
 
 /* ---------- 開局、樓上的空樓板 ---------- */
-SP.LIFT={x:19,y:25};SP.GATE={x:19,y:26,w:2,h:1};                // 電梯與電梯口，每層樓都在同一個位置
+SP.LIFT={x:19,y:25};SP.GATE={x:19,y:26,w:2,h:1};                // 舊大樓的樓梯和電梯在這裡；新蓋的可以自己選，見 sys-stairs.js
 SP.fence=function(B,lab){                                        // 依分區表在交界蓋牆。lab 是 0 的地方是室外
   var W=BD.W,H=BD.H,x,y;function at(a,b){return a<0||b<0||a>=W||b>=H?0:lab[b*W+a];}
   for(y=0;y<=H;y++)for(x=0;x<W;x++)if(at(x,y-1)!==at(x,y))B.H[y*W+x]=BD.WALL;
@@ -82,14 +94,14 @@ SP.put=function(B,t,x,y,r){B.items.push({id:B.nid++,t:t,x:x,y:y,r:r||0});};
 SP.finish=function(B){var id=BD.detect(B).id;for(var i=0;i<id.length;i++)B.floor[i]=id[i]?B.floor[i]||1:0;return SP.pack(B);};
 function startOffice(){
   var B=BD.create(0),q=yardOf(YARD_HOME),lab=new Uint8Array(BD.W*BD.H),x,y;BD.addLand(B,q.x,q.y,q.w,q.h);
-  for(y=24;y<29;y++)for(x=18;x<24;x++)lab[y*BD.W+x]=1;SP.fence(B,lab);B.H[29*BD.W+22]=BD.DOOR;
+  for(y=24;y<29;y++)for(x=18;x<24;x++)lab[y*BD.W+x]=1;SP.fence(B,lab);B.H[29*BD.W+22]=BD.DOOR;B.H[29*BD.W+18]=B.H[29*BD.W+20]=BD.WIN;
   SP.put(B,"desk",18,24);SP.put(B,"desk",20,24);SP.put(B,"desk",18,26);SP.put(B,"desk",20,26);SP.put(B,"plant",23,24);
   G.bd={v:1,old:0,f:[0,SP.finish(B)],k:{R1:{f:1,c:24*BD.W+18}},n:2};G.rooms.R1={type:"open",lv:1,build:null};
 }
 /* 新樓層：和一樓的地一樣大的空樓板，外牆圍好，只有電梯 */
-SP.slab=function(L){
+SP.slab=function(L,at){
   var B=BD.create(0),lab=new Uint8Array(BD.W*BD.H);for(var i=0;i<lab.length;i++)if(L[i]&&i<30*BD.W)B.land[i]=lab[i]=1;
-  SP.fence(B,lab);SP.put(B,"lift",SP.LIFT.x,SP.LIFT.y);return SP.finish(B);
+  at=at||SP.LIFT;SP.fence(B,lab);SP.put(B,"lift",at.x,at.y);return SP.finish(B);
 };
 
 /* ---------- 舊存檔的固定房間 → 牆、門、家具 ----------
@@ -113,7 +125,7 @@ SP.oldFloor=function(o,f){
   if(f===1)for(i=Q.x0;i<Q.x1;i++)B.land[30*W+i]=1;                // 大樓和人行道之間的一排
   SP.fence(B,Q.lab);
   Q.ks.forEach(function(k){var P=OLD_PLOTS[k];P.doors.forEach(function(d){var y=d[1]===P.y?P.y:P.y+P.h;B.H[y*W+d[0]]=B.H[y*W+d[0]+1]=BD.DOOR;});});
-  B.H[25*W+22]=B.H[25*W+23]=0;if(f===1)B.H[30*W+22]=B.H[30*W+23]=BD.DOOR;else SP.put(B,"lift",SP.LIFT.x,SP.LIFT.y);
+  B.H[25*W+22]=B.H[25*W+23]=0;if(f===1)B.H[30*W+22]=B.H[30*W+23]=BD.DOOR;if(f>1||(o.floors||1)>1)SP.put(B,"lift",SP.LIFT.x,SP.LIFT.y);
   o.bd.k["H"+f]={f:f,c:25*W+18,h:1};
   Q.ks.forEach(function(k){
     var P=OLD_PLOTS[k],r=o.rooms[p+k];o.bd.k[p+k]={f:f,c:P.y*W+P.x};if(!r||!ROOMS[r.type].office)return;
@@ -149,7 +161,7 @@ SP.oldStage=function(){
     var P=OLD_PLOTS[k];if(P.stage!==G.stage||!neu[P.y*W+P.x]||G.bd.k[k])return;ks.push(k);G.bd.k[k]={f:1,c:P.y*W+P.x};
     P.doors.forEach(function(d){var e=(d[1]===P.y?P.y:P.y+P.h)*W+d[0];if(B.H[e]===BD.WALL&&B.H[e+1]===BD.WALL)B.H[e]=B.H[e+1]=BD.DOOR;});
   });
-  G.bd.f[1]=SP.finish(B);SP.undo=[];SP.redo=[];SP.load();
+  SP.glaze(B,BD.detect(B),neu);G.bd.f[1]=SP.finish(B);SP.undo=[];SP.redo=[];SP.load();
   if(ks.length)HOOK.log("老租約多給了 "+ks.length+" 間空房間","good");return ks.length;
 };
 var _pStageUp=stageUp;stageUp=function(){var e=_pStageUp();if(!e){SP.gave=SP.oldStage();memoClear();}return e;};
@@ -163,7 +175,7 @@ function stageSpace(n){
 /* ---------- 讀取：把 G.bd 展開，再整理出其他規則要用的表 ---------- */
 SP.load=function(){
   var b=G.bd;if(!b)return;if(SP.g!==b){SP.fl=[];SP.undo=[];SP.redo=[];SP.g=b;}
-  while(b.f.length<=(G.floors||1)){if(b.old)SP.oldFloor(G,b.f.length);else b.f.push(SP.slab(SP.unpack(b.f[1],1).land));}
+  while(b.f.length<=(G.floors||1)){if(b.old)SP.oldFloor(G,b.f.length);else{var g1=SP.unpack(b.f[b.f.length-1],b.f.length-1),l1=g1.items.filter(function(q){return q.t==="lift";})[0];b.f.push(SP.slab(SP.unpack(b.f[1],1).land,l1));}}
   for(var f=1;f<b.f.length;f++){
     var F=SP.fl[f];if(F&&F.src===b.f[f])continue;
     F=SP.fl[f]={src:b.f[f],B:SP.unpack(b.f[f],f)};F.D=BD.detect(F.B);F.N=BD.nav(F.B);SP.bind(f);
@@ -185,10 +197,10 @@ SP.rect=function(r){
 };
 SP.index=function(){
   var b=G.bd,W=BD.W,f;SP.ver++;SP.miss={};SP.reg={};SP.slots={};SP.keys=[];PLOTS={};PLOT_KEYS=[];LAY_EDGE=[];LAY_NB={};SP.gap={};
-  SP.cells=0;SP.fl[1].B.land.forEach(function(v){SP.cells+=v;});
+  SP.cells=0;SP.fl[1].B.land.forEach(function(v){SP.cells+=v;});var up=SP.upOk();
   for(f=1;f<SP.fl.length;f++){
     var F=SP.fl[f],id={};SP.keys[f]=[];
-    F.D.rooms.forEach(function(r){r.open=r.doors.some(function(e){return BD.doorOk(F.N,e).every(Boolean);})||!!F.B.gate&&F.D.id[F.B.gate.y*W+F.B.gate.x]===r.id&&F.N.gate;id[F.key[r.id]]=r;});
+    F.D.rooms.forEach(function(r){r.open=r.doors.some(function(e){return BD.doorOk(F.N,e).every(Boolean);})||!!F.B.gate&&F.D.id[F.B.gate.y*W+F.B.gate.x]===r.id&&F.N.gate;if(f>1&&!up)r.open=false;id[F.key[r.id]]=r;});
     F.un=[];
     Object.keys(b.k).forEach(function(k){
       var r=id[k];if(!r)return;var q=SP.rect(r);
@@ -220,31 +232,30 @@ SP.near=function(f){
 var _pMemoClear=memoClear;memoClear=function(){if(G&&G.bd&&(SP.g!==G.bd||G.bd.f.length<=(G.floors||1)))SP.load();_pMemoClear();};
 
 /* ---------- 房間能不能用 ---------- */
-var ROOM_MIN={office:4,small:15,big:48};
+var ROOM_MIN={office:4,small:15,big:48};      // 改版前的最低大小，只用在舊存檔的房間；新的看 RNEED[用途].min
 function isBigPlot(k){var R=SP.reg[k];return !!R&&R.n>=ROOM_MIN.big&&Math.min(R.box[2],R.box[3])>=6;}
 /* 這一間放不放得下某種用途。空字串是可以 */
 function roomFit(k,type){
-  var R=SP.reg[k];if(!R)return "找不到這間房間";var w=R.fit[type];return w!==undefined?w:R.fit[type]=SP.fit(k,R,ROOMS[type]);
+  var R=SP.reg[k];if(!R)return "找不到這間房間";var w=R.fit[type];return w!==undefined?w:R.fit[type]=SP.fit(R,type,G.rooms[k]);
 }
-SP.fit=function(k,R,T){
-  var a,b;a=Math.min(R.box[2],R.box[3]);b=Math.max(R.box[2],R.box[3]);
-  if(T.office)return R.n<ROOM_MIN.office?"太小了，至少要 "+ROOM_MIN.office+" 格":"";
-  if(T.big)return isBigPlot(k)?"":"太小了，要 "+ROOM_MIN.big+" 格以上，而且最窄的地方要有 6 格";
-  return R.n<ROOM_MIN.small||a<3||b<4?"太小了，要 "+ROOM_MIN.small+" 格以上，而且放得下 3×4 的方形":"";
+SP.fit=function(R,type,r){
+  var a=Math.min(R.box[2],R.box[3]),b=Math.max(R.box[2],R.box[3]),q=RNEED[type].min,T=ROOMS[type];
+  if(r&&r.keep&&r.type===type)q=T.office?[ROOM_MIN.office,1,1]:T.big?[ROOM_MIN.big,6,6]:[ROOM_MIN.small,3,4];
+  return R.n<q[0]||a<q[1]||b<q[2]?"太小了，至少要 "+q[0]+" 格，而且放得下 "+q[1]+"×"+q[2]+" 的方形":"";
 };
 function roomShut(k){var R=SP.reg[k];return !R?"找不到這間房間":!R.r.doors.length&&!R.open?"還沒有門，員工進不去":!R.open?"門走不到，員工進不去":"";}
-/* 門走得到、用途放得下，才算能用 */
-SP.on=function(k){var R=SP.reg[k],r=G.rooms[k];if(!R||!R.open||!r)return false;if(R.t!==r.type){R.t=r.type;R.ok=!roomFit(k,r.type);}return R.ok;};
+/* 門走得到、用途放得下、有主要的家具，才算能用 */
+SP.on=function(k){var R=SP.reg[k],r=G.rooms[k];if(!R||!R.open||!r)return false;if(R.t!==r.type||R.tk!==r.keep){R.t=r.type;R.tk=r.keep;R.ok=!roomFit(k,r.type)&&(!!ROOMS[r.type].office||roomPow(k)>0);}return R.ok;};
 function seatSlots(k){return SP.slots[k]||[];}
 function seatCount(k){return seatSlots(k).length;}
 
 /* ---------- 蓋：套用一份 BD 的試算結果 ---------- */
 SP.buy=function(f){var F=SP.fl[f];F.B.money=G.money;return F;};
-SP.state=function(){return JSON.stringify([G.rooms,G.decor,G.store,G.bd.k,G.bd.n]);};
+SP.state=function(){return JSON.stringify([G.rooms,0,G.store,G.bd.k,G.bd.n]);};
 SP.commit=function(f,P){
   if(!P.ok)return P.why;if(P.cost>G.money)return "資金不夠";
   var F=SP.buy(f),old=F.D,ok=F.key.slice(),step={f:f,day:G.day,src:F.src,pre:SP.state(),m:G.money},say=[];
-  BD.apply(F.B,P);addMoney(-P.cost,"build");F.src=SP.pack(F.B);G.bd.f[f]=F.src;F.D=BD.detect(F.B);F.N=BD.nav(F.B);
+  BD.apply(F.B,P);addMoney(-P.cost,"build");(P.store||[]).forEach(function(q){G.store[q[0]]=(G.store[q[0]]||0)+q[1];if(G.store[q[0]]<=0)delete G.store[q[0]];});F.src=SP.pack(F.B);G.bd.f[f]=F.src;F.D=BD.detect(F.B);F.N=BD.nav(F.B);
   SP.match(f,old,ok,say);SP.index();SP.auto(say);step.to=F.src;step.post=SP.state();step.cost=step.m-G.money;
   SP.undo.push(step);if(SP.undo.length>60)SP.undo.shift();SP.redo=[];SP.say=say;assignSeats();return "";
 };
@@ -257,14 +268,14 @@ SP.match=function(f,old,ok,say){
   ok.forEach(function(k){if(!k||got[k])return;if(G.rooms[k]&&G.rooms[k].type!=="open")say.push("「"+ROOMS[G.rooms[k].type].name+"」取消了"+(demolishRefund(k)?"，退回裝修費 "+fmtMoney(demolishRefund(k)):""));SP.drop(k);delete b.k[k];});
   F.D.rooms.forEach(function(r){if(!F.key[r.id]){var k="R"+b.n++;b.k[k]={f:f,c:r.first};F.key[r.id]=k;}});
 };
-/* 取消用途：退三成裝修費，裝飾收進倉庫 */
-SP.drop=function(k){if(!G.rooms[k])return;addMoney(demolishRefund(k),"build");(G.decor[k]||[]).forEach(function(d){if(DECO[d.id])storeAdd(d.id);});delete G.rooms[k];delete G.decor[k];};
+/* 取消用途：退三成裝修費，家具和裝飾留在原地 */
+SP.drop=function(k){if(!G.rooms[k])return;addMoney(demolishRefund(k),"build");delete G.rooms[k];};
 /* 放了桌子又沒指定用途的房間，就是開放辦公區；桌子搬光就變回空房間 */
 SP.auto=function(){
   PLOT_KEYS.forEach(function(k){
     var R=SP.reg[k],r=G.rooms[k];
     if(!r&&R.desks&&!R.hall)G.rooms[k]={type:"open",lv:1,build:null};
-    else if(r&&r.type==="open"&&r.lv<2&&!r.build&&!R.desks)SP.drop(k);
+    else if(r&&r.type==="open"&&(r.keep||1)<2&&!r.build&&!R.desks)SP.drop(k);
   });
 };
 /* 復原、重做：整份換回去。隔天，或中間動過房間用途、裝飾就不能再復原 */
@@ -272,7 +283,7 @@ SP.back=function(a,b){
   var L=SP[a],s=L[L.length-1],w=a==="undo"?"復原":"重做";if(!s)return "沒有可以"+w+"的步驟";
   var u=a==="undo";if(s.day!==G.day||SP.state()!==(u?s.post:s.pre)||G.bd.f[s.f]!==(u?s.to:s.src)){SP.undo=[];SP.redo=[];return "已經過了一段時間，不能"+w+"了";}
   var d=u?s.cost:-s.cost;if(d<0&&G.money+d<0)return "資金不夠，要先把退款 "+fmtMoney(-d)+" 補回去";
-  var o=JSON.parse(u?s.pre:s.post);G.rooms=o[0];G.decor=o[1];G.store=o[2];G.bd.k=o[3];G.bd.n=o[4];G.bd.f[s.f]=u?s.src:s.to;addMoney(d,"build");
+  var o=JSON.parse(u?s.pre:s.post);G.rooms=o[0];G.store=o[2];G.bd.k=o[3];G.bd.n=o[4];G.bd.f[s.f]=u?s.src:s.to;addMoney(d,"build");
   L.pop();SP[b].push(s);SP.load();assignSeats();return "";
 };
 
@@ -286,11 +297,11 @@ SP.plan=function(f,kind,a,c,d,e){
   if(kind==="raze"){P=BD.planRaze(B,D,D.id[a]);k=F.key[D.id[a]];if(k&&f>1&&SP.reg[k].hall)BD.fail(P,"這是整層樓的外牆，不能拆");}
   if(kind==="item"){
     P=BD.planItem(B,D,F.N,a,c,d,e);k=F.key[D.id[d*BD.W+c]];R=k&&SP.reg[k];
-    if(BD.ITEMS[a].seat&&R&&R.hall)BD.fail(P,"走道不能放桌子，先圍成房間");
-    if(BD.ITEMS[a].seat&&R&&G.rooms[k]&&!ROOMS[G.rooms[k].type].office)BD.fail(P,ROOMS[G.rooms[k].type].name+"不能放辦公桌");
+    if(BD.ITEMS[a].seat&&R)SP.deskOk(P,k);
   }
   return P;
 };
+SP.deskOk=function(P,k){var w=SP.reg[k].hall?"走道不能放桌子，先圍成房間":G.rooms[k]&&!ROOMS[G.rooms[k].type].office?ROOMS[G.rooms[k].type].name+"不能放辦公桌":"";if(w){P.ok=false;P.why=w;}};
 
 /* ---------- 房間用途 ---------- */
 /* 只有老闆辦公室免費；開放辦公區放了桌子就自動成立 */
@@ -302,10 +313,12 @@ function spaceWarn(f){
   var F=SP.fl[f],o=[],n;if(!F)return o;
   (SP.keys[f]||[]).forEach(function(k){
     var R=SP.reg[k],r=G.rooms[k],w=roomShut(k),nm=r?"「"+ROOMS[r.type].name+"」":R.n+" 格的房間";
-    if(w)o.push({k:k,t:nm+w});else if(r&&roomFit(k,r.type))o.push({k:k,t:nm+roomFit(k,r.type)});
+    if(w)o.push({k:k,t:nm+w});else if(r&&roomFit(k,r.type))o.push({k:k,t:nm+roomFit(k,r.type)+"。擴大房間，或換一種用途"});
     else if(r&&ROOMS[r.type].office&&!R.desks)o.push({k:k,t:nm+"還沒有桌子，沒有座位"});
+    else if(r&&roomIdle(k))o.push({k:k,t:nm+roomIdle(k)});
   });
   n=F.un.filter(function(i){var it=BD.find(F.B,i),k=F.key[F.D.id[it.y*BD.W+it.x]];return k&&SP.reg[k].open;}).length;if(n)o.push({t:n+" 張桌子走不到，不算座位"});
+  if(f===1&&!SP.upOk())o.push({t:"樓梯和電梯走不到，樓上的人上不去"});
   if(F.D.loose.length)o.push({t:F.D.loose.length+" 段牆還沒圍成房間"});
   return o;
 }
@@ -317,7 +330,7 @@ var _pMigrate=migrate;migrate=function(o){
   var b=o.bd,f,good=b&&typeof b==="object"&&Array.isArray(b.f)&&b.k&&typeof b.k==="object"&&!Array.isArray(b.k);
   o=_pMigrate(o);o.floors=clamp(Math.floor(o.floors)||1,1,FLOORS.length-1);
   if(good){
-    b.f[0]=0;b.f.length=Math.min(b.f.length,o.floors+1);b.old=b.old?1:0;b.n=Math.max(1,Math.floor(b.n)||1);
+    if(!Array.isArray(b.os))delete b.os;b.f[0]=0;b.f.length=Math.min(b.f.length,o.floors+1);b.old=b.old?1:0;b.n=Math.max(1,Math.floor(b.n)||1);
     for(f=1;f<b.f.length&&good;f++)good=!!SP.unpack(b.f[f],f);good=good&&b.f.length>1;
   }
   if(good){

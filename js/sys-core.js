@@ -11,7 +11,7 @@ function done(k){return !!G.research.done[k];}
 function modeOf(){var m=MODES[G.mode]||MODES.normal;if(!G.cust)return m;var o=memo("mode",function(){return Object.assign({},m,G.cust);});return o;}
 function newsPush(t){G.news.unshift({d:G.day,t:t});if(G.news.length>30)G.news.pop();}
 /* 公司歷史：k 為種類（stage/product/deal/people/world/crisis/tech） */
-function chron(t,k){if(G.demo)return;G.chron.push({y:G.year,m:G.month,t:t,k:k||"deal"});if(G.chron.length>260){var i=20;while(i<G.chron.length-1&&/^(stage|product)$/.test(G.chron[i].k))i++;G.chron.splice(i,1);}}   // 滿了先丟里程碑和產品以外的舊紀錄
+function chron(t,k){if(G.demo)return;G.chron.push({y:G.year,m:G.month,t:t,k:k||"deal"});if(G.chron.length>260){var i=20;while(i<G.chron.length-1&&/^(stage|product|build)$/.test(G.chron[i].k))i++;G.chron.splice(i,1);}}   // 滿了先丟里程碑、產品和建設以外的舊紀錄
 function liveProducts(){return G.products.filter(function(p){return p.status==="live";});}
 function productById(id){for(var i=0;i<G.products.length;i++)if(G.products[i].id===id)return G.products[i];return null;}
 
@@ -66,19 +66,19 @@ function migrate(o){
 
 /* ================= 樓層 =================
    每一層的隔間各自蓋，房間屬於哪一層記在 PLOTS[k].floor（sys-space.js 依實際的牆產生） */
-var FLOORS=[null,{stage:0,cost:0},{stage:3,cost:900000},{stage:5,cost:3200000},{stage:7,cost:9000000}];
+var FLOORS=[null,{stage:0,cost:0},{stage:3,cost:1500000},{stage:5,cost:14000000},{stage:7,cost:60000000}];
 function floorOf(k){return PLOTS[k].floor||1;}
 function floorKeys(f){return SP.keys[f]||[];}
 function plotOpen(k){return !!PLOTS[k];}
 /* 可以指定用途的房間：走道不算 */
 function rentedPlots(){return PLOT_KEYS.filter(function(k){return !SP.reg[k].hall;});}
-function floorBlock(){var f=G.floors+1,F=FLOORS[f];if(!F)return "整棟都租下來了";if(G.stage<F.stage)return "要先成為"+STAGES[F.stage].name;if(G.money<F.cost)return "資金不足，需要 "+fmtMoney(F.cost);return "";}
-function rentFloor(){var e=floorBlock();if(e)return e;G.floors++;addMoney(-FLOORS[G.floors].cost,"build");chron("租下 "+G.floors+" 樓，辦公室變大了","stage");HOOK.log("租下 "+G.floors+" 樓！可以在新樓層蓋房間了","good");HOOK.sfx("build");memoClear();return "";}
+function floorBlock(){var f=G.floors+1,F=FLOORS[f];if(!F)return G.bd&&!G.bd.old?"已經蓋到最高了":"整棟都租下來了";if(G.stage<F.stage)return "要先成為"+STAGES[F.stage].name;if(G.money<F.cost)return "資金不足，需要 "+fmtMoney(F.cost);return "";}
+function rentFloor(){var e=floorBlock();if(e)return e;var fw=G.bd&&!G.bd.old?"加蓋":"租下";G.floors++;addMoney(-FLOORS[G.floors].cost,"floor");chron((G.floors===2&&fw==="加蓋"?"第一次往上蓋：":"")+fw+" "+G.floors+" 樓，辦公室變大了","build");HOOK.log(fw+" "+G.floors+" 樓！可以在新樓層蓋房間了","good");HOOK.sfx("build");memoClear();return "";}
 function floorRent(){return G.floors>1?Math.round(rentNow()*.35*(G.floors-1)):0;}
 roomsOf=function(type){return memo("r:"+type,function(){return PLOT_KEYS.filter(function(k){var r=roomReady(k);return r&&r.type===type;});});};
 roomLvSum=function(type){
   var t=G.day*24+(G.clock/60|0);if(t!==memoT){MEMO.clear();RLV.clear();memoT=t;}
-  var v=RLV.get(type);if(v===undefined){v=sum(roomsOf(type),function(k){return G.rooms[k].lv;});RLV.set(type,v);}return v;
+  var v=RLV.get(type);if(v===undefined){v=sum(roomsOf(type),roomPow);RLV.set(type,v);}return v;
 };
 
 /* ================= 職位、招募 ================= */
@@ -247,30 +247,15 @@ fatMult=function(s){var m=mgrOf(s.role);return _fatMult(s)*(1+cd("pace")*.1)*(G.
 var _trainCost=trainCost;
 trainCost=function(s){return Math.round(_trainCost(s)*(1-Math.min(.45,roomLvSum("classroom")*.15))*(1-cov("hrs")*.2)/100)*100;};
 
-/* ================= 辦公室分數、裝飾 ================= */
-function officeScore(){return memo("os",function(){
-  var o={com:0,eff:0,cre:0,brd:0,grn:0};
-  function add(q,n){["com","eff","cre","brd","grn"].forEach(function(k){if(q[k])o[k]+=q[k]*(n||1);});}
-  Object.keys(G.decor).forEach(function(k){if(G.rooms[k])G.decor[k].forEach(function(d){if(DECO[d.id])add(DECO[d.id]);});});
-  add(THEMES[G.theme]||{});
-  var L=roomLvSum;
-  o.com+=L("pantry")*2+L("lounge")*3+L("canteen")*2+L("gym")*2+L("garden")*3;o.cre+=L("studio")*2+L("library")*2+L("innolab")*3+L("uxlab")*2;o.eff+=L("dev")+L("opsroom")*2+L("meeting");o.brd+=L("showroom")*3+L("museum")*4+L("press")*3+L("media");o.grn+=L("solar")*4+L("garden")*3+(done("green")?4:0);
-  ["com","eff","cre","brd","grn"].forEach(function(k){o[k]=clamp(Math.round(o[k]),0,50);});
-  o.total=Math.round((o.com+o.eff+o.cre+o.brd+o.grn)/2.5);return o;
-});}
-var DECO_MAX=6;
-function addDeco(k,id){
-  var r=G.rooms[k],D=DECO[id];if(!r||!D)return "";var l=G.decor[k]||(G.decor[k]=[]);if(l.length>=DECO_MAX)return "這個房間最多放 "+DECO_MAX+" 件";
-  if(G.money<D.cost)return "資金不足";addMoney(-D.cost,"build");l.push({id:id});memoClear();return "";
-}
-function removeDeco(k,i){var l=G.decor[k];if(!l||!l[i])return;addMoney(Math.round(DECO[l[i].id].cost*.4),"build");l.splice(i,1);if(!l.length)delete G.decor[k];memoClear();}
+/* ================= 主題、搬房間 =================
+   辦公室分數和裝飾在 sys-furn.js */
 function setTheme(id){if(G.theme===id)return "";var T=THEMES[id];if(G.money<T.cost)return "資金不足";addMoney(-T.cost,"build");G.theme=id;memoClear();return "";}
-/* 換房間：兩間大小類型相同就能互換位置 */
+/* 換房間：用途和家具一起對調，辦公桌留在原地（SP.swap 在 sys-furn.js） */
 function swapRooms(a,b){
   var A=G.rooms[a],B=G.rooms[b];if(!A&&!B)return "";if(!plotOpen(a)||!plotOpen(b))return "找不到這間房間";if(SP.reg[a].hall||SP.reg[b].hall)return "走道不能搬";
   if((A&&A.build)||(B&&B.build))return "裝修中不能搬";if(A&&roomFit(b,A.type)||B&&roomFit(a,B.type))return "空間太小放不下";if(A&&!ROOMS[A.type].office&&SP.reg[b].desks||B&&!ROOMS[B.type].office&&SP.reg[a].desks)return "裡面有辦公桌，先搬走";
-  var c=Math.round(2000*(1+G.stage*.6)/100)*100;if(G.money<c)return "資金不足，搬家要 "+fmtMoney(c);addMoney(-c,"build");
-  if(B)G.rooms[a]=B;else delete G.rooms[a];if(A)G.rooms[b]=A;else delete G.rooms[b];var da=G.decor[a],db=G.decor[b];delete G.decor[a];delete G.decor[b];if(da)G.decor[b]=da;if(db)G.decor[a]=db;SP.auto();assignSeats();return "";
+  var c=Math.round(2000*(1+G.stage*.6)/100)*100;if(G.money<c)return "資金不足，搬家要 "+fmtMoney(c);var e=SP.swap(a,b);if(e)return e;addMoney(-c,"build");
+  if(B)G.rooms[a]=B;else delete G.rooms[a];if(A)G.rooms[b]=A;else delete G.rooms[b];SP.index();SP.auto();assignSeats();return "";
 }
 
 /* ================= 客戶 ================= */
@@ -519,7 +504,7 @@ function specCount(){return RES_KEYS.filter(function(k){return RESEARCH[k].spec&
 var _canResearch=canResearch;
 canResearch=function(k){var e=_canResearch(k);if(e)return e;if(RESEARCH[k].spec&&specCount()>=SPEC_MAX)return "整局最多選 "+SPEC_MAX+" 項專精";return "";};
 var _serverCap=serverCap;
-serverCap=function(){return (_serverCap()+sum(roomsOf("datacenter"),function(k){return DC_CAP[G.rooms[k].lv];}))*(done("micro")?1.3:1)*(1+.2*G.sites.filter(function(t){return t.type==="data"&&!t.build;}).length);};
+serverCap=function(){return (_serverCap()+sum(roomsOf("datacenter"),function(k){return powAt(DC_CAP,roomPow(k));}))*(done("micro")?1.3:1)*(1+.2*G.sites.filter(function(t){return t.type==="data"&&!t.build;}).length);};
 var _serverLoad=serverLoad;
 serverLoad=function(){return _serverLoad()+worldLoad();};
 var _supportCap=supportCap;

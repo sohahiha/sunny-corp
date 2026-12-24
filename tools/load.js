@@ -1,6 +1,6 @@
 /* 在 Node 裡載入遊戲規則（不含畫面）。sim.js 與 test.js 共用；bot:true 會一起載入機器人 */
 var fs=require("fs"),vm=require("vm"),path=require("path");
-var FILES=["data","core","data2","events","sys-core","sys-world","sys-story","data-war","sys-war","sys-layout","sys-campus","build-core","sys-space"];
+var FILES=["data","core","data2","events","sys-core","sys-world","sys-story","data-war","sys-war","sys-layout","sys-campus","build-core","sys-space","data-furn","sys-furn","sys-stairs","sys-grow"];
 exports.FILES=FILES;
 exports.load=function(o){
   var ctx={console:console,Math:Math,JSON:JSON,Date:Date,Buffer:Buffer};vm.createContext(ctx);

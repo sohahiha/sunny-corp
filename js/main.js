@@ -26,7 +26,8 @@ function processQueue(){
   else processQueue();
 }
 function frame(ts){
-  if(SETTINGS.low&&ts-MAIN.last<45){requestAnimationFrame(frame);return;}       // 低效能模式：約每秒 20 張
+  requestAnimationFrame(frame);                                              // 先排好下一張：萬一這一張出錯，遊戲也不會整個停住
+  if(SETTINGS.low&&ts-MAIN.last<45)return;                                   // 低效能模式：約每秒 20 張
   var dt=Math.min(.1,(ts-(MAIN.last||ts))/1000);MAIN.last=ts;
   if(G){
     var running=G.started&&!G.paused&&!anyOverlay()&&!G.over;
@@ -43,7 +44,6 @@ function frame(ts){
     MAIN.tickT+=dt;
     if(MAIN.tickT>.5&&G.started){MAIN.tickT=0;UI.tick();}
   }
-  requestAnimationFrame(frame);
 }
 function boot(){
   UI.init();initCanvas();

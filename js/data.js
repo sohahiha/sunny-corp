@@ -136,29 +136,28 @@ var ROOMS={
   sales:{name:"業務部",office:true,roles:["sal"],bonus:.2,cost:9000,up:320,stage:1,big:true,tone:"#f4dea4",ic:"brief",desc:"業務產出 +20%，接到的案子更大"},
   mkt:{name:"行銷部",office:true,roles:["mkt"],bonus:.2,cost:9000,up:320,stage:1,big:true,tone:"#f6cfb0",ic:"mega",desc:"行銷產出 +20%，品牌成長更快"},
   support:{name:"客服中心",office:true,roles:["sup"],bonus:.25,cost:8000,up:280,stage:1,big:true,tone:"#c3e3d3",ic:"headset",desc:"客服產出 +25%"},
-  meeting:{name:"會議室",cost:6000,up:200,stage:0,tone:"#d9d0ea",ic:"meeting",desc:"接中型以上外包案的必要條件；等級越高，能接的案子越大"},
-  pantry:{name:"茶水間",cost:4500,up:160,stage:0,tone:"#f3dfc1",ic:"coffee",desc:"休息時恢復疲勞，士氣 +；每 12 人需要 1 級"},
+  meeting:{name:"會議室",cost:6000,up:200,stage:0,tone:"#d9d0ea",ic:"meeting",desc:"接中型以上外包案的必要條件；效果 200%、300% 能接更大的案子"},
+  pantry:{name:"茶水間",cost:4500,up:160,stage:0,tone:"#f3dfc1",ic:"coffee",desc:"休息時恢復疲勞，士氣 +；效果 100% 可以照顧 12 人"},
   lounge:{name:"休憩室",cost:9000,up:300,stage:1,tone:"#cfe5c4",ic:"sofa",desc:"按摩椅與桌遊，士氣 ++、離職率 −"},
   lab:{name:"研發實驗室",cost:16000,up:600,stage:1,tone:"#d6e7f0",ic:"flask",desc:"產出研究點數，解鎖新產品類型"},
   server:{name:"機房",cost:18000,up:700,stage:1,tone:"#d4d9e2",ic:"server",desc:"自有伺服器，線上產品不必付雲端費"},
   hr:{name:"人資室",cost:8000,up:260,stage:1,tone:"#f2d4c7",ic:"people",desc:"應徵者更多更強，新人成長 +"},
-  media:{name:"攝影棚",cost:22000,up:700,stage:2,big:true,tone:"#e9d3e8",ic:"camera",desc:"行銷活動效果 +50%，每級再 +10%，品牌知名度 +"},
+  media:{name:"攝影棚",cost:22000,up:700,stage:2,big:true,tone:"#e9d3e8",ic:"camera",desc:"行銷活動效果 +50% 起，品牌知名度 +"},
   boss:{name:"老闆辦公室",cost:0,up:0,stage:0,tone:"#e8d2a6",ic:"crown",fixed:true,desc:"你的辦公室。點這裡可以看公司升級條件"},
   canteen:{name:"員工餐廳",cost:26000,up:900,stage:2,big:true,tone:"#f7e2b5",ic:"food",desc:"午餐時間士氣大幅 +，疲勞恢復"}
 };
 var ROOM_KEYS=Object.keys(ROOMS).filter(function(k){return !ROOMS[k].fixed;});
-var ROOM_LV_COST=[0,1,1.9,3.4];       // 升到 lv 的造價倍率
+var ROOM_LV_COST=[0,1,1.9,3.4];       // 以前升到 lv 的造價倍率，只用來算舊存檔房間的拆除退款
 var ROOM_DAYS=[0,3,5,8];
 
 /* ================= 公司階級 ================= */
 var STAGES=[
   {name:"新創工作室",rent:2500,loan:20000,desc:"幾個人、一間小工作室，什麼都要自己來"},
   {name:"小型公司",rent:9000,loan:60000,fee:15000,req:{staff:6,rep:22,products:1,revenue:18000},desc:"辦公室可以再擴大，成立各部門"},
-  {name:"中型企業",rent:26000,loan:200000,fee:60000,req:{staff:14,rep:38,products:3,revenue:120000},desc:"辦公室又能擴大一圈，房間可以升到 3 級"},
+  {name:"中型企業",rent:26000,loan:200000,fee:60000,req:{staff:14,rep:38,products:3,revenue:120000},desc:"辦公室又能擴大一圈，開放培訓教室、展示中心這類房間"},
   {name:"大型企業",rent:70000,loan:600000,fee:220000,req:{staff:26,rep:52,products:6,revenue:450000},desc:"整片街區的地都能用，還可以往上加開樓層"},
   {name:"上市集團",rent:150000,loan:2000000,fee:800000,req:{staff:40,rep:66,revenue:1500000,valuation:60000000},desc:"敲鐘上市！資金與名氣都到頂"}
 ];
-function maxRoomLv(stage){return stage>=2?3:2;}
 
 /* ================= 外包案 ================= */
 var CONTRACT_TYPES=[
@@ -172,7 +171,7 @@ var CONTRACT_TYPES=[
   {id:"cs",name:"客服代營運",need:{sup:1},sizes:[0,1,2]},
   {id:"platform",name:"大型平台建置",need:{tech:.7,des:.3},sizes:[2,3]}
 ];
-/* pts 點數範圍、days 期限、ppp 每點報酬、lead 需要的案源點數、room 會議室等級 */
+/* pts 點數範圍、days 期限、ppp 每點報酬、lead 需要的案源點數、room 會議室效果（1 是 100%） */
 var CSIZE=[
   {name:"小型",pts:[90,170],days:[7,11],ppp:18,lead:30,room:0,stage:0,rep:1.2},
   {name:"中型",pts:[320,620],days:[14,21],ppp:20,lead:95,room:1,stage:0,rep:2.5},
@@ -204,7 +203,7 @@ var PNAME_B={tool:["記帳","筆記","鬧鐘","翻譯","日曆","相機","待辦
   web:["商城","市集","好物","優選","購"],social:["圈","聊聊","日記","樹洞","Live"],saas:["雲","管家","會計","排班","雲端"],
   hw:["手環","音箱","檯燈","掃地機","耳機"],ai:["助理","小幫手","大腦","AI"]};
 function productName(cat){return uniqueName(pick(PNAME_A)+pick(PNAME_B[cat]));}   // 跟現有產品重名會加序號
-var SERVER_CAP=[0,30000,80000,170000];   // 機房各級可承載的負載
+var SERVER_CAP=[0,30000,80000,170000];   // 機房效果 100%、200%、300% 時可承載的負載，中間照比例
 
 /* ================= 研究 ================= */
 var RESEARCH={
