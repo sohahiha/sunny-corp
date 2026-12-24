@@ -107,7 +107,7 @@ var PANELS={};
 PANELS.home=function(){
   var wk=G.dow<5,end=HOURS[G.policy.hours].end,t=G.clock;
   var status=!wk?"週末，大家都休息了":t<WORK_START?"還沒上班":t<LUNCH?"上班中":t<LUNCH_END?"午餐時間":t<end?(t>=1080?"加班中":"上班中"):"已經下班";
-  var outs=["tech","des","sal","mkt","sup"].map(function(o){var v=dailyOut(o);return v>0?'<span class="tag" style="background:'+mixHex(OUT_COLOR[o],"#fffdf8",.55)+'">'+OUT_NAME[o]+" "+(v>=1000?(v/1000).toFixed(1)+"K":Math.round(v))+'/天</span>':"";}).join("");
+  var outs=["tech","des","sal","mkt","sup"].concat(BIZ_OUTS).map(function(o){var v=dailyOut(o);return v>0?'<span class="tag" style="background:'+mixHex(OUT_COLOR[o],"#fffdf8",.55)+'">'+OUT_NAME[o]+" "+(v>=1000?(v/1000).toFixed(1)+"K":Math.round(v))+'/天</span>':"";}).join("");
   var h=card("今天",'<p class="sub" style="margin:0 0 8px">'+status+"・"+HOURS[G.policy.hours].name+"・座位 "+G.staff.filter(function(s){return s.seat;}).length+"/"+totalSeats()+'</p><div class="chips">'+(outs||'<span class="sub">還沒有人產出</span>')+'</div>');
   var pj=G.projects.slice(0,4);
   h+=card("進行中的專案",pj.length?pj.map(projMini).join("")+(G.projects.length>4?'<p class="sub">還有 '+(G.projects.length-4)+' 個…</p>':""):'<p class="sub">目前沒有專案。到「專案」接案或開發新產品。</p>')+
@@ -164,7 +164,7 @@ PANELS.proj=function(){
       btn("↑","pUp",p.id,"ghost sm",i===0,"提高優先")+btn("↓","pDown",p.id,"ghost sm",i===G.projects.length-1,"降低優先")+btn(p.hold?"繼續":"暫停","pHold",p.id,"ghost sm")+btn("✕","pDrop",p.id,"ghost sm",false,"放棄")+'</span></div>'+
       '<div class="sub">'+(p.kind==="contract"?CSIZE[p.size].name+"案・報酬 "+fmtMoney(p.pay)+"・期限 "+(p.left>=0?"剩 "+p.left+" 天":'<span class="bad-t">逾期 '+(-p.left)+" 天</span>"):
         p.kind==="product"?CATS[p.cat].name+"・"+AUDS[p.aud]+"・"+PSIZE[p.size].name+"・熱度 "+Math.round(p.hype||0):"版本更新")+'</div>'+
-      (p.phase==="polish"?'<p class="sub">開發完成，測試打磨中（'+p.polishLeft+' 天後上市）</p>':projBars(p)+(missRoles(p)?'<p class="advice warn">'+missWarn(p)+'</p>':""))+
+      (p.phase==="polish"?'<p class="sub">開發完成，測試打磨中（'+p.polishLeft+' 天後上市）</p>':projBars(p)+(missRoles(p)?'<p class="advice warn">'+missWarn(p)+'</p>':"")+bizNote(p))+
       '<div class="sub'+(late||eta<0?" bad-t":"")+'">'+(p.hold?"已暫停":p.phase==="polish"?"":eta<0?missRoles(p)?"做不完":"能做的人都不在，暫時沒有進度":"預計 "+eta+" 天完成"+(late?"，會逾期！":""))+(p.qn?"・品質 "+Math.round(projQuality(p)):"")+'</div></div>';
   }).join("");
   h+=card("進行中的專案（由上往下優先）",(list||'<p class="sub">沒有專案。接案或開發新產品吧。</p>')+'<div class="btnrow">'+btn("開發新產品","newProd","","")+'</div>'+
@@ -524,7 +524,7 @@ UI.showMonth=function(){
 UI.showStage=function(n){
   var S=STAGES[n],un=[];
   un=stageSpace(n);
-  var rooms=ROOM_KEYS.filter(function(t){return ROOMS[t].stage===n;}).map(function(t){return ROOMS[t].name;});
+  var rooms=ROOM_KEYS.filter(function(t){return ROOMS[t].stage===n&&roomBiz(t);}).map(function(t){return ROOMS[t].name;});
   $("reportBody").innerHTML='<div class="kicker">公司升級</div><div class="promo-badge">★ ★ ★</div><h1 id="reportTitle">'+(n===4?"敲鐘上市！":"成為「"+S.name+"」")+'</h1><p>'+S.desc+'</p>'+
     (un.length?'<p class="sub">'+un.join("、")+'。</p>':"")+(rooms.length?'<p class="sub">可以蓋：'+rooms.join("、")+'</p>':"")+
     (n===3?'<p class="sub">可以做「旗艦」規模的產品，也能接超大型案子。</p>':"")+

@@ -29,8 +29,8 @@ w("三層全部蓋好一共 "+$(FL.slice(2).reduce(function(a,f){return a+f.cost
 
 w("## 3. 跟著公司一起長大","","每升一階會多出什麼：","");
 T(["公司階級","新開放的空間","新開放的房間","裝修費倍率"],ST.map(function(s,i){var p=i&&YM[i]>YM[i-1]?["土地上限 "+YM[i]+" 塊"]:[],f=[];FL.forEach(function(x,j){if(x&&j>1&&x.stage===i)f.push("可以加蓋 "+j+" 樓");});
-  return [s.name,p.concat(f).join("、"),RK.filter(function(k){return RM[k].stage===i;}).map(function(k){return RM[k].name+(RM[k].res?"＊":"");}).join("、"),"×"+(1+i*.08).toFixed(2)];}));
-w("＊ 還要先完成對應的研究，見下一節。各階級的升級條件寫在 `已完成功能.md` 第 3 節。","");
+  return [s.name,p.concat(f).join("、"),RK.filter(function(k){return RM[k].stage===i;}).map(function(k){return RM[k].name+(RM[k].res?"＊":"")+(RM[k].biz?"◇":"");}).join("、"),"×"+(1+i*.08).toFixed(2)];}));
+w("＊ 還要先完成對應的研究，見下一節。◇ 是事業專用，開了對應的事業才蓋得到。各階級的升級條件寫在 `已完成功能.md` 第 3 節。","");
 
 function PT(p){return Math.round(p*100)+"%";}
 w("## 4. 房間用途和效果","","房間沒有等級。每一間的效果這樣算：","","```text","效果 ＝ 必要家具齊全的比例 ×（100% ＋ 面積加成 ＋ 家具加成），最多 "+PT(v("POW_MAX")),"```","",
@@ -43,9 +43,9 @@ function rows(ks){return ks.map(function(k){var r=RM[k];return [r.name,ST[r.stag
 function items(l){return l.map(function(x){return IT[x.id].name+(x.n>1?" ×"+x.n:"");}).join("、");}
 function needs(ks){return ks.map(function(k){var q=NEED[k];return [RM[k].name,q.min[0]+" 格，"+q.min[1]+"×"+q.min[2],k==="open"?"—":q.good+" 格",items(q.need),q.plus.length?items(q.plus):"—"];});}
 var H=["房間","開放條件","裝修費","每月維護","作用"];
-var G1=["open","dev","studio","sales","mkt","support","pmroom","opsroom","legal","finroom","datalab","seccenter","content","hwtest"],G2=["pantry","lounge","canteen","gym","clinic","nursery","garden","hr","classroom","library"],G3=["lab","uxlab","proto","innolab","server","datacenter","warehouse","solar"],G4=["meeting","media","livestudio","showroom","press","museum","board","gops"];
-var all=G1.concat(G2,G3,G4);if(all.length!==types||RK.some(function(k){return all.indexOf(k)<0;}))throw new Error("房間分類漏了："+RK.filter(function(k){return all.indexOf(k)<0;}));
-var GS=[["辦公與部門（有座位）",G1],["照顧員工",G2],["研發與設備",G3],["對外與管理",G4]];GS.forEach(function(g){w("**"+g[0]+"**","");T(H,rows(g[1]));});
+var G1=["open","dev","studio","sales","mkt","support","pmroom","opsroom","legal","finroom","datalab","seccenter","content","hwtest"],G2=["pantry","lounge","canteen","gym","clinic","nursery","garden","hr","classroom","library"],G3=["lab","uxlab","proto","innolab","server","datacenter","warehouse","solar"],G5=v("ROOM_KEYS").filter(function(k){return RM[k].biz;}),G4=["meeting","media","livestudio","showroom","press","museum","board","gops"];
+var all=G1.concat(G2,G3,G4,G5);if(all.length!==types||RK.some(function(k){return all.indexOf(k)<0;}))throw new Error("房間分類漏了："+RK.filter(function(k){return all.indexOf(k)<0;}));
+var GS=[["辦公與部門（有座位）",G1],["照顧員工",G2],["研發與設備",G3],["對外與管理",G4],["事業專用（開了對應的事業才蓋得到）",G5]];GS.forEach(function(g){w("**"+g[0]+"**","");T(H,rows(g[1]));});
 w("### 每種用途要多大、要放什麼","","「最少」是格數和放得下的長方形。「加分家具」寫的是最多算幾件。","");GS.forEach(function(g){w("**"+g[0]+"**","");T(["房間","最少","寬敞","必要家具","加分家具"],needs(g[1]));});
 var BIG=v("BIG_ROOMS");w("**重要房間**有 "+BIG.length+" 種："+BIG.map(function(k){return RM[k].name;}).join("、")+"。裝修好、家具也擺齊就算落成，會寫進公司史；裝修費在財務裡獨立一類。","");
 

@@ -93,10 +93,13 @@ function sendTrain(id){
   return "";
 }
 
-/* ---------- 新局 ---------- */
+/* ---------- 新局 ----------
+   startStyle：開局的團隊與資金；startBiz：開局就有的事業線。預設是軟體設計，其他公司種類由 sys-biz.js 接手 */
+function startStyle(opt){return START_STYLES[opt.style]||START_STYLES.tech;}
+function startBiz(opt){}
 function newGame(opt){
   srand(opt.seed||Date.now());
-  var st=START_STYLES[opt.style]||START_STYLES.tech,df=DIFFS[opt.diff]||DIFFS.normal;
+  var st=startStyle(opt),df=DIFFS[opt.diff]||DIFFS.normal;
   G={v:1,started:true,demo:false,over:false,paused:false,speed:1,sound:true,
     name:opt.name||"白日夢想家",color:(BRAND_COLORS.filter(function(b){return b.id===opt.color;})[0]||BRAND_COLORS[0]).c,style:opt.style,diff:opt.diff,
     day:0,dow:0,dom:1,month:1,year:1,clock:DAY_START,
@@ -109,6 +112,7 @@ function newGame(opt){
     debtMonths:0,flags:{},evCool:{},ticketsY:0,supToday:0,supUsed:0,idle:{tech:0,des:0,mkt:0},idleY:{tech:0,des:0},buzz:0,tutorial:0,lastReport:null,
     rev3:[]};
   fillDefaults(G,stateDefaults());          // 擴充系統的欄位（sys-core.js）
+  startBiz(opt);
   startOffice();                            // 10×8 的地，中間一間小工作室（sys-space.js）
   st.team.forEach(function(role,i){var s=newStaff(role,st.skill[i],{age:irand(24,31)});s.mor=80;s.wage=Math.round(fairWage(s.skill)*.9/50)*50;G.staff.push(s);});
   G.rivals=RIVALS.map(function(r){var o={name:r.name,color:r.color,val:r.val*rand(.85,1.15),grow:r.grow,str:{}};
@@ -202,13 +206,16 @@ function workMinutes(a,b){
   return ov(WORK_START,LUNCH)+ov(LUNCH_END,end);
 }
 function needLeft(p,t){return (p.need[t]||0)-(p.prog[t]||0);}
+/* 這個專案現在做得多快：工地會看天氣與工班，其他都是 1；0 代表停工 */
+function projMult(p,t){return 1;}
 function feedProjects(t,pts,s){
   for(var i=0;i<G.projects.length&&pts>1e-9;i++){
     var p=G.projects[i];if(p.phase!=="dev"||p.hold)continue;
-    var left=needLeft(p,t);if(left<=0)continue;
-    var fit=s?skillFit(s,p,t):0,sp=1+fit*.12,give=Math.min(left,pts*sp);       // 專長對口會快一點
+    var left=needLeft(p,t);if(left<=0)continue;var pm=projMult(p,t);if(pm<=0)continue;
+    var fit=s?skillFit(s,p,t):0,sp=(1+fit*.12)*pm,give=Math.min(left,pts*sp);       // 專長對口會快一點
     p.prog[t]=(p.prog[t]||0)+give;pts-=give/sp;if(s)skillUse(s,p,t,give);
-    if(s&&(t==="tech"||t==="des")){var q=staffQuality(s)+fit*4+(G.ind[p.ind]||0)*.03+(t==="des"&&s.seat&&G.rooms[s.seat.k].type==="studio"?3:0);p.qs+=give*q;p.qn+=give;}
+    // 每種工作都算品質，行銷和客服也一樣
+    if(s){var q=staffQuality(s)+fit*4+(G.ind[p.ind]||0)*.03+(t==="des"&&s.seat&&G.rooms[s.seat.k].type==="studio"?3:0);p.qs+=give*q;p.qn+=give;}
   }
   return pts;
 }
@@ -263,12 +270,12 @@ function projETA(p){
   var worst=0,before={};
   for(var i=0;i<G.projects.length;i++){var q=G.projects[i];if(q===p)break;if(q.phase!=="dev"||q.hold)continue;Object.keys(q.need).forEach(function(t){before[t]=(before[t]||0)+Math.max(0,needLeft(q,t));});}
   var stuck=false;
-  Object.keys(p.need).forEach(function(t){var left=needLeft(p,t);if(left<=0)return;var o=dailyOut(t);if(o<=0){stuck=true;return;}worst=Math.max(worst,((before[t]||0)+left)/o*7/5);});
+  Object.keys(p.need).forEach(function(t){var left=needLeft(p,t);if(left<=0)return;var o=dailyOut(t);if(o<=0){stuck=true;return;}worst=Math.max(worst,((before[t]||0)+left/Math.max(.25,projMult(p,t)))/o*7/5);});
   return stuck?-1:Math.ceil(worst);
 }
 /* 案子或專案（q.need）還需要哪些工作、公司缺哪些職位。只看有沒有這個職位的人，請假不算缺 */
 function needOuts(q){return Object.keys(q.need).filter(function(t){return needLeft({need:q.need,prog:q.prog||{}},t)>0;});}
-function outRole(t){var k=ROLE_KEYS.filter(function(r){return ROLES[r].out===t&&!ROLES[r].support;})[0],n=k?ROLES[k].name:t;return /師$/.test(n)?n:n+"人員";}
+function outRole(t){var k=ROLE_KEYS.filter(function(r){return ROLES[r].out===t&&!ROLES[r].support;})[0],n=k?ROLES[k].name:t;return /(師|人員|人)$/.test(n)?n:n+"人員";}
 function needRoles(q){return needOuts(q).map(outRole).join("、");}
 function missRoles(q){return needOuts(q).filter(function(t){return !G.staff.some(function(s){return ROLES[s.role].out===t&&!ROLES[s.role].support;});}).map(outRole).join("、");}
 /* 期限剩 3 天還做不完：回傳提醒文字，來得及就回傳空字串 */
@@ -286,13 +293,16 @@ function checkProjects(){
     }
   });
 }
+/* 這種案子現在接不接得到：看公司階級和要先完成的研究 */
+function tplOpen(t){return (t.stage||0)<=G.stage&&(!t.res||!!G.research.done[t.res]);}
+function tplW(t){return 1;}                                 // 這種案子有多常來，事業系統會改（sys-biz.js）
 function addOffer(size,tplId){
-  var tpls=CONTRACT_TYPES.filter(function(t){return t.sizes.indexOf(size)>=0&&(!tplId||t.id===tplId);});
+  var tpls=CONTRACT_TYPES.filter(function(t){return t.sizes.indexOf(size)>=0&&(!tplId||t.id===tplId)&&tplOpen(t);});
   if(!tpls.length)return;
   // 案子類型偏向公司做得來的工作
   var outs={};G.staff.forEach(function(s){var o=ROLES[s.role].out;outs[o]=(outs[o]||0)+s.skill;});
   var tot=sum(Object.keys(outs),function(k){return outs[k];})||1;
-  var tpl=wpick(tpls,function(t){return .15+sum(Object.keys(t.need),function(k){return t.need[k]*(outs[k]||0)/tot;})*3;}),S=CSIZE[size],pts=Math.round(rand(S.pts[0],S.pts[1])*(1+Math.min(6,G.stage)*.3)/10)*10,need={};
+  var tpl=wpick(tpls,function(t){return tplW(t)*(.15+sum(Object.keys(t.need),function(k){return t.need[k]*(outs[k]||0)/tot;})*3);}),S=CSIZE[size],pts=Math.round(rand(S.pts[0],S.pts[1])*(1+Math.min(6,G.stage)*.3)/10)*10,need={};
   Object.keys(tpl.need).forEach(function(t){need[t]=Math.round(pts*tpl.need[t]);});
   var repF=.8+G.rep/220+(roomLvSum("sales")?.06:0);
   var o={id:G.nextPid++,tpl:tpl.id,name:tpl.name,size:size,client:clientName(size),need:need,

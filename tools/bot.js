@@ -198,7 +198,7 @@ function botQueue(){
 var IDLE={t:0,d:0},IDLE0=IDLE;
 function runBot(o){
   STRAT=STRATS[o.strat]||STRATS.adv;STRAT.id=o.strat||"adv";
-  newGame({name:"測試",color:"sun",style:o.style,diff:o.diff,seed:o.seed,mode:o.mode,scen:o.scen,season:o.season});
+  newGame({name:"測試",color:"sun",style:o.style,diff:o.diff,seed:o.seed,mode:o.mode,scen:o.scen,season:o.season,co:o.co});
   WLOG={};var end=o.years*12*MONTH_DAYS,lines=[],lastM=G.month;
   while(G.day<end&&!G.over){
     botDay();

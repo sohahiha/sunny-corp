@@ -150,7 +150,7 @@ bar=function(v,max,color){
   var init0=UI.init,hud0=UI.hud,icon0=icon,home0=PANELS.home;
   icon=function(k,cls){var a=PX.ALIAS[k]||k,h=PX.ART[a]?PX.ui(a):icon0(k,cls);return cls&&PX.ART[a]?h.replace('class="px-i"','class="px-i '+cls+'"'):h;};
   PANELS.home=function(){
-    return home0().replace(/(<span class="tag" style="[^"]*">)(技術|設計|行銷|服務|業績) /g,function(_,a,n){
+    return home0().replace(/(<span class="tag" style="[^"]*">)(技術|設計|行銷|服務|業績|施工|經紀|模型|現場) /g,function(_,a,n){
       var k=Object.keys(OUT_NAME).filter(function(q){return OUT_NAME[q]===n;})[0];return a+PX.ui(PX.ALIAS[k])+n+" ";})
       .replace(/<span class="price">/g,'<span class="price">'+PX.ui("coin","s"))
       .replace("一切順利！</p>","一切順利！"+PX.ui("check","s")+"</p>");

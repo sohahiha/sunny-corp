@@ -44,7 +44,7 @@ ACT.moreList=function(v){var a=v.split(":");UI.more[a[0]]=+a[1];UI.render();if(U
 UI.dlg=function(kick,title,render,foot,wide){
   UI.dlgR=function(){
     var b=$("productBody"),y=b.scrollTop;b.innerHTML='<div class="kicker">'+kick+'</div><h1 id="prodTitle" style="font-size:24px">'+title+'</h1>'+render();b.scrollTop=y;
-    $("productFoot").innerHTML=(foot?(typeof foot==="function"?foot():foot):"")+'<button class="big-btn" data-act="dlgX">關閉</button>';if(UI.dlgAfter)UI.dlgAfter();
+    var f=foot?(typeof foot==="function"?foot():foot):"";$("productFoot").innerHTML=f.indexOf("big-btn")>=0?btn("關閉","dlgX","","ghost")+f:f+'<button class="big-btn" data-act="dlgX">關閉</button>';      // 有主要動作時，關閉讓到旁邊if(UI.dlgAfter)UI.dlgAfter();
   };
   UI.dlgAfter=null;$("productOverlay").querySelector(".sheet").classList.toggle("wide",!!wide);UI.dlgR();$("productBody").scrollTop=0;openOverlay("productOverlay");
 };
@@ -77,7 +77,8 @@ function pinBtn(k){return btn(G.pin.indexOf(k)>=0?"取消釘選":"釘選","pin",
 /* ================= 專案與客戶 ================= */
 var _proj=PANELS.proj;
 PANELS.proj=function(){
-  var v=views("proj",[["run","專案"],["offer","案子 "+G.offers.length],["client","客戶"]]),cur=UI.view.proj,h=_proj();
+  var v=views("proj",[["run","專案"],["offer","案子 "+G.offers.length],["biz",bizTabName()],["client","客戶"]]),cur=UI.view.proj,h=cur==="biz"?"":_proj();
+  if(cur==="biz")return v+bizPanel();
   if(cur==="client")return v+clientPanel();
   var i=h.lastIndexOf('<div class="card');
   return v+(cur==="offer"?offerPanel():h.slice(0,i));
@@ -283,7 +284,7 @@ roomCard=function(k){
 /* 指定用途的清單。開放辦公區只列出可以改成的專屬部門 */
 function useCard(k){
   var r=G.rooms[k],R=SP.reg[k],g=r?"work":UI.rg||"work",lock=[],small=[],shut=roomShut(k),l=useKeys().filter(function(t){
-    var T=ROOMS[t],i=0;while(!ROOM_GRP[i][2](T,t))i++;if(ROOM_GRP[i][0]!==g||r&&!T.office||T.office&&!T.roles.some(function(x){return openRoles().indexOf(x)>=0;})||t==="boss"&&PLOT_KEYS.some(function(q){return G.rooms[q]&&G.rooms[q].type==="boss";}))return false;
+    var T=ROOMS[t],i=0;while(!ROOM_GRP[i][2](T,t))i++;if(ROOM_GRP[i][0]!==g||!roomBiz(t)||r&&!T.office||T.office&&!T.roles.some(function(x){return openRoles().indexOf(x)>=0;})||t==="boss"&&PLOT_KEYS.some(function(q){return G.rooms[q]&&G.rooms[q].type==="boss";}))return false;
     if(T.stage>G.stage||T.res&&!done(T.res)){lock.push(T.name);return false;}if(roomFit(k,t)){small.push(T.name+"（"+RNEED[t].min[0]+" 格）");return false;}return true;});
   if(r&&!l.length)return "";
   return '<div class="card insp">'+(r?"<h2>改成專屬部門</h2>":insHead("+","#f6efe2","空房間",R.n+" 格・"+(shut?"員工進不去":"選一個用途"))+'<div class="seg">'+ROOM_GRP.map(function(x){return '<button class="'+(g===x[0]?"on":"")+'" data-act="rgrp" data-v="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>')+

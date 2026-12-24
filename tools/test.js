@@ -1,4 +1,4 @@
-/* 規則測試：node tools/test.js [組別]　組別：rules rules2 rules3 rules4 job save scen scen2 modes edge mods war war2 war3 war4 lay lay2 camp camp2 camp3 p0 found space furn stair grow perf（不寫就全部跑） */
+/* 規則測試：node tools/test.js [組別]　組別：rules rules2 rules3 rules4 job save scen scen2 modes edge mods war war2 war3 war4 lay lay2 camp camp2 camp3 p0 found space furn stair grow biz biz2 biz3 biz4 bizsave bizsim perf（不寫就全部跑） */
 var L=require("./load.js"),vm=require("vm"),want=process.argv.slice(2),bad=0,ok=0,store={};
 var ctx=L.load({bot:true});ctx.console={log:function(){},error:console.error};
 ctx.localStorage={getItem:function(k){return k in store?store[k]:null;},setItem:function(k,v){store[k]=String(v);},removeItem:function(k){delete store[k];}};
@@ -28,6 +28,18 @@ group("job",function(){                  // 接案型真的靠接案吃飯
   run('var INC={},_am0=addMoney;addMoney=function(v,k){if(v>0)INC[k]=(INC[k]||0)+v;return _am0.apply(this,arguments);};runBot({strat:"contract",style:"sales",diff:"normal",seed:77,years:3});addMoney=_am0;');
   t("接案型的接案收入比產品多",run('(INC.contract||0)>(INC.product||0)+(INC.overseas||0)'),run('JSON.stringify(INC)'));
   t("接案型不會倒閉，也會投標",run('!G.over&&(G.stats.bidWon||0)>0'));
+  // 案子要等階級和研究都到了才會出現，而且到了之後真的抽得到
+  run('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:12});function TP(id){return CONTRACT_TYPES.filter(function(x){return x.id===id;})[0];}function DRAW(st,res,n){G.stage=st;G.research.done={};res.forEach(function(k){G.research.done[k]=1;});var c={};for(var i=0;i<n;i++)CSIZE.forEach(function(S,z){if(S.stage>st)return;G.offers=[];addOffer(z);var o=G.offers[0];if(!o)c.none=1;else c[o.tpl]=1;});return c;}');
+  var early=[];for(var st=0;st<STN();st++){run('var c=DRAW('+st+',[],250);');early=early.concat(run('Object.keys(c).filter(function(k){var T=TP(k);return !T||T.stage>'+st+'||T.res;}).map(function(k){return "階級'+st+' "+k;})'));}
+  function STN(){return run('STAGES.length');}
+  t("還沒開放的案子不會出現，每種規模也都抽得到案子",early.length===0,early.join());
+  t("階級和研究都到了，19 種案子全部抽得到",run('var ca=DRAW(5,RES_KEYS,500);CONTRACT_TYPES.filter(function(x){return !x.biz&&!ca[x.id];}).map(function(x){return x.name;}).join()')==="",run('CONTRACT_TYPES.filter(function(x){return !x.biz&&!ca[x.id];}).map(function(x){return x.name;}).join()'));
+  // 每一種案子的品質都要跟著做的人走
+  run('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:13});function QL(T,sk){var need={},q;Object.keys(T.need).forEach(function(k){need[k]=100*T.need[k];});var p={id:1,kind:"contract",name:T.name,client:"x",size:0,tpl:T.id,need:need,prog:{},qs:0,qn:0,phase:"dev"};G.projects=[p];Object.keys(need).forEach(function(k){var s=newStaff(ROLE_KEYS.filter(function(r){return ROLES[r].out===k&&!ROLES[r].support;})[0],sk);s.skill=sk;s.fat=0;s.mor=80;s.traits=[];s.sk={};feedProjects(k,need[k],s);});q=projQuality(p);G.projects=[];return q;}');
+  t("每種案子都是能力高的人做得比較好",run('CONTRACT_TYPES.filter(function(T){return !(QL(T,80)>QL(T,40)+30);}).map(function(T){return T.name;}).join()')==="",run('CONTRACT_TYPES.filter(function(T){return !(QL(T,80)>QL(T,40)+30);}).map(function(T){return T.name+Math.round(QL(T,80));}).join()'));
+  t("同樣的能力，行銷和客服案跟其他案子品質一樣",run('Math.abs(QL(TP("campaign"),80)-QL(TP("system"),80))<.01&&Math.abs(QL(TP("cs"),80)-QL(TP("system"),80))<.01'),run('QL(TP("campaign"),80)+"/"+QL(TP("cs"),80)+"/"+QL(TP("system"),80)'));
+  run('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:14});G.projects=[];G.offers=[];G.staff=[newStaff("mkt",85)];G.staff[0].skill=85;G.staff[0].mor=80;G.offers.push({id:900,tpl:"campaign",name:"行銷企劃",size:0,client:"晨光咖啡",need:{mkt:40},pay:3000,days:9,expire:9,minQ:30,ind:"ret",p:"rel",term:"std"});acceptOffer(900);var cq=0,cg=0,_fc=finishContract,_am1=addMoney;finishContract=function(p){cq=projQuality(p);return _fc(p);};addMoney=function(v,k){if(k==="contract")cg+=v;return _am1.apply(this,arguments);};for(var i=0,g=0;i<9&&!cq;i++){var d=G.day;g=0;while(G.day===d&&g++<60)stepTime(60);}finishContract=_fc;addMoney=_am1;');
+  t("能力高的行銷做完行銷企劃，品質高、報酬有加成",run('cq>70&&cg>3000'),run('Math.round(cq)+"/"+cg'));
 });
 group("save",function(){
   run('runBot({strat:"care",style:"design",diff:"normal",seed:314187,years:2.5});var J1=serialize();var e1="";try{applySave(JSON.parse(J1));}catch(x){e1=x.message;}var J2=serialize();');
@@ -346,7 +358,7 @@ group("space",function(){
 /* ---------- 家具、窗戶、房間效果、辦公室分數 ---------- */
 group("furn",function(){
   run('function go(f,k,a,c,d,e){return SP.commit(f,SP.plan(f,k,a,c,d,e));}function NR(w,h,type,st){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:21});G.stage=9;G.money=1e9;RES_KEYS.forEach(function(k){G.research.done[k]=1;});memoClear();SP.grow(function(x,y){return x>0&&x<45&&y>0&&y<31;});var e=go(1,"wall",BD.box(4,4,4+w,4+h))||go(1,"door",{o:"h",x:4+(w<4?w-1:w>>1),y:4+h});if(e)throw new Error(e);var k=SP.fl[1].key[SP.fl[1].D.id[4*46+4]];if(type)G.rooms[k]={type:type,lv:1,build:null};memoClear();return k;}');
-  t("40 種用途都有需求，家具都存在",run('ROOM_KEYS.every(function(k){return RNEED[k];})&&ROOM_KEYS.length===40&&Object.keys(RNEED).every(function(k){var q=RNEED[k];return ROOMS[k]&&q.need.concat(q.plus).every(function(x){return BD.ITEMS[x.id]&&BD.ITEMS[x.id].cat;})&&q.min[0]>=q.min[1]*q.min[2]&&q.good>q.min[0];})'),run('ROOM_KEYS.length+" "+ROOM_KEYS.filter(function(k){return !RNEED[k];}).join()'));
+  t("47 種用途都有需求，家具都存在",run('ROOM_KEYS.every(function(k){return RNEED[k];})&&ROOM_KEYS.length===47&&Object.keys(RNEED).every(function(k){var q=RNEED[k];return ROOMS[k]&&q.need.concat(q.plus).every(function(x){return BD.ITEMS[x.id]&&BD.ITEMS[x.id].cat;})&&q.min[0]>=q.min[1]*q.min[2]&&q.good>q.min[0];})'),run('ROOM_KEYS.length+" "+ROOM_KEYS.filter(function(k){return !RNEED[k];}).join()'));
   t("22 種裝飾都能自己擺",run('Object.keys(DECO).length===22&&Object.keys(DECO).every(function(k){var T=BD.ITEMS[DECO[k].it];return T&&T.deco===k&&T.cost===DECO[k].cost;})'));
   t("家具資料完整",run('FURN_KEYS.filter(function(k){var T=BD.ITEMS[k];return !(T.name&&T.cost>0&&T.w>0&&T.h>0&&T.solid&&FURN_CATS.some(function(c){return c[0]===T.cat;})&&T.solid.every(function(q){return q[0]>=0&&q[1]>=0&&q[0]+q[2]<=T.w+1e-9&&q[1]+q[3]<=T.h+1e-9;}));}).join()')==="",run('FURN_KEYS.length'));
   // 每種用途：最小的房間放得下必要家具，補齊之後剛好能用
@@ -433,6 +445,7 @@ group("grow",function(){
   ctx.OLD=require("fs").readFileSync(__dirname+"/save-1.0.json","utf8");run('applySave(OLD);');t("舊存檔的租金照舊，不收水電清潔",run('G.bd.old&&rentNow()===Math.round(STAGES[G.stage].rent*sty("fix",1))&&careParts(G.stage).cell===0'),run('rentNow()+JSON.stringify(careParts(G.stage))'));
   run('for(var i=0;i<3;i++)tickBuild();');t("舊存檔讀進來不會冒出一堆落成紀錄",run('!builds().some(function(x){return /落成/.test(x);})'),run('builds().join()'));
 });
+require("./test-biz.js")(group,t,run);
 group("perf",function(){
   run('runBot({strat:"care",style:"design",diff:"normal",seed:314187,years:4})');var a=Date.now();run('for(var i=0;i<56;i++){var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();}');var ms=(Date.now()-a)/56;t("後期每天計算少於 25 毫秒",ms<25,ms.toFixed(1)+" ms，員工 "+run('G.staff.length'));
   var kb=run('serialize().length')/1024;t("存檔小於 700 KB",kb<700,kb.toFixed(0)+" KB");console.log("  後期每天 "+ms.toFixed(1)+" ms、存檔 "+kb.toFixed(0)+" KB、員工 "+run('G.staff.length'));

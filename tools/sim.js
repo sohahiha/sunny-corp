@@ -5,6 +5,6 @@ var raw=process.argv.slice(2),args=raw.filter(function(a){return a.indexOf("--")
 function opt(n){var a=raw.filter(function(x){return x.indexOf("--"+n+"=")===0;})[0];return a?a.split("=")[1]:undefined;}
 var runs=+args[0]||1,years=+args[1]||5,diff=args[2]||"normal",style=args[3]||"tech",strat=args[4]||"adv";
 for(var r=0;r<runs;r++){
-  var out=ctx.runBot({seed:(+process.env.SEED||1)*1000+r,years:years,diff:diff,style:style,strat:strat,log:raw.indexOf("--log")>=0,mode:opt("mode"),scen:opt("scen"),season:opt("season")});
+  var out=ctx.runBot({seed:(+process.env.SEED||1)*1000+r,years:years,diff:diff,style:style,strat:strat,log:raw.indexOf("--log")>=0,mode:opt("mode"),scen:opt("scen"),season:opt("season"),co:opt("co")});
   console.log("局 "+(r+1)+"（"+strat+"）：",out.summary+"\n   "+out.war+"\n   "+out.camp);
 }

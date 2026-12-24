@@ -243,9 +243,10 @@ UI.startScreen=function(){
     var o=UI.so,on=function(id,k){var x=$(id).querySelector(".on");return x?x.dataset[k]:null;},L=legacy(),mods=modList().filter(function(m){return m.on;}).map(function(m){return m.d;}),nm=($("corpName").value||"").trim()||"白日夢想家";
     var opt={name:nm,color:on("colorRow","color"),style:on("styleGrid","style"),diff:on("diffRow","diff"),mode:o.tab==="scen"?"normal":o.mode,scen:o.tab==="scen"?o.scen:null,season:o.season,mods:mods,legacy:o.leg&&L.n?{n:L.n}:null};
     if(o.tab==="scen"&&!o.scen){toast("先選一個劇本");return;}
+    if(o.tab!=="scen")opt.co=o.co;
     if(/^\d{1,10}$/.test(o.seed))opt.seed=+o.seed%2000000000||1;
     if(o.tab==="free"){if(o.mode==="sandbox")opt.sand={money:+o.money||0,stage:+o.stage,tech:o.tech,era:+o.era,econ:o.econ};var c={};if(o.rv==="l")c.rival=-.3;if(o.rv==="h")c.rival=.35;if(o.ev==="l")c.ev=.5;if(o.ev==="h")c.ev=1.7;if(o.debt==="l")c.debt=6;if(Object.keys(c).length)opt.cust=c;}
-    unloadMods();loadMods(mods);newGame(opt);closeOverlay("startOverlay");afterLoad();startMusic();G.paused=false;autosave();toast("歡迎來到 "+G.name+"！先到「專案」接第一個案子吧");
+    unloadMods();loadMods(mods);newGame(opt);closeOverlay("startOverlay");afterLoad();startMusic();G.paused=false;autosave();toast(startToast());
   };
 };
 function soDraw(){

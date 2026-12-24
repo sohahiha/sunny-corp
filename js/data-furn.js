@@ -85,7 +85,7 @@ BD.FLOORS=[null,{name:"照用途",cost:0},{name:"淺木地板",cost:40},{name:"�
 var FLOOR_TH=BD.FLOORS.length;
 Object.keys(THEMES).forEach(function(k){BD.FLOORS.push({name:THEMES[k].name,cost:k==="start"?60:120,th:k});});
 
-/* ---------- 40 種用途 ----------
+/* ---------- 40 種用途（事業專用的 7 種在 data-biz.js） ----------
    min [最少幾格, 短邊, 長邊]、good 寬敞的格數（面積加成到這裡滿）、need 必要家具（第一樣沒有就不能用）、
    plus 有加成的家具，*n 是最多算幾件（沒寫就是 4 件）。長桌算兩張一般的桌子 */
 var RNEED={};

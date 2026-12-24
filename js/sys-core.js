@@ -104,6 +104,7 @@ newStaff=function(role,skill,opt){
   return fillStaff(s);
 };
 var ROLE_W={eng:3,des:2.4,sal:1.4,mkt:1.2,sup:1.2,exe:.5,fin:.6,law:.6,scm:.6};
+function roleW(r){return ROLE_W[r]||.9;}                        // 每種職位來應徵的機會，事業系統會改（sys-biz.js）
 /* ch：招募管道。每週日自動更新一次免費的人力銀行名單 */
 refreshCands=function(ch){
   ch=ch||"job";
@@ -114,7 +115,7 @@ refreshCands=function(ch){
     var c;
     if(ch==="alumni"){var a=G.alumni[i];if(!a)break;c=newStaff(a.role,clamp(a.skill+irand(1,6),20,95),{age:clamp(a.age||32,24,58)});c.name=a.name;c.alum=1;}
     else{
-      var role=wpick(roles,function(r){return (ROLE_W[r]||.9)*(ch==="social"&&["des","mkt","cre"].indexOf(r)>=0?3:1);}),site=G.sites.length&&chance(.25)?pick(G.sites):null,ct=site?CITIES[site.city]:null;
+      var role=wpick(roles,function(r){return roleW(r)*(ch==="social"&&["des","mkt","cre"].indexOf(r)>=0?3:1);}),site=G.sites.length&&chance(.25)?pick(G.sites):null,ct=site?CITIES[site.city]:null;
       c=newStaff(role,clamp(Math.round(base+(ct?ct.talent:0)+gauss()*12+rand(-3,6)),15,94),{age:ch==="campus"?irand(21,24):irand(21,45)});
       if(ch==="campus"){c.pot=clamp(c.pot+irand(4,14),c.skill,97);c.wage=Math.round(c.wage*.82/50)*50;}
       if(ch==="hunter")c.wage=Math.round(c.wage*1.12/50)*50;

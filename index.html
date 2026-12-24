@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/campus.css">
 <link rel="stylesheet" href="css/build-mode.css">
+<link rel="stylesheet" href="css/biz.css">
 </head>
 <body>
 
@@ -93,7 +94,12 @@
     <label class="name-row">公司名稱<input id="corpName" type="text" maxlength="6" placeholder="白日夢想家" autocomplete="off"></label>
     <div class="mini strong">代表色</div>
     <div class="kit-row" id="colorRow" role="group" aria-label="代表色"></div>
-    <div class="mini strong">創辦人背景</div>
+    <div id="coBox">
+      <div class="mini strong">公司種類</div>
+      <div class="spec-grid" id="coGrid" role="group" aria-label="公司種類"></div>
+      <div class="spec-detail" id="coDetail"></div>
+    </div>
+    <div class="mini strong" style="margin-top:14px">創辦人背景</div>
     <div class="spec-grid" id="styleGrid" role="group" aria-label="創辦人背景"></div>
     <div class="spec-detail" id="styleDetail"></div>
     <div class="mini strong" style="margin-top:14px">難度</div>
@@ -139,6 +145,13 @@
 <script src="js/sys-furn.js"></script>
 <script src="js/sys-stairs.js"></script>
 <script src="js/sys-grow.js"></script>
+<script src="js/data-biz.js"></script>
+<script src="js/sys-biz.js"></script>
+<script src="js/sys-works.js"></script>
+<script src="js/sys-talent.js"></script>
+<script src="js/sys-aico.js"></script>
+<script src="js/sys-ops.js"></script>
+<script src="js/sys-arts.js"></script>
 <script src="js/save.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/office.js"></script>
@@ -149,6 +162,7 @@
 <script src="js/pixel-ui.js"></script>
 <script src="js/pixel-plus.js"></script>
 <script src="js/pixel-furn.js"></script>
+<script src="js/pixel-biz.js"></script>
 <script src="js/pixel-yard.js"></script>
 <script src="js/pixel-space.js"></script>
 <script src="js/ui-plus.js"></script>
@@ -160,6 +174,7 @@
 <script src="js/ui-campus.js"></script>
 <script src="js/ui-build.js"></script>
 <script src="js/ui-furn.js"></script>
+<script src="js/ui-biz.js"></script>
 <script src="js/ui-tutor.js"></script>
 <script src="js/main.js"></script>
 </body>
