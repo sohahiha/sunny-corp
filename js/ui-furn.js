@@ -44,7 +44,7 @@ BM.bar=function(){
   el.hidden=$("buildTop").hidden=!BM.on;if(!BM.on)return;
   function b(v,n,s,dis,act,on){h+='<button type="button" data-act="'+(act||"bmTool")+'" data-v="'+v+'" class="'+(on||t===v?"on":"")+'" aria-pressed="'+!!(on||t===v)+'"'+(dis?" disabled":"")+'>'+n+'<small>'+s+'</small></button>';}
   b("pick","選取","看房間");h+="<i></i>";b("box","圍房間","每格 "+fmtMoney(BD.COST.wall));b("wall","拉牆","每格 "+fmtMoney(BD.COST.wall));b("door","裝門",fmtMoney(BD.COST.door));b("window","裝窗",fmtMoney(BD.COST.win));h+="<i></i>";
-  b("","家具",it?it.name:"9 類",false,"bmFurn",!!it);b("floor","地板",BD.FLOORS[BM.floor].name);b("move","搬動","免費");b("off","拆除","退三成");h+="<i></i>";b("land","買地",G.bd.old?"老租約":yardOwn().length+"/"+yardMax()+" 塊",!!G.bd.old);h+="<i></i>";
+  b("","家具",it?it.name:FURN_CATS.length+" 類",false,"bmFurn",!!it);b("floor","地板",BD.FLOORS[BM.floor].name);b("move","搬動","免費");b("off","拆除","退三成");h+="<i></i>";b("land","買地",G.bd.old?"老租約":yardOwn().length+"/"+yardMax()+" 塊",!!G.bd.old);h+="<i></i>";
   var tn=BM.hold?BD.ITEMS[BM.hold.t].turns:it?it.turns:1;h+='<button type="button" data-act="bmTurn"'+(tn>1?"":" disabled")+'>轉向<small>R 鍵</small></button>';
   h='<div class="bb-tray">'+BM.tray()+'</div><div class="bb-tools">'+h+'</div>';
   if(el.dataset.h!==h){

@@ -73,8 +73,8 @@ function campCalc(b,plan){
   o.quit=clamp(o.quit,-.4,0);o.sick=clamp(o.sick,-.4,0);o.fat=clamp(o.fat,-.25,0);o.up=clamp(o.up,-.35,0);o.out=clamp(o.out,0,.12);o.mor=clamp(o.mor,0,9);
   return o;
 }
-var CNOW=null,CNOW_T=-1;             // 每位員工都會問，所以另外記著，一小時內或內容變動才重算
-function campNow(){var t=G.day*24+(G.clock/60|0);if(t!==CNOW_T||!CNOW){CNOW=campCalc(G.camp.b);CNOW_T=t;}return CNOW;}
+var CNOW=null,CNOW_T=-1;             // 每位員工都會問，所以另外記著，隔天或內容變動才重算
+function campNow(){var t=dayPart();if(t!==CNOW_T||!CNOW){CNOW=campCalc(G.camp.b);CNOW_T=t;}return CNOW;}
 function campOn(){return G.stage>=CZ.core.stage||CZ_KEYS.some(function(z){return G.camp.z[z];});}
 function lotOpen(k){return !!LOTS[k]&&k!==HQ_LOT&&!!G.camp.z[LOTS[k].z];}
 function lotFree(){return LOT_KEYS.filter(function(k){return lotOpen(k)&&!G.camp.b[k];});}
@@ -150,8 +150,14 @@ var _cSetRemote=setRemote;setRemote=function(id,v){var s=findStaff(id),e=_cSetRe
 
 /* ---------- 接到各種倍率 ---------- */
 var CMUL=1,CMUL_T=-1;
-function campMul(){var t=G.day*24+(G.clock/60|0);if(t!==CMUL_T){CMUL_T=t;CMUL=1+campNow().out-(campOpenNow()===2?.015:0);}return CMUL;}
-var _cMemoClear=memoClear;memoClear=function(){CMUL_T=CNOW_T=-1;_cMemoClear();};
+function campMul(){var t=dayPart();if(t!==CMUL_T){CMUL_T=t;CMUL=1+campNow().out-(campOpenNow()===2?.015:0);}return CMUL;}
+var _cMemoClear=memoClear;memoClear=function(){CMUL_T=CNOW_T=-1;PSC={};_cMemoClear();};
+/* 算產出時每個人的倍率一天只算一次；換座位、換職位或任何變動就重算 */
+var PSC={};
+function perStaff(s){
+  var c=PSC[s.id],n=PARTC*2+(G.clock>1080?1:0);if(c&&c.n===n&&c.s===s.seat&&c.r===s.role)return c;
+  return PSC[s.id]={n:n,s:s.seat,r:s.role,o:_pOut(s),f:_pFat(s)};
+}
 var _cOutMult=outMult;outMult=function(s){return _cOutMult(s)*campMul();};
 var _cRoomMult=roomMult;roomMult=function(s){if(!s.camp)return _cRoomMult(s);var x=G.camp.b[s.camp];if(!x||!x.lv)return .5;return CAMP_BASE+(CB[x.t].roles.indexOf(s.role)>=0?.1*(campNow().pw[s.camp]||1):0)+.02*(x.lv-1);};
 var _cLabRP=labRP;labRP=function(){return _cLabRP()*(1+campNow().rp);};
@@ -166,6 +172,9 @@ var _cCand=candBase;candBase=function(){return _cCand()+campNow().cand;};
 var _cServer=serverCap;serverCap=function(){return _cServer()*(1+campNow().srv);};
 var _cYield=yieldRate;yieldRate=function(){return clamp(_cYield()+campNow().yld,.7,.995);};
 var _cLaunch=launchProduct;launchProduct=function(p){p.hype=(p.hype||0)+campNow().hype;return _cLaunch(p);};
+var _pOut=outMult,_pFat=fatMult;
+outMult=function(s){return PARTC>=0?perStaff(s).o:_pOut(s);};
+fatMult=function(s){return PARTC>=0?perStaff(s).f:_pFat(s);};
 var _cValue=valuation;valuation=function(){return _cValue()+campWorth();};
 function campWorth(){return sum(CZ_KEYS,function(z){return G.camp.z[z]?CZ[z].cost*.6:0;})+sum(LOT_KEYS,function(k){var x=G.camp.b[k];return x&&x.lv?campSpent(x)*.4:0;});}
 

@@ -80,7 +80,7 @@ function layCalc(rooms,plan){
   o.rp=clamp(o.rp,-.12,.25);o.mor=clamp(o.mor,-4,6);o.bid=clamp(o.bid,0,.12);o.sick=clamp(o.sick,-.25,0);o.grow=clamp(o.grow,0,.2);o.up=clamp(o.up,-.09,0);o.brand=clamp(o.brand,0,2);
   return o;
 }
-function layNow(){return memo("lay",function(){return layCalc(G.rooms);});}
+function layNow(){return dayMemo("lay",function(){return layCalc(G.rooms);});}
 /* 某個房間目前跟誰有搭配 */
 function layOfRoom(k,o){return (o||layCalc(G.rooms,true)).links.filter(function(l){return l.a===k||l.b===k;}).map(function(l){return {id:l.id,bad:l.bad,p:l.p,k:l.a===k?l.b:l.a,q:l.q};});}
 /* 如果在這裡蓋某種房間會怎樣 */
@@ -102,10 +102,10 @@ function liftBlock(){if(G.floors<2)return "二樓以上才需要電梯";if(G.lif
 function liftUp(){var e=liftBlock();if(e)return e;G.lift.lv++;G.lift.down=0;addMoney(-LIFT_COST[G.lift.lv],"build");HOOK.log("電梯升級到 "+G.lift.lv+" 級，可以載 "+LIFT_CAP[G.lift.lv]+" 人","good");memoClear();return "";}
 
 /* ---------- 接到產出、研究、士氣等倍率 ---------- */
-/* 每位員工每分鐘都會用到，所以同一小時內每間房間只算一次 */
+/* 每位員工每分鐘都會用到，所以每間房間一天只算一次 */
 var LMUL=null,LMUL_T=-1,RMUL={};      // RMUL：同一間房間的人倍率都一樣，算好一次大家用
 function layMul(k){
-  var t=G.day*24+(G.clock/60|0);if(!LMUL||t!==LMUL_T){LMUL={};RMUL={};LMUL_T=t;}
+  var t=dayPart();if(!LMUL||t!==LMUL_T){LMUL={};RMUL={};LMUL_T=t;}
   var v=LMUL[k];if(v===undefined){var T=THEMES[G.theme];v=LMUL[k]=1+(layNow().rooms[k]||0)-(floorOf(k)>1?liftSlow():0)+(T&&T.out||0);}return v;
 }
 var _lMemoClear=memoClear;memoClear=function(){LMUL=null;_lMemoClear();};

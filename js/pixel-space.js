@@ -123,7 +123,9 @@ function feast(F,props){
   [-2,3,-3,4].some(function(d){var x=e.x+d,y=e.y,c=y*BD.W+x;if(x<0||x>=BD.W||y>=BD.H||!F.B.land[c]&&y!==BD.STREET||F.D.id[c]||BD.itemMap(F.B)[c])return false;var q=PX.extra(s);props.push({s:q,x:x*32+16-q.width/2+(d<0?-6:6),y:y*32+30-q.height+(s==="xmas"?4:0),base:y*32+34,deep:14,k:"yard"});return true;});
 }
 
-/* ---------- 每一幀 ---------- */
+/* ---------- 每一幀 ----------
+   節慶、天災、抗議這些另外畫的東西：fxLow 在地板上面、人的下面，fxHigh 在人的上面、天氣的下面 */
+PX.fxLow=[];PX.fxHigh=[];
 function drawOffice(dt,gm){
   OFF.t+=dt;if(VS.key!==staticKey())buildStatic();
   if(OFF.seatAll){OFF.seatAll=false;seatAll();}
@@ -134,7 +136,7 @@ function drawOffice(dt,gm){
   PX.put(c,PX.layer,-PX.M,-PX.M);PX.icons=[];
   if(curFloor()>1){c.fillStyle="rgba(217,235,247,"+(.3+curFloor()*.1)+")";c.fillRect(x0,y0,x1-x0,y1-y0);}      // 樓上：地面加一層薄霧，看得出來在高處
   for(i=0;i<BD.H;i++){var s=VS.C.floor[i].s;if(s&&i*32<y1&&i*32+32>y0)PX.put(c,s,0,i*32);}
-  if(PX.under)PX.under(c,z);
+  PX.fxLow.forEach(function(f){f(c,z,dt);});if(PX.under)PX.under(c,z);
   VS.rug.forEach(function(o){PX.put(c,o.s,o.x,o.y);});
   c.fillStyle=PX.SHADE;VS.shade.forEach(function(q){if(q[1]>y0&&q[1]<y1&&q[0]<x1&&q[0]+q[2]>x0)c.fillRect(q[0],q[1],q[2],6);});
   OFF.people.forEach(function(p){if(p.f!==vf||p.core)return;if(p.kind==="staff"&&p.sit)who[p.sid]=1;if(!p.hidden)P.push({k:p.y+(p.sit&&!p.moving&&p.face===0?4:10),p:p});});
@@ -149,7 +151,7 @@ function drawOffice(dt,gm){
   }
   floorKeys(curFloor()).forEach(function(k){if(G.rooms[k]&&G.rooms[k].build)PX.building(c,k);});
   if(curFloor()===1)drawCars(c);
-  if(PX.weather)PX.weather(c,dt);
+  PX.fxHigh.forEach(function(f){f(c,z,dt);});if(PX.weather)PX.weather(c,dt);
   drawLabels(c);if(PX.over)PX.over(c,z);
   c.setTransform(DPR,0,0,DPR,0,0);
   var t=G.clock,tint=null;

@@ -57,9 +57,10 @@ module.exports=function(group,t,run){
     });
   });
 
-  group("sagasim",function(){
+  group("sagasim",function(){                 // SHARD=0/3 只跑其中三分之一
+    var SH=(process.env.SHARD||"0/1").split("/");
     run('var LOG={};var _tr=sagaRaise,_td=sagaDone;sagaRaise=function(k){var L=sagaOf(k);if(L.st===0)LOG[k]={a:G.day,m:0,b:0};_tr(k);if(L.did.length>LOG[k].b)LOG[k].b=L.did.length;};sagaDone=function(k){var r=_td(k);LOG[k].e=G.day;LOG[k].end=sagaOf(k).end;return r;};');
-    CO.forEach(function(k){
+    CO.filter(function(k,i){return i%SH[1]===+SH[0];}).forEach(function(k){
       run('LOG={};');var bad="";try{run('runBot({strat:"'+(k==="soft"?"contract":"build")+'",style:"tech",diff:"normal",seed:'+(500+CO.indexOf(k))+',years:1.6,co:"'+k+'"});');}catch(e){bad=e.message;}
       var x=run('JSON.stringify(LOG["'+k+'"]||{})+(G.over?"／"+G.over:"")');t(k+" 兩年內走得完故事",!bad&&run('!!LOG["'+k+'"]&&(!!LOG["'+k+'"].end||!!G.over)'),bad||x);console.log("    "+k+" "+x);
     });

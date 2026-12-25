@@ -20,7 +20,7 @@ module.exports=function(group,t){
     t("每個音的頻率、長度、音量都在範圍內",run("bad.length")===0,run("bad.slice(0,4).join(' / ')"));
     t("13 種公司都有招牌聲、短音效和上班聲",run('CO_KEYS.every(function(k){var C=SND_CO[k];return C&&C.s.length&&C.h.length&&C.a.length>=2&&SFX["co_"+k]&&SFX["do_"+k];})&&Object.keys(SND_CO).length===CO_KEYS.length'));
     t("13 種公司的聲音沒有重複",run('(function(){var s={};return Object.keys(SND_CO).every(function(k){return [SND_CO[k].s,SND_CO[k].h].every(function(l){var j=JSON.stringify(l);if(s[j])return false;s[j]=1;return true;});});})()'));
-    t("音效都不會太長",run('Object.keys(SFX).every(function(k){return sndLen(SFX[k])<=(/^co_|serend|victory|fanfare/.test(k)?2.3:1.2);})'),run('Object.keys(SFX).map(function(k){return k+sndLen(SFX[k]).toFixed(1);}).join()'));
+    t("音效都不會太長",run('Object.keys(SFX).every(function(k){return sndLen(SFX[k])<=(/^co_|serend|victory|fanfare|xm_clock|stk_open|era_open/.test(k)?2.3:1.2);})'),run('Object.keys(SFX).map(function(k){return k+sndLen(SFX[k]).toFixed(1);}).join()'));
     t("接案和公司的音效都有文字提示",run('Object.keys(SND_JOB).concat(Object.keys(SND_CO).map(function(k){return "co_"+k;}),Object.keys(SND_CO).map(function(k){return "do_"+k;})).every(function(k){return k==="job_new"||CUE[k]&&!/undefined/.test(CUE[k]);})'));
     // 什麼時候響
     run('function NG(co){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:9,co:co||"soft"});G.started=true;G.stats.contracts=9;G.day=30;G.money=1e7;G.stage=2;G.offers=[];G.queue=[];G.projects=[];memoClear();__t+=20;SND.q=[];SND.free=0;__S=[];}function PUMP(){for(var i=0;i<60;i++){__t+=.1;sndPump();}return __S.join();}');

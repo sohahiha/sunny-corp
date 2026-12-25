@@ -146,7 +146,7 @@ function defSum(k){var s=0,R=W().reg[k];Object.keys(R.def).forEach(function(x){s
 
 /* ================= 戰力 =================
    七個項目都是 0～100。ty 是商戰類型、k 是地區、o 可以帶產品 pid、關鍵員工 sid、盟友 */
-function warProduct(pid){var p=pid?productById(pid):null;return p&&p.status==="live"?p:liveProducts().sort(function(a,b){return prodPw(b)-prodPw(a);})[0]||null;}
+function warProduct(pid){var p=pid?productById(pid):null;if(p&&p.status==="live")return p;var b=null,m=-1;liveProducts().forEach(function(x){var v=prodPw(x);if(v>m){m=v;b=x;}});return b;}
 function prodPw(p,k){
   var v=p.score*7+p.fresh*.13+Math.log(p.users+10)/Math.LN10*3.6-p.debt*.1-16+((G.sat==null?1:G.sat)-.9)*14+(phaseOf(p)==="經典"?3:0);
   if(k&&k!=="ind"){var cs=regCountries(k);if(cs&&cs.length&&cs.indexOf("tw")<0)v+=(Math.max.apply(null,cs.map(function(c){return COUNTRIES[c].pref[p.cat]||1;}))-1)*14;}
@@ -573,12 +573,13 @@ function proxyGo(id,k){
 
 /* ================= 被挑戰 ================= */
 function threatOf(k){var f=regRank(k).filter(function(x){return x.id!=="me";})[0];return f?foeById(f.id):null;}
+function warShy(){return 1;}                // 你買了他們股票的公司，比較不想打你（sys-ipo.js）
 function warIncoming(){
   var w=W();if(w.cur||w.inc||w.pend||G.day-(w.lastInc||-99)<42||G.day-w.last<10||G.flags.noWar)return;
   var ld=allLeads().filter(function(k){return k!=="x"&&w.reg[k].d>=28;});if(!ld.length)return;
   var p=.05+ld.length*.012+fameK()*.09+(w.heat||0)*.03-(w.streak>=3?.03:0);if(!chance(Math.min(.32,p)))return;
   var k=wpick(ld,function(x){return regLv(x)*1.2/(1+defSum(x)*.35);}),c=Object.keys(w.reg[k].f).map(function(i){return foeById(+i);}).filter(function(f){return f&&!allyBy(f.id)&&!(f.peace>G.day)&&!(rivalOf(f)&&rivalOf(f).pact);});if(!c.length)return;
-  var f=wpick(c,function(x){return Math.max(.2,1+(x.pw-WLV[regLv(k)].pw)*.1+(isNem(x)?1.6:0)-relOf(x)/60);});w.heat=Math.max(0,(w.heat||0)-1);
+  var f=wpick(c,function(x){return Math.max(.2,1+(x.pw-WLV[regLv(k)].pw)*.1+(isNem(x)?1.6:0)-relOf(x)/60)*warShy(x);});w.heat=Math.max(0,(w.heat||0)-1);
   var P=WPERS[f.p],ty=wpick(WTYPE_KEYS.filter(function(t){return WTYPE[t].lv<=w.lv&&(!WTYPE[t].need||!typeBlock(t));}),function(t){return .4+sum(WTYPE[t].fav,function(s){return P.pf[s]||0;});});
   w.lastInc=G.day;w.inc={foe:f.id,reg:k,type:ty,left:5,up:relOf(f)<-40&&chance(.3)?2:0};
   newsPush(f.n+"向"+G.name+"宣戰，目標是"+regName(k));HOOK.log(f.n+" 要來爭奪"+regName(k)+"！","bad");HOOK.sfx("horn");G.queue.push({type:"event",ev:incEvent()});

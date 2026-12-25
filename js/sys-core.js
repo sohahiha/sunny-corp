@@ -4,9 +4,12 @@
    不碰 DOM，Node 模擬工具也會載入。core.js 只在固定的幾個地方呼叫這裡的函式。 */
 
 /* ---------- 同一小時內重複用到的結果先記著 ---------- */
-var MEMO=new Map(),RLV=new Map(),memoT=-1,MGRS={},MGRT=-1;
-function memo(k,f){var t=G.day*24+(G.clock/60|0);if(t!==memoT){MEMO.clear();RLV.clear();memoT=t;}var v=MEMO.get(k);if(v===undefined){v=f();MEMO.set(k,v);}return v;}
-function memoClear(){MEMO.clear();RLV.clear();MGRT=PANT=OMT=CHMT=FMT=-1;}
+var MEMO=new Map(),RLV=new Map(),memoT=-1,rlvT=-1,MGRS={},MGRT=-1;
+function memo(k,f){var t=G.day*24+(G.clock/60|0);if(t!==memoT){MEMO.clear();memoT=t;}var v=MEMO.get(k);if(v===undefined){v=f();MEMO.set(k,v);}return v;}
+function memoClear(){MEMO.clear();RLV.clear();DMEMO.clear();MGRT=PANT=OMT=CHMT=FMT=-1;}
+/* 上班時間裡不會變的（房間、家具、格局），一天只算一次；有任何變動時 memoClear 會清掉。下班結算算另一段 */
+var DMEMO=new Map(),dmemoT=-1;
+function dayMemo(k,f){var t=dayPart();if(t!==dmemoT){DMEMO.clear();dmemoT=t;}var v=DMEMO.get(k);if(v===undefined){v=f();DMEMO.set(k,v);}return v;}
 function done(k){return !!G.research.done[k];}
 function modeOf(){var m=MODES[G.mode]||MODES.normal;if(!G.cust)return m;var o=memo("mode",function(){return Object.assign({},m,G.cust);});return o;}
 function newsPush(t){G.news.unshift({d:G.day,t:t});if(G.news.length>30)G.news.pop();}
@@ -75,10 +78,10 @@ function rentedPlots(){return PLOT_KEYS.filter(function(k){return !SP.reg[k].hal
 function floorBlock(){var f=G.floors+1,F=FLOORS[f];if(!F)return G.bd&&!G.bd.old?"已經蓋到最高了":"整棟都租下來了";if(G.stage<F.stage)return "要先成為"+STAGES[F.stage].name;if(G.money<F.cost)return "資金不足，需要 "+fmtMoney(F.cost);return "";}
 function rentFloor(){var e=floorBlock();if(e)return e;var fw=G.bd&&!G.bd.old?"加蓋":"租下";G.floors++;addMoney(-FLOORS[G.floors].cost,"floor");chron((G.floors===2&&fw==="加蓋"?"第一次往上蓋：":"")+fw+" "+G.floors+" 樓，辦公室變大了","build");HOOK.log(fw+" "+G.floors+" 樓！可以在新樓層蓋房間了","good");HOOK.sfx("build");memoClear();return "";}
 function floorRent(){return G.floors>1?Math.round(rentNow()*.35*(G.floors-1)):0;}
-/* 所有房間一次分好類，一小時分一次 */
-roomsOf=function(type){var m=memo("rooms",function(){var o={};PLOT_KEYS.forEach(function(k){var r=roomReady(k);if(r)(o[r.type]=o[r.type]||[]).push(k);});return o;});return m[type]||(m[type]=[]);};
+/* 所有房間一次分好類，一天分一次 */
+roomsOf=function(type){var m=dayMemo("rooms",function(){var o={};PLOT_KEYS.forEach(function(k){var r=roomReady(k);if(r)(o[r.type]=o[r.type]||[]).push(k);});return o;});return m[type]||(m[type]=[]);};
 roomLvSum=function(type){
-  var t=G.day*24+(G.clock/60|0);if(t!==memoT){MEMO.clear();RLV.clear();memoT=t;}
+  var t=dayPart();if(t!==rlvT){RLV.clear();rlvT=t;}
   var v=RLV.get(type);if(v===undefined){v=sum(roomsOf(type),roomPow);RLV.set(type,v);}return v;
 };
 
@@ -147,7 +150,8 @@ var COV_NEED={
   pm:function(n){return 30+n*2.4;},ops:function(n){return 30+n*2;},hrs:function(n){return 30+n*1.5;},data:function(){return 40+liveProducts().length*12;},sec:function(){return 40+liveProducts().length*9+G.stage*8;},
   law:function(){return 40+G.stage*16;},fin:function(){return 40+G.stage*18;},scm:function(){return 40+liveProducts().filter(function(p){return CATS[p.cat].hw;}).length*22;},exe:function(){return 50+G.stage*18+(G.sites.length+G.subs.length)*8;}
 };
-function cov(role){return memo("c:"+role,function(){var l=G.staff.filter(function(s){return s.role===role&&present(s);});if(!l.length)return 0;return clamp(sum(l,function(s){return s.skill*(s.seat||away(s)?1:.5);})/COV_NEED[role](G.staff.length),0,1);});}
+function roleHere(role){return dayMemo("byr",function(){var o={};G.staff.forEach(function(s){if(present(s))(o[s.role]=o[s.role]||[]).push(s);});return o;})[role]||[];}   // 今天在的人，依職位分好
+function cov(role){return dayMemo("c:"+role,function(){var l=roleHere(role);if(!l.length)return 0;return clamp(sum(l,function(s){return s.skill*(s.seat||away(s)?1:.5);})/COV_NEED[role](G.staff.length),0,1);});}
 function perfOf(s){return clamp(Math.round((staffRate(s)*600/Math.max(20,s.skill)*70+(s.skill-40)*.35)*(fairWage(s.skill)/Math.max(400,s.wage)*.3+.7)),0,100);}
 function praise(id){var s=findStaff(id);if(!s)return "";if(G.day-(s.prz||-99)<MONTH_DAYS)return "這個月已經稱讚過了";s.prz=G.day;s.mor=clamp(s.mor+(has(s,"fragile")?9:5),0,100);return "";}
 function giveOption(id){
@@ -158,7 +162,7 @@ function setRemote(id,v){var s=findStaff(id);if(!s)return "";if(!done("remote"))
 
 /* ================= 主管、部門、組織 ================= */
 function mgrOf(role){
-  var id=G.mgrs[role];if(!id)return null;var t=G.day*24+(G.clock/60|0);if(t!==MGRT){MGRS={};MGRT=t;}
+  var id=G.mgrs[role];if(!id)return null;var t=dayPart();if(t!==MGRT){MGRS={};MGRT=t;}
   var c=MGRS[role];if(!c||c.id!==id)c=MGRS[role]={id:id,s:findStaff(id)};return c.s;
 }
 function mgrSpan(s){return Math.round(6+s.skill/12+(done("lead")?3:0)+(has(s,"leader")?3:0)+sty("span",0));}
@@ -170,7 +174,7 @@ function promote(role,id){
 function demote(role){var s=mgrOf(role);delete G.mgrs[role];if(s)s.mor=clamp(s.mor-15,0,100);memoClear();}
 /* 部門人數與主管帶得動的人數，回傳產出倍率 */
 function deptMult(role){
-  return memo("d:"+role,function(){
+  return dayMemo("d:"+role,function(){
     var n=staffOf(role).length,m=mgrOf(role),r=1;
     if(!m)r-=clamp((n-6)*.008,0,.08);
     else{var sp=mgrSpan(m);r+=.03+(has(m,"leader")?.02:0);if(n>sp)r-=clamp((n-sp)*.008,0,.08);if(m.style==="strict")r+=.04;}
@@ -179,7 +183,7 @@ function deptMult(role){
   });
 }
 function mgrCover(){return memo("mgrc",function(){var big=ROLE_KEYS.filter(function(r){return staffOf(r).length>=5;});if(!big.length)return 1;return big.filter(function(r){return mgrOf(r);}).length/big.length;});}
-function bureau(){return memo("bur",function(){return clamp((G.staff.length-20)*.3+G.sites.length*2+G.subs.length*1.5+(G.progs.okr?4:0)+G.integ-cov("ops")*9-cov("exe")*8-(done("know")?6:0)-cd("auth")*6,0,60);});}
+function bureau(){return dayMemo("bur",function(){return clamp((G.staff.length-20)*.3+G.sites.length*2+G.subs.length*1.5+(G.progs.okr?4:0)+G.integ-cov("ops")*9-cov("exe")*8-(done("know")?6:0)-cd("auth")*6,0,60);});}
 function orgScore(){return memo("org",function(){
   return Math.round(clamp(38+mgrCover()*18+cov("ops")*10+cov("exe")*10+cov("hrs")*4+(done("know")?6:0)+(done("lead")?3:0)+(done("sp_org")?10:0)+(G.progs.okr?4:0)+charPerk("doc",4)-(G.posi==="scale"?5:0)-bureau()*.35-G.shock-(avgMorale()<50?6:0),0,100));});}
 
@@ -196,13 +200,13 @@ function tickCulture(){
 }
 /* ---------- 給核心用的倍率：產出、成長、士氣、離職 ---------- */
 function outMult(s){
-  var role=s.role,t=G.day*24+(G.clock/60|0);if(t!==OMT){OMR={};OMT=t;}
+  var role=s.role,t=dayPart();if(t!==OMT){OMR={};OMT=t;}
   var m=OMR[role];if(m===undefined)m=OMR[role]=roleOut(role);
   if(G.mgrs[role]===s.id)m*=.8;
   if(s.seat)m*=1+chem(s.seat.k);
   return m;
 }
-var OMR={},OMT=-1;                       // 每種職位的倍率一小時算一次
+var OMR={},OMT=-1;                       // 每種職位的倍率一天算一次
 function roleOut(role){
   var out=ROLES[role].out,r=deptMult(role)*(1-bureau()/420)*(1+cov("ops")*.04)*(1+cd("pace")*.05)*(1+officeScore().eff*.0006);
   if(out==="tech"||out==="des")r*=(1+cov("pm")*.05)*(1-cd("qual")*.03);
@@ -214,7 +218,7 @@ function roleOut(role){
 }
 /* 同一間房間裡興趣相同的人越多越有默契；一次把所有房間算好，不用每間都掃過全部員工 */
 var CHM={},CHMT=-1;
-function chem(k){var t=G.day*24+(G.clock/60|0);if(t!==CHMT){CHM=chemCalc();CHMT=t;}return CHM[k]||0;}
+function chem(k){var t=dayPart();if(t!==CHMT){CHM=chemCalc();CHMT=t;}return CHM[k]||0;}
 function chemCalc(){
   var c={},o={};G.staff.forEach(function(s){if(!s.seat)return;var r=c[s.seat.k]||(c[s.seat.k]={});r[s.hobby]=(r[s.hobby]||0)+1;});
   Object.keys(c).forEach(function(q){var n=0;Object.keys(c[q]).forEach(function(h){n+=c[q][h]-1;});o[q]=clamp(n*.006,0,.04);});return o;
@@ -247,9 +251,9 @@ function quitMult(s){return clamp((1-cov("hrs")*.3)*(1-Math.min(.3,roomLvSum("cl
 function sickMult(){return clamp(1-roomLvSum("gym")*.15-roomLvSum("clinic")*.15,.3,1)*(G.gev&&G.gev.id==="pandemic"&&G.gev.st==="on"&&G.gev.mit==="sick"?1.6:1);}
 function restAdd(){return Math.min(14,roomLvSum("gym")*4)+(G.progs.quiet?4:0);}
 var _fatMult=fatMult;
-var FMR={},FMP=1,FMT=-1;                // 每種職位的疲勞倍率一小時算一次
+var FMR={},FMP=1,FMT=-1;                // 每種職位的疲勞倍率一天算一次
 fatMult=function(s){
-  var t=G.day*24+(G.clock/60|0);if(t!==FMT){FMR={};FMP=1+cd("pace")*.1;FMT=t;}
+  var t=dayPart();if(t!==FMT){FMR={};FMP=1+cd("pace")*.1;FMT=t;}
   var x=FMR[s.role];if(!x){var m=mgrOf(s.role);x=FMR[s.role]=[G.dgoal[s.role]==="growth"?1.12:1,m&&m.style==="steady"?.88:1];}
   return _fatMult(s)*FMP*x[0]*x[1]*(s.remote?.92:1);
 };

@@ -31,7 +31,7 @@ T(["規劃章節","狀態","說明"],[
 ["18 財務與資本","✔","現金流預測、信用、投資人、股市財報、股利、增資、併購、創投"],
 ["19、20 對手與大環境","✔","對手人格與 5 種互動、景氣循環、10 類法規、9 種全球事件"],
 ["21 劇情","✔","10 個角色、"+chN+" 條多段故事、"+v("Object.keys(SAGA).length")+" 種行業各一條故事線（各 3 種結局）、公司年表、歷史書"],
-["22、23 目標與模式","✔","年度目標、"+v("ACH.length")+" 個成就、10 個劇本、4 個主題季、7 種模式、12 種結局、傳承"],
+["22、23 目標與模式","✔","年度目標、"+v("ACH.length")+" 個成就、"+v("SCENARIOS.length")+" 個劇本、4 個主題季、7 種模式、"+v("ENDINGS.length")+" 種結局、傳承"],
 ["24 非同步競爭","◐","分享碼、參訪、本週挑戰、本機排行。沒有伺服器，所以沒有線上排行榜與共同專案"],
 ["25 模組","◐","可新增產品、客戶、科技、對手、事件，有編輯器和檢查。沒有工作坊平台"],
 ["26 介面","✔","顧問提醒、自動化、分段教學、全域搜尋、員工篩選與比較"],
@@ -120,10 +120,11 @@ w("### 對手人格","");T(["人格","拿手","弱點"],v("WPERS_KEYS").map(func
 T(["傳奇對手","來歷","獎勵"],K(v("WLEG")).map(function(k){var x=v("WLEG")[k];return [x.name,x.d,x.rw];}));
 w("- **勝利獎勵**："+names("WREW")+"。","- **賽季**："+names("WCUP")+"。賽制有"+names("WFMT")+"。","- **聯盟**："+names("WALLY")+"。　**借力打力**："+names("WPROXY")+"。","- **防守**："+names("WDEF")+"。　**東山再起**："+names("WCOME")+"。","- **稱號**："+v('WTITLE.map(function(x){return x[1];}).join("、")')+"。","- **朋友的公司**：收到名片後，可以把它加進來當商戰對手。","");
 BIZDOC();
+BIGDOC();
 w("## 18. 存檔、分享與模組","","- 每天自動存檔，另外保留月初和年初各一份，以及 5 個手動欄位。可以匯出、匯入。","- 1.0 的存檔會自動升級。存檔損壞時不會影響目前的遊戲，並提示改讀其他自動存檔。","- **分享碼**：公司名片、每週成績、模組都能變成一段文字給朋友。收到名片後可以參訪、比較，並一年合作一次。分享碼不含個人資料。","- **模組**：在遊戲裡的編輯器修改範本（JSON 文字）就能新增內容，儲存前會檢查格式與數值。模組只有資料，不會執行程式；使用模組的成績會分開排行。","- **文字包**：可以匯出名稱與說明，改寫後再貼回來。","");
 w("## 19. 已知限制","","- 沒有伺服器，所以沒有線上排行榜、雲端存檔、帳號或即時多人。","- 排行和分享碼的檢查只能擋住不小心改到，擋不住刻意作弊。","- 朋友的公司可以用名片變成商戰對手，但那是名片當時的數值，不是跟真人即時對打。","- 商戰勝率只用電腦玩家測過。玩得好的電腦玩家大約第 5～6 年可以登上世界王座，亂玩的會停在中段。","- 12 種新公司後期賺得比軟體設計少很多：電腦玩家第 3 年的估值大約是軟體公司的一成到九成，第 5 年剩 3%～22%，最低的是企業顧問。","- 網紅公司起步最難：電腦玩家玩兩年，大約一成的局會倒閉。","- 內建文字只有繁體中文。文字包能改名稱與說明，但不包含事件內文和按鈕。","- 數值用電腦玩家模擬調整過，還沒有真人長時間試玩。","- 模擬的電腦玩家在第 5～6 年可以到「全球集團」或「產業領袖」。「傳奇企業」要經營滿 10 年並蓋好公司博物館。模擬大多停在「產業領袖」；七項條件已分開確認都達得到，但還沒有完整走過一次。","");
 w("## 20. 檔案與工具","");
-T(["檔案","內容"],[["`js/data.js`、`js/data2.js`","數值與資料表（1.0、2.0）"],["`js/core.js`、`js/events.js`","基本規則與事件"],["`js/sys-core.js`","舊存檔升級、員工、組織、產品、研究、專利、樓層"],["`js/sys-world.js`","景氣、市場、據點、投資人、股市、併購、對手、供應鏈"],["`js/sys-story.js`","角色、故事、成就、結局、劇本、模組、分享碼"],["`js/data-war.js`、`js/sys-war.js`","商戰資料表、商戰規則"],["`js/sys-layout.js`、`js/ui-layout.js`","房間佈局、電梯、開幕、倉庫"],["`js/build-core.js`、`js/sys-space.js`","牆、房間偵測、走路；土地、租金維護、座位、舊存檔轉換"],["`js/data-furn.js`、`js/sys-furn.js`","家具、地板、房間需求表；房間效果、採光、辦公室分數"],["`js/sys-stairs.js`、`js/sys-grow.js`","樓梯和電梯；擴建的公司史、財務分類、成就"],["`js/ui-build.js`、`js/ui-furn.js`、`js/ui-tutor.js`、`css/build-mode.css`","建造模式、家具清單、新手教學"],["`js/pixel-build.js`、`js/pixel-space.js`、`js/pixel-furn.js`、`js/pixel-yard.js`","牆、地板、家具和戶外的畫面"],["`js/sys-campus.js`、`js/ui-campus.js`、`js/pixel-campus.js`、`css/campus.css`","公司園區的規則、地圖與面板、大樓的圖"],["`js/ui-war.js`、`css/war.css`","商戰分頁、版圖地圖與戰況畫面"],["`js/data-saga.js`、`js/sys-saga.js`、`js/ui-saga.js`","行業故事：13 條故事的文字；規則、結局的好處、存檔；畫面"],["`js/data-snd.js`、`js/sound.js`","音效資料；什麼時候播、環境音"],["`js/save.js`、`js/audio.js`、`js/main.js`","存檔、聲音、主迴圈"],["`js/ui.js`、`js/ui-plus.js`","主要介面與各分頁"],["`js/ui-world.js`、`js/ui-more.js`","世界地圖；公司史、開局、設定、搜尋、分享"],["`js/office.js`、`js/pixel*.js`","地圖操作與像素畫面"],["`css/plus.css`","2.0 新介面的樣式"],["`js/data-biz.js`","公司種類、事業案子、專用房間和家具的資料"],["`js/sys-biz.js`","事業線共用的規則：開線、經驗、負責人、待辦、組合技"],["`js/sys-works.js`、`js/sys-talent.js`、`js/sys-aico.js`","建造、網紅、AI"],["`js/sys-ops.js`、`js/sys-arts.js`","活動、餐飲、電商、教育、旅宿；顧問、影視、資安、電競"],["`js/data-job.js`、`js/sys-job.js`、`js/ui-job.js`","接案玩法：比稿、需求變更、急件、沒說出口的需求、連載客戶的文字、規則、畫面"],["`js/ui-biz.js`、`js/pixel-biz.js`、`css/biz.css`","「專案 → 事業」的畫面、開局的公司種類、專用房間和家具的圖"]]);
+T(["檔案","內容"],[["`js/data.js`、`js/data2.js`","數值與資料表（1.0、2.0）"],["`js/core.js`、`js/events.js`","基本規則與事件"],["`js/sys-core.js`","舊存檔升級、員工、組織、產品、研究、專利、樓層"],["`js/sys-world.js`","景氣、市場、據點、投資人、股市、併購、對手、供應鏈"],["`js/sys-story.js`","角色、故事、成就、結局、劇本、模組、分享碼"],["`js/data-war.js`、`js/sys-war.js`","商戰資料表、商戰規則"],["`js/sys-layout.js`、`js/ui-layout.js`","房間佈局、電梯、開幕、倉庫"],["`js/build-core.js`、`js/sys-space.js`","牆、房間偵測、走路；土地、租金維護、座位、舊存檔轉換"],["`js/data-furn.js`、`js/sys-furn.js`","家具、地板、房間需求表；房間效果、採光、辦公室分數"],["`js/sys-stairs.js`、`js/sys-grow.js`","樓梯和電梯；擴建的公司史、財務分類、成就"],["`js/ui-build.js`、`js/ui-furn.js`、`js/ui-tutor.js`、`css/build-mode.css`","建造模式、家具清單、新手教學"],["`js/pixel-build.js`、`js/pixel-space.js`、`js/pixel-furn.js`、`js/pixel-yard.js`","牆、地板、家具和戶外的畫面"],["`js/sys-campus.js`、`js/ui-campus.js`、`js/pixel-campus.js`、`css/campus.css`","公司園區的規則、地圖與面板、大樓的圖"],["`js/ui-war.js`、`css/war.css`","商戰分頁、版圖地圖與戰況畫面"],["`js/data-saga.js`、`js/sys-saga.js`、`js/ui-saga.js`","行業故事：13 條故事的文字；規則、結局的好處、存檔；畫面"],["`js/data-snd.js`、`js/sound.js`","音效資料；什麼時候播、環境音"],["`js/save.js`、`js/audio.js`、`js/main.js`","存檔、聲音、主迴圈"],["`js/ui.js`、`js/ui-plus.js`","主要介面與各分頁"],["`js/ui-world.js`、`js/ui-more.js`","世界地圖；公司史、開局、設定、搜尋、分享"],["`js/office.js`、`js/pixel*.js`","地圖操作與像素畫面"],["`css/plus.css`","2.0 新介面的樣式"],["`js/data-biz.js`","公司種類、事業案子、專用房間和家具的資料"],["`js/sys-biz.js`","事業線共用的規則：開線、經驗、負責人、待辦、組合技"],["`js/sys-works.js`、`js/sys-talent.js`、`js/sys-aico.js`","建造、網紅、AI"],["`js/sys-ops.js`、`js/sys-arts.js`","活動、餐飲、電商、教育、旅宿；顧問、影視、資安、電競"],["`js/data-job.js`、`js/sys-job.js`、`js/ui-job.js`","接案玩法：比稿、需求變更、急件、沒說出口的需求、連載客戶的文字、規則、畫面"],["`js/sys-kit.js`、`js/ui-kit.js`","大更新共用的底：事件卡、效果、紀念品、存檔"],["`js/data-xmas.js`、`js/sys-xmas.js`、`js/ui-xmas.js`、`js/pixel-xmas.js`、`css/xmas.css`","聖誕節"],["`js/data-ipo.js`、`js/sys-ipo.js`、`js/ui-ipo.js`","上市、股票、董事會、經營權"],["`js/data-pol.js`、`js/sys-pol.js`、`js/ui-pol.js`","政策和抗議"],["`js/data-rival.js`、`js/sys-rival.js`、`js/ui-rival.js`","行業對手"],["`js/data-dis.js`、`js/sys-dis.js`、`js/ui-dis.js`","天災"],["`js/data-long.js`、`js/sys-long.js`、`js/ui-long.js`","年度主題、大時代、後期的事、王朝、新劇本和結局"],["`js/pixel-big.js`","抗議、天災和紀念品的圖"],["`js/ui-biz.js`、`js/pixel-biz.js`、`css/biz.css`","「專案 → 事業」的畫面、開局的公司種類、專用房間和家具的圖"]]);
 w("| 工具 | 用法 |","|---|---|","| 規則測試 | `node tools/test.js`（可加組別，例如 `node tools/test.js save`） |","| 建造測試 | `node tools/test-build.js` |","| 平衡模擬 | `node tools/sim.js 局數 年數 難度 背景 策略`，策略有 "+vm.runInContext(fs.readFileSync(path.join(__dirname,"bot.js"),"utf8")+';Object.keys(STRATS).join("、")',c)+" |","| 各種公司的平衡模擬 | `node tools/simbiz.js 局數 年數 公司種類 難度` |","| 更新這份文件 | `node tools/doc.js` |","");
 /* ---------- 接案玩法 ---------- */
 function JOBDOC(){
@@ -148,6 +149,27 @@ function SAGADOC(){
     "- 結局的好處一直有效，要那條事業線還開著。有些結局，故事裡的人會來應徵。",
     "- 進度在「專案 → 事業」和「公司史 → 角色」，隨時可以回顧。收掉事業線，故事停在原地，重新開會接下去。","");
   T(["公司","故事","主角","三種結局","結局的好處"],K(S).map(function(k){var E=S[k].ends;return [v("sagaName")(k),S[k].name,S[k].who+"（"+S[k].role+"）",[E.a,E.b,E.c].map(function(e){return e.t;}).join("／"),[E.a,E.b,E.c].map(PK).join("／")];}));
+}
+/* ---------- 聖誕超級大更新：聖誕節、上市、政策、抗議、對手、天災、上市後的十年 ---------- */
+function BIGDOC(){
+  function bz(l){return l.map(function(k){return k==="soft"?"軟體設計":v("BIZ")[k].name;}).join("、");}
+  w("## 17-2. 聖誕超級大更新","","### 聖誕節","","每年 12 月。左邊「總覽」會多出聖誕的分頁。","","- **聖誕月曆**：24 格，每天可以打開一格。","- **聖誕市集**："+v("XSTALL_KEYS.length")+" 種攤位，自己訂價和派人。","- **聖誕派對**："+K(v("XTHEMES")).length+" 種主題、"+K(v("XPROGS")).length+" 種節目。","- **交換禮物**："+v("XGIFT.length")+" 種禮物，送錯會有點尷尬。","- **限定案子**：13 種公司各一件。","- **神秘客戶 N.P. 物流**：每年一封信，一共 5 封。","- **平安夜小故事**：13 種公司各一篇。","- **雪球大戰**：跟對手打雪球，猜對方的動作。","");
+  w("### 上市","","成為大型企業以後，可以選要不要上市。要上市得走 6 步：選承銷商、查帳、說明書、路演、定價、敲鐘。不上市也能一直玩下去。畫面在「財務 → 股市」。","");
+  T(["承銷商","特色"],v("IPO_UWK").map(function(k){var x=v("IPO_UW")[k];return [x.n,x.t];}));
+  w("- **敲鐘的人**："+K(v("IPO_BELL")).map(function(k){return v("IPO_BELL")[k].n;}).join("、")+"，每一種的好處不同。","- **股價**：看公司實力、心情和每季財測。做到說過的話會漲，說太滿會跌。","- **董事會**："+v("DIR_KEYS.length")+" 位候選人選 5 位。大量資遣、賣子公司、大型收購和下市要他們投票。","- **股東大會**：每年 3 月，"+v("PROP_KEYS.length")+" 種提案、"+v("GIFTS.length")+" 種紀念品。","- **股市事件**："+v("SEV_KEYS.length")+" 種。","- **買別家的股票**：買到 5% 要公開，20% 有一席董事，51% 變成子公司。","- **經營權大戰**：你的股份太少、股東又不滿意的時候，會有人來搶公司。一共 6 週，輸了還可以搶回來。","- **下市**：可以自己買回全部股份。股價一直太低，也會被交易所下市。","");
+  w("### 公司政策","","「組織 → 政策」，10 項，每項三種做法。改了以後要一段時間才會生效。","");
+  T(["政策","做法一","做法二","做法三"],v("POL_KEYS").map(function(k){var x=v("POL")[k];return [x.n].concat(x.o.map(function(a){return a[0]+(a[1]?"（"+a[1]+"）":"");}));}));
+  w("### 抗議","","六種人會看你的政策："+v("POLG_KEYS").map(function(k){return v("POLG")[k].name;}).join("、")+"。對他們好就不會有抗議；一直忽略，會從連署走到上街和罷工。可以談判、送熱茶、改政策。一共 "+v("PROT.length")+" 種。","");
+  T(["抗議","誰","哪種公司"],v("PROT").map(function(q){return [q.t,v("POLG")[q.g].name,q.biz?bz([].concat(q.biz)):"全部"];}));
+  w("### 競爭對手","","除了原本的 5 家主要對手，市場上還會有很多行業對手，最多 45 家。它們會開業、長大、上市、合併、倒閉，也會記得你對它們做過的事。畫面在「市場 → 對手」。","","- **對手會做的事**："+v("RACT_KEYS.length")+" 種。","");
+  w("### 天災","","大約五年一次，只影響某些行業。每次有三個決定：先顧人、先顧錢、先顧信用。損失有上限，不會因為天災倒閉。「市場 → 風險」可以做準備，也可以整個關掉。","");
+  T(["天災","受影響","反而變忙","幾天前知道"],v("DIS_KEYS").map(function(k){var x=v("DIS")[k];return [x.n,bz(x.hit),bz(x.good),x.warn||"沒有預警"];}));
+  T(["平常的準備","效果"],v("DPREP_KEYS").map(function(k){var x=v("DPREP")[k];return [x.n,x.t];}));
+  w("### 上市後的十年","","上市集團以後（不上市就是大型集團），每年 1 月抽 3 個主題讓你選 1 個。做到有永久的好處，沒做到不會扣分。進度在「目標」。","");
+  T(["年度主題","目標","做到之後"],v("YTH_KEYS").map(function(k){var x=v("YTH")[k];return [x.n,x.g,x.r];}));
+  w("**大時代**：每一局會遇到 4 個，每個大約兩年，有開頭、轉折和結果。","");T(["大時代","三種開頭"],v("CHAP_KEYS").map(function(k){var x=v("CHAP")[k];return [x.n,x.a[2].map(function(c){return c[0];}).join("／")];}));
+  w("**後期的事**：第 4 年以後，一共 "+v("LATE.length")+" 件，每件兩種選擇。","");var lg={};v("LATE").forEach(function(e){(lg[e[1]]=lg[e[1]]||[]).push(e[2]);});T(["種類","事件"],K(lg).map(function(k){return [k,lg[k].join("、")];}));
+  w("**王朝模式**：成為傳奇企業以後，每年可以多加一條規則，最多 10 級。","");T(["等級","規則"],v("DYN").map(function(d,i){return [i+1,d[0]];}));
 }
 /* ---------- 公司種類與事業線 ---------- */
 function BIZDOC(){

@@ -1,0 +1,40 @@
+/* ================= 大更新共用、聖誕節 ================= */
+.kt-text{white-space:pre-line} .kt-ic{float:right;margin:0 0 4px 10px}
+.kt-dot{display:inline-block;width:9px;height:9px;background:#d94f45;box-shadow:0 0 0 2px #fff6e2;margin-left:5px;vertical-align:1px}
+.kt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:6px 0 10px}
+.kt-grid button{min-height:48px;padding:6px 4px;border:0;background:#fffaf0;color:var(--ui-ink,#3b2417);box-shadow:inset 0 0 0 2px var(--ui-edge,#3b2417),inset 0 -5px 0 0 #ecdcb8;font:700 14px/1.35 inherit;font-family:inherit;text-align:center;cursor:pointer;touch-action:manipulation}
+.kt-grid button:hover{background:#fdf0d2} .kt-grid button.on{background:#f8da8a;box-shadow:inset 0 0 0 2px #3b2417,inset 0 -5px 0 0 #e0b04a}
+.kt-grid button b{display:block} .kt-grid button small{display:block;font-weight:500;font-size:12px;line-height:1.4;color:var(--ui-sub,#6b4a2e)}
+.kt-grid button:focus-visible{outline:3px solid #2f6fb0;outline-offset:1px} .kt-grid canvas{image-rendering:pixelated;display:block;margin:0 auto 4px}
+.kt-tabs{margin-bottom:8px}
+/* 地圖左下角的聖誕圖示：在「建造」上面 */
+.xmbtn{position:absolute;left:12px;bottom:116px;z-index:15;width:52px;height:56px;padding:0;border:2px solid #3b2417;background:#dcebf7;box-shadow:inset 0 -4px 0 0 #a9d0ec,3px 3px 0 0 rgba(47,30,20,.35);cursor:pointer;touch-action:manipulation}
+.xmbtn:hover{background:#eef6fc} .xmbtn:active{transform:translateY(1px)} .xmbtn:focus-visible{outline:3px solid #2f6fb0;outline-offset:1px}
+.xmbtn .pic{display:block;height:46px;overflow:hidden} .xmbtn canvas{height:46px;width:auto;image-rendering:pixelated;margin-top:1px} .xmbtn .kt-dot{position:absolute;right:-4px;top:-4px;width:12px;height:12px;margin:0}
+body.building .xmbtn,body.photo .xmbtn{display:none!important}
+/* 月曆 */
+.xm-cal{grid-template-columns:repeat(6,1fr)} .xm-cal button{min-height:74px;padding:4px 2px 8px;font-size:12.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.xm-cal .xm-num{font:900 22px/1 inherit;font-family:inherit} .xm-cal .can{background:#d94f45;color:#fff6e2;box-shadow:inset 0 0 0 2px #3b2417,inset 0 -5px 0 0 #9a2f33} .xm-cal .can:hover{background:#e56559} .xm-cal .lock{background:#e6e9ef;color:#626b80;cursor:default;box-shadow:inset 0 0 0 2px #8c92a6}
+.xm-cal .open{background:#eef7ea;cursor:default;box-shadow:inset 0 0 0 2px #3b2417} .xm-open{background:#fffaf0;box-shadow:inset 0 0 0 2px var(--ui-edge,#3b2417);padding:10px 12px;margin-bottom:10px}
+.xm-3{grid-template-columns:repeat(3,1fr)} .xm-2{grid-template-columns:repeat(2,1fr)} .xm-stalls{grid-template-columns:repeat(4,1fr)} .xm-gifts{grid-template-columns:repeat(8,1fr)} .xm-gifts canvas,.xm-gic canvas{width:27px;height:30px;image-rendering:pixelated}
+.xm-st{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:2px dotted #d9c49a} .xm-st canvas{image-rendering:pixelated;flex:none} .xm-st>div{flex:1;min-width:0} .xm-st b,.xm-st small{display:block} .xm-set{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center} .xm-set span{width:8px} .px-ui .sheet .xm-set .btn{margin:0;width:auto;min-width:52px}
+.xm-gic{flex:none;width:32px}
+/* 標題 */
+.xm-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0} .xm-snow i{position:absolute;top:-12px;width:var(--s);height:var(--s);background:#fff;animation:xmfall linear infinite} #menuOverlay .sheet{position:relative;z-index:1}
+@keyframes xmfall{to{transform:translate(26px,105vh)}}
+.xm-lights{display:flex;justify-content:space-between;border-top:2px solid #4b3a2c;margin:2px 4px 6px;padding:0 4px} .xm-lights i{width:8px;height:11px;margin-top:-1px;background:#d94f45;box-shadow:inset 0 0 0 1px #3b2417;animation:xmblink 1.8s steps(2) infinite} .xm-lights .c1{background:#f0b840;animation-delay:-.45s} .xm-lights .c2{background:#5fae4d;animation-delay:-.9s} .xm-lights .c3{background:#5b9fd8;animation-delay:-1.35s}
+@keyframes xmblink{50%{filter:brightness(1.35) saturate(1.1)}}
+.title-logo .xm-tag{display:inline-block;margin:6px 0 0;padding:2px 10px;background:#9a2f33;color:#fff6e2;font-weight:700;font-size:14px}
+body.calm .xm-snow,body.calm .xm-lights i{animation:none} body.calm .xm-snow{display:none} @media (prefers-reduced-motion:reduce){.xm-snow{display:none} .xm-lights i{animation:none}}
+@media (max-width:760px){
+  .xmbtn{left:8px;bottom:100px;width:46px;height:50px} .xmbtn .pic,.xmbtn canvas{height:40px}
+  .xm-cal{grid-template-columns:repeat(4,1fr)} .xm-cal button{min-height:62px} .xm-3{grid-template-columns:repeat(2,1fr)} .xm-stalls{grid-template-columns:repeat(2,1fr)} .xm-gifts{grid-template-columns:repeat(4,1fr)}
+}
+/* ================= 上市和股票 ================= */
+.ip-steps{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px} .ip-steps span{flex:1 1 60px;text-align:center;padding:6px 4px;font-size:13px;font-weight:700;background:#ecdcb8;color:#6b4a2e} .ip-steps .on{background:#f8da8a;color:#3b2417;box-shadow:inset 0 0 0 2px #3b2417} .ip-steps .ok{background:#cfe6c6;color:#2c5a2f}
+.ip-2{grid-template-columns:repeat(2,1fr)} .ip-2 button{text-align:left;padding:8px 8px 11px}
+.ip-bar{display:flex;height:22px;box-shadow:inset 0 0 0 2px #3b2417;padding:2px;margin:4px 0 10px} .ip-bar i{display:block;height:100%} .ip-dot{flex:none;width:14px;height:14px;margin-top:4px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.ip-w{white-space:nowrap}
+@media (max-width:760px){.ip-2{grid-template-columns:1fr}}
+/* ================= 政策 ================= */
+.pl-3{grid-template-columns:repeat(3,1fr)} .pl-3 button{padding:6px 5px 10px}

@@ -33,7 +33,7 @@ group("job",function(){                  // 接案型真的靠接案吃飯
   var early=[];for(var st=0;st<STN();st++){run('var c=DRAW('+st+',[],250);');early=early.concat(run('Object.keys(c).filter(function(k){var T=TP(k);return !T||T.stage>'+st+'||T.res;}).map(function(k){return "階級'+st+' "+k;})'));}
   function STN(){return run('STAGES.length');}
   t("還沒開放的案子不會出現，每種規模也都抽得到案子",early.length===0,early.join());
-  t("階級和研究都到了，19 種案子全部抽得到",run('var ca=DRAW(5,RES_KEYS,500);CONTRACT_TYPES.filter(function(x){return !x.biz&&!ca[x.id];}).map(function(x){return x.name;}).join()')==="",run('CONTRACT_TYPES.filter(function(x){return !x.biz&&!ca[x.id];}).map(function(x){return x.name;}).join()'));
+  t("階級和研究都到了，19 種案子全部抽得到",run('var ca=DRAW(5,RES_KEYS,500);CONTRACT_TYPES.filter(function(x){return !x.biz&&!x.xm&&!ca[x.id];}).map(function(x){return x.name;}).join()')==="",run('CONTRACT_TYPES.filter(function(x){return !x.biz&&!x.xm&&!ca[x.id];}).map(function(x){return x.name;}).join()'));
   // 每一種案子的品質都要跟著做的人走
   run('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:13});function QL(T,sk){var need={},q;Object.keys(T.need).forEach(function(k){need[k]=100*T.need[k];});var p={id:1,kind:"contract",name:T.name,client:"x",size:0,tpl:T.id,need:need,prog:{},qs:0,qn:0,phase:"dev"};G.projects=[p];Object.keys(need).forEach(function(k){var s=newStaff(ROLE_KEYS.filter(function(r){return ROLES[r].out===k&&!ROLES[r].support;})[0],sk);s.skill=sk;s.fat=0;s.mor=80;s.traits=[];s.sk={};feedProjects(k,need[k],s);});q=projQuality(p);G.projects=[];return q;}');
   t("每種案子都是能力高的人做得比較好",run('CONTRACT_TYPES.filter(function(T){return !(QL(T,80)>QL(T,40)+30);}).map(function(T){return T.name;}).join()')==="",run('CONTRACT_TYPES.filter(function(T){return !(QL(T,80)>QL(T,40)+30);}).map(function(T){return T.name+Math.round(QL(T,80));}).join()'));
@@ -448,6 +448,8 @@ group("grow",function(){
 require("./test-biz.js")(group,t,run);
 require("./test-job.js")(group,t,run);
 require("./test-snd.js")(group,t);
+require("./test-xmas.js")(group,t,run);
+require("./test-big.js")(group,t,run);
 require("./test-saga.js")(group,t,run);
 group("perf",function(){
   run('runBot({strat:"care",style:"design",diff:"normal",seed:314187,years:4})');var a=Date.now();run('for(var i=0;i<56;i++){var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();}');var ms=(Date.now()-a)/56;t("後期每天計算少於 25 毫秒",ms<25,ms.toFixed(1)+" ms，員工 "+run('G.staff.length'));

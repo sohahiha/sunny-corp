@@ -1,7 +1,7 @@
 "use strict";
 /* ================= 音效與配樂（WebAudio 即時合成） ================= */
 var SET_KEY="sunnycorp-settings";
-var SETTINGS={music:.4,sfx:.7,amb:.5,font:1,cb:false,calm:false,low:false,cues:false,tuto:true,hc:false};   // amb：辦公室環境音；font：字級倍率；cb：色盲友善；calm：減少動畫；low：低效能；cues：音效文字提示
+var SETTINGS={music:.4,sfx:.7,amb:.5,font:1,cb:false,calm:false,low:false,cues:false,tuto:true,hc:false,xmas:"date"};   // amb：辦公室環境音；font：字級倍率；cb：色盲友善；calm：減少動畫；low：低效能；cues：音效文字提示；xmas：聖誕裝飾 date 跟日期／on 一直開／off 關掉
 (function(){
   try{var s=JSON.parse(localStorage.getItem(SET_KEY)||"{}");
     Object.keys(SETTINGS).forEach(function(k){if(typeof s[k]===typeof SETTINGS[k])SETTINGS[k]=s[k];});}catch(e){}
@@ -87,8 +87,20 @@ function musicMood(){
   if(G.war&&G.war.cur)return "war";
   return G.dow>=5||G.clock<480||G.clock>1140?"night":"day";
 }
+/* 十二月換成冬天的曲子：白天一首、晚上和假日一首；標題畫面跟著聖誕裝飾 */
+function musicWinter(mood){
+  if(typeof WSONG==="undefined"||SETTINGS.xmas==="off"||mood==="tense"||mood==="war")return null;
+  if(G&&G.started)return G.month===12?WSONG[mood==="night"?1:0]:null;return typeof xmSeason==="function"&&xmSeason()?WSONG[1]:null;
+}
+function songStep(W){
+  var L=W.m.length,i=musicStep%L,bar=Math.floor(i/W.n),s=i%W.n,ch=W.c[bar%W.c.length],m=W.m[i],t=musicNext,b=W.beat;
+  if(s===0)ch.forEach(function(q){tone(midiHz(q),t,b*W.n*1.02,"sine",.042,musicGain);});if(s===0)tone(midiHz(ch[0]-12),t,b*3,"triangle",.045,musicGain);
+  if(s%2===0&&s)tone(midiHz(ch[(s/2)%3]+12),t,b*1.4,"triangle",.018,musicGain);
+  if(m){tone(midiHz(m),t,b*3.2,"sine",.04,musicGain);tone(midiHz(m)*2.76,t,b*1.1,"sine",.008,musicGain);}
+  if(s%(W.n===6?6:4)===0)tone(2960,t,.05,"sine",.007,musicGain);musicNext+=b;musicStep++;
+}
 function scheduleMusic(){
-  if(!musicOn||!AC||AC.state!=="running")return;
+  if(!musicOn||!AC||AC.state!=="running")return;var W0=musicWinter(musicMood());if(W0){while(musicNext<AC.currentTime+1)songStep(W0);return;}
   var beat=.36;
   while(musicNext<AC.currentTime+1){
     var mood=musicMood(),st=G&&G.started?G.stage:0,era=G&&G.era?G.era.i:0,bar=Math.floor(musicStep/8)%4,ch=(mood==="tense"?CHORDS_M:CHORDS)[bar],s=musicStep%8;

@@ -5,7 +5,8 @@
 
 Object.keys(SND_JOB).forEach(function(k){SFX[k]=SND_JOB[k];});
 Object.keys(SND_CO).forEach(function(k){SFX["co_"+k]=SND_CO[k].s;SFX["do_"+k]=SND_CO[k].h;});
-Object.assign(CUE,SND_JOB_CUE);
+Object.keys(SND_BIG).forEach(function(k){SFX[k]=SND_BIG[k];});
+Object.assign(CUE,SND_JOB_CUE,SND_BIG_CUE);
 Object.keys(SND_CO).forEach(function(k){var n=BIZ[k]?BIZ[k].name:"軟體設計";CUE["co_"+k]="♪ "+n;CUE["do_"+k]="♪ "+n+"有事";});
 
 /* ---------- 排隊：好幾件事一起發生時，一個一個播 ----------
@@ -120,17 +121,25 @@ function ambOffice(doors,near,low){
   var f=curFloor(),work=[],walk=[],talk=[],t=AC.currentTime;
   OFF.people.forEach(function(p){
     if(p.f!==f||p.hidden||p.core)return;var o=ambAt(p.x,p.y,near);if(!o)return;
-    if(p.moving)walk.push(o);else if(p.bubble==="talk")talk.push(o);else if(p.kind==="staff"&&p.state==="work"&&p.sit)work.push(o);
+    if(p.moving){o.snow=ambSnow(p,f);walk.push(o);}else if(p.bubble==="talk")talk.push(o);else if(p.kind==="staff"&&p.state==="work"&&p.sit)work.push(o);
   });
   function any(l){return l[Math.floor(Math.random()*l.length)];}
   if(work.length){
     if(ambHit(Math.min(3.4,work.length*.34)*low))ambTyping(any(work));
     if(ambHit(Math.min(.9,work.length*.09)*low))ambPlay(SND_AMB.mouse,any(work));
   }
-  if(walk.length&&ambHit(Math.min(6,1+walk.length*1.4)*low))ambPlay(SND_AMB.step,any(walk));
+  if(walk.length&&ambHit(Math.min(6,1+walk.length*1.4)*low)){var wk=any(walk);ambPlay(SND_AMB[wk.snow?"snow":"step"],wk);}
+  ambWinter(near,low);
   if(talk.length&&ambHit(Math.min(1.3,talk.length*.3)*low))ambTalk(any(talk));
   var d=doors[0];if(d&&t>AMB.gap){AMB.gap=t+1.4;var o=d.k==="lift"?{pan:0,v:near}:ambAt(d.x,d.y,near);ambPlay(SND_AMB[d.k],o);}
   if(work.length&&t>AMB.biz){if(AMB.biz)ambCo(near);AMB.biz=t+5+Math.random()*6;}                                 // 這一行才有的聲音
+}
+/* 冬天：踩在雪地上、壁爐、門口的市集 */
+function ambSnow(p,f){if(f!==1||typeof xmSnow!=="function"||!xmSnow())return false;var c=Math.floor(p.y/TS)*BD.W+Math.floor(p.x/TS);return Math.floor(p.y/TS)<BD.STREET&&!SP.fl[1].D.id[c];}
+function ambWinter(near,low){
+  if(typeof xmSnow!=="function"||!G.xm||!SP.fl)return;var f=curFloor(),F=SP.fl[f];if(!F||!F.B)return;
+  if(ambHit(.5*low)){var l=F.B.items.filter(function(i){return i.t==="x_fire";}),i=l[Math.floor(Math.random()*l.length)],o=i&&ambAt(i.x*TS+32,i.y*TS+24,near);if(o)ambPlay(SND_AMB.fire,o);}
+  if(f===1&&G.month===12&&G.xm.mk&&!G.xm.mk.end&&G.clock>600&&G.clock<1200&&ambHit(.35*low)){var c=ambAt(620,990,.8);if(c)ambPlay(SND_AMB.crowd,c);}
 }
 /* 有好幾種事業時輪流，主業比較常 */
 function ambCo(near){

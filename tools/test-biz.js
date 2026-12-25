@@ -20,7 +20,7 @@ module.exports=function(group,t,run){
     KEYS.forEach(function(k){
       run('NB("'+k+'",6);RES_KEYS.forEach(function(x){G.research.done[x]=1;});function GET(lv){LVL("'+k+'",lv);var c={};for(var i=0;i<900;i++){G.offers=[];addOffer(i%5);var o=G.offers[0];if(o&&o.biz)c[o.tpl]=1;}return c;}var c1=GET(1),c5=GET(5);');
       t(k+" 1 級不會來高級案",run('Object.keys(c1).every(function(x){return (TPL[x].lv||1)<=1;})'),run('Object.keys(c1).join()'));
-      t(k+" 5 級全部案子都抽得到",run('CONTRACT_TYPES.filter(function(x){return x.biz==="'+k+'"&&!c5[x.id];}).map(function(x){return x.name;}).join()')==="",run('CONTRACT_TYPES.filter(function(x){return x.biz==="'+k+'"&&!c5[x.id];}).map(function(x){return x.name;}).join()'));
+      t(k+" 5 級全部案子都抽得到",run('CONTRACT_TYPES.filter(function(x){return x.biz==="'+k+'"&&!x.xm&&!c5[x.id];}).map(function(x){return x.name;}).join()')==="",run('CONTRACT_TYPES.filter(function(x){return x.biz==="'+k+'"&&!x.xm&&!c5[x.id];}).map(function(x){return x.name;}).join()'));
     });
     // 加開、收掉、換主業、專精
     run('NB("build",0);');t("階級不夠不能加開第二條線",run('lineBlock("talent")!==""'),run('lineBlock("talent")'));
@@ -128,12 +128,13 @@ module.exports=function(group,t,run){
     ['{"lines":5}','[]','"x"','{"lines":{"nope":{}},"main":"nope"}','{"lines":{"build":7},"todo":[1,{"kind":"zzz"}]}'].forEach(function(b){run('var o=JSON.parse(serialize());o.biz='+b+';var er="";try{applySave(o);DAYS(3);}catch(x){er=x.stack;}');t("事業資料整塊壞掉 "+b.slice(0,24),!run('er'),run('er'));});
   });
 
-  group("bizsim",function(){                  // 每種公司真的玩一年半
-    KEYS.forEach(function(k){
+  group("bizsim",function(){                  // 每種公司真的玩一年半。SHARD=0/3 只跑其中三分之一，可以同時開三個
+    var SH=(process.env.SHARD||"0/1").split("/"),KL=KEYS.filter(function(k,i){return i%SH[1]===+SH[0];});
+    KL.forEach(function(k){
       run('BOTERR.length=0;runBot({strat:"adv",style:"tech",diff:"normal",seed:616,years:1.5,co:"'+k+'"});');var n=run('scan(G,"G",0,[]).join()');
       t(k+" 一年半後數字都正常",!n,n);t(k+" 沒有倒閉，事業有升級",run('!G.over&&bizL("'+k+'").lv>=2'),run('G.over+" "+bizL("'+k+'").lv'));t(k+" 蓋房間沒有失敗",!run('BOTERR.join()'),run('BOTERR.slice(0,2).join()'));
     });
-    KEYS.forEach(function(k){var A=[0,1].map(function(){run('runBot({strat:"adv",style:"tech",diff:"normal",seed:88,years:.35,co:"'+k+'"})');return run('serialize()');});t(k+" 同種子同操作結果相同",A[0]===A[1]);});
-    run('runBot({strat:"adv",style:"tech",diff:"normal",seed:12,years:.6,co:"build"});G.stage=6;G.money=1e8;memoClear();["talent","aico","food","edu"].forEach(function(k){openLine(k);});for(var i=0;i<250;i++){botDay();var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();}');t("一家公司同時經營五條線",run('bizKeys().length===5')&&!run('scan(G,"G",0,[]).join()'),run('bizKeys().join()+scan(G,"G",0,[]).join()'));
+    KL.forEach(function(k){var A=[0,1].map(function(){run('runBot({strat:"adv",style:"tech",diff:"normal",seed:88,years:.35,co:"'+k+'"})');return run('serialize()');});t(k+" 同種子同操作結果相同",A[0]===A[1]);});
+    if(SH[0]==="0"){run('runBot({strat:"adv",style:"tech",diff:"normal",seed:12,years:.6,co:"build"});G.stage=6;G.money=1e8;memoClear();["talent","aico","food","edu"].forEach(function(k){openLine(k);});for(var i=0;i<250;i++){botDay();var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();}');t("一家公司同時經營五條線",run('bizKeys().length===5')&&!run('scan(G,"G",0,[]).join()'),run('bizKeys().join()+scan(G,"G",0,[]).join()'));}
   });
 };

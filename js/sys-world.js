@@ -20,7 +20,7 @@ function tickGev(){
   var g=G.gev;
   if(!g){
     if(--G.gevNext>0||G.stage<1)return;
-    var ids=GEV_KEYS.filter(function(k){return G.day-((G.mood["g_"+k])||-9999)>1300&&(k!=="chip"||liveProducts().some(function(p){return CATS[p.cat].hw;}))&&(k!=="tradewar"||countryCount()>0);});if(!ids.length){G.gevNext=120;return;}
+    var ids=GEV_KEYS.filter(function(k){return k!=="quake"&&!(G.dis&&G.dis.cur)&&G.day-((G.mood["g_"+k])||-9999)>1300&&(k!=="chip"||liveProducts().some(function(p){return CATS[p.cat].hw;}))&&(k!=="tradewar"||countryCount()>0);});if(!ids.length){G.gevNext=120;return;}
     var id=pick(ids),D=GEV[id];G.mood["g_"+id]=G.day;g=G.gev={id:id,st:"warn",left:D.warn,mit:null,c:D.region?pick(worldList().concat(["tw"])):null};
     if(D.warn){newsPush("全球快訊：可能發生「"+D.name+"」，"+D.desc);HOOK.log("全球快訊：約 "+Math.round(D.warn/7)+" 週後可能發生「"+D.name+"」","warn");}
   }
@@ -73,8 +73,9 @@ function monthRegs(){
   var risk=REG_KEYS.filter(function(k){var r=regOf(k);return r.lv>0&&r.comp<70&&chance(r.lv*.028*(1-r.comp/100)*regHot(k)*(modeOf().reg||1));});
   if(risk.length)G.queue.push({type:"event",ev:regEvent(pick(risk))});
 }
+function fineMult(){return 1;}
 function regEvent(k){
-  var R=REGS[k],fine=Math.max(4000,Math.round((lastIncome()||0)*R.fine*regOf(k).lv/1000)*1000);
+  var R=REGS[k],fine=Math.round(Math.max(4000,Math.round((lastIncome()||0)*R.fine*regOf(k).lv/1000)*1000)*fineMult());
   return {title:"主管機關來函："+R.name,text:"檢查人員認為公司在「"+R.name+"」方面沒有做到規定，"+R.desc+"。可能罰 "+fmtMoney(fine)+"。",choices:[
     {t:"繳罰款並改善",sub:"付 "+fmtMoney(fine)+"，合規度大增",fn:function(){addMoney(-fine,"rnd");regOf(k).comp=clamp(regOf(k).comp+40,0,100);return "改善計畫通過";}},
     {t:"提出申訴",sub:"法務越強越有機會",fn:function(){if(chance(.25+cov("law")*.5)){regOf(k).comp=clamp(regOf(k).comp+10,0,100);return "申訴成功，不用罰錢";}addMoney(-Math.round(fine*1.5),"rnd");G.bdim.trust=clamp(G.bdim.trust-3,0,100);return "申訴失敗，罰得更重";}},
@@ -291,10 +292,11 @@ function initStock(){
 }
 function marketCap(){return G.stock?G.stock.p*G.stock.n:valuation();}
 function stockWhy(t,v){G.stock.why.unshift({d:G.day,t:t,v:v});if(G.stock.why.length>12)G.stock.why.pop();}
+function stockMul(){return 1;}function stockVol(){return 1;}      // 董事、股東、承銷商對股價的影響，在 sys-ipo.js
 function tickStock(){
   var S=G.stock;if(!S||G.dow>=5)return;
-  var tg=valuation()/S.n*(1+S.sent)*(ECON[G.econ.k].fund>1?1.08:ECON[G.econ.k].fund<.8?.85:1)*(1+(invSat()-55)*.002);
-  S.p=Math.max(.05,S.p*clamp(1+(tg/S.p-1)*.05+gauss()*.014,.9,1.1));S.sent*=.985;
+  var tg=valuation()/S.n*(1+S.sent)*(ECON[G.econ.k].fund>1?1.08:ECON[G.econ.k].fund<.8?.85:1)*(1+(invSat()-55)*.002)*stockMul();
+  S.p=Math.max(.05,S.p*clamp(1+(tg/S.p-1)*.05+gauss()*.014*stockVol(),.9,1.1));S.sent*=.985;
   if(G.dow===4){S.hist.push(Math.round(S.p*100)/100);if(S.hist.length>110)S.hist.shift();}
 }
 /* 財報：季末比對分析師預期 */

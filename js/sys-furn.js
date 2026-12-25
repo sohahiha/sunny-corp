@@ -158,7 +158,7 @@ var _uIndex=SP.index;SP.index=function(){
 
 /* ---------- 辦公室分數：採光 25、綠化 20、裝飾 25、擁擠度 15、噪音 15，合計 100 ---------- */
 var OS_MAX={sun:25,green:20,deco:25,space:15,quiet:15},OS_NAME={sun:"採光",green:"綠化",deco:"裝飾",space:"擁擠度",quiet:"噪音"},OS_KEYS=Object.keys(OS_MAX);
-function officeRaw(){
+function officeBase(){
   var o={area:0,sa:0,sl:0,pt:0,gr:roomLvSum("garden")*2+(done("green")?2:0),hush:0,rooms:0,noise:0,why:[],n:0},c={},T=THEMES[G.theme]||{};
   PLOT_KEYS.forEach(function(k){
     var R=SP.reg[k],r=G.rooms[k];o.area+=R.n;if(!r||R.hall)return;o.rooms++;
@@ -170,8 +170,12 @@ function officeRaw(){
   layNow().links.forEach(function(l){if(l.bad)o.noise+=3;});
   LAY_EDGE.forEach(function(e){var a=roomReady(e[0]),b=roomReady(e[1]);if(a&&b&&(LAY_LOUD.indexOf(a.type)>=0&&ROOMS[b.type].office||LAY_LOUD.indexOf(b.type)>=0&&ROOMS[a.type].office))o.noise+=1.2;});
   o.noise=Math.max(0,o.noise*8/Math.max(8,o.rooms)-o.hush*.25);
-  o.n=sum(G.staff,function(s){return s.seat?1:0;});o.per=o.area/Math.max(2,o.n);
   o.grNeed=.5*Math.sqrt(o.area);o.ptNeed=1.1*Math.sqrt(o.area);return o;
+}
+/* 房間和家具一天算一次，坐了幾個人每次重數 */
+function officeRaw(){
+  var o=Object.assign({},dayMemo("ob",officeBase));
+  o.n=sum(G.staff,function(s){return s.seat?1:0;});o.per=o.area/Math.max(2,o.n);return o;
 }
 /* 後面五個（com、eff、cre、brd、grn，0～50）是其他規則讀的：擁擠度→士氣、採光→產出、噪音→新人成長、裝飾→品牌、綠化→社會形象 */
 function officeScore(){return memo("os",function(){

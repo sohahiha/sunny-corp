@@ -219,8 +219,8 @@ function feedProjects(t,pts,s){
   }
   return pts;
 }
-function produce(mins){
-  if(mins<=0)return;
+function produce(mins){if(mins>0){inPart(produceAll,mins);checkProjects();}}
+function produceAll(mins){
   var hype=G.projects.filter(function(p){return (p.kind==="product"||p.kind==="update")&&!p.hold;});
   G.staff.forEach(function(s){
     if(!present(s))return;
@@ -245,7 +245,6 @@ function produce(mins){
     var left=feedProjects(out,pts,s);
     if(left>0){G.idle[out]=(G.idle[out]||0)+left;if(roomLvSum("lab")>0)G.research.rp+=left*.06;}
   });
-  checkProjects();
 }
 function fatMult(s){
   var m=HOURS[G.policy.hours].fat;
@@ -254,8 +253,11 @@ function fatMult(s){
   m*=1-.25*pantryCov();
   return m;
 }
-var PANC=0,PANT=-1,PANN=-1;            // 每位員工每一步都會用到，一小時內人數沒變就不重算
-function pantryCov(){var n=G.staff.length||1,t=G.day*24+(G.clock/60|0);if(t!==PANT||n!==PANN){PANC=clamp((roomLvSum("pantry")*12+roomLvSum("canteen")*16)/n,0,1);PANT=t;PANN=n;}return PANC;}
+var PANC=0,PANT=-1,PANN=-1;            // 每位員工每一步都會用到，當天人數沒變就不重算
+var PARTC=-1;                          // 一口氣算全部員工時先固定住，不用每個人都再看一次時間
+function dayPart(){return PARTC>=0?PARTC:G.day*2+(G.clock>=DAY_END?1:0);}      // 上班時間、下班結算各算一段
+function inPart(f,a){PARTC=dayPart();try{return f(a);}finally{PARTC=-1;}}
+function pantryCov(){var n=G.staff.length||1,t=dayPart();if(t!==PANT||n!==PANN){PANC=clamp((roomLvSum("pantry")*12+roomLvSum("canteen")*16)/n,0,1);PANT=t;PANN=n;}return PANC;}
 function loungeCov(){var n=G.staff.length||1;return clamp(roomLvSum("lounge")*14/n,0,1);}
 function canteenCov(){var n=G.staff.length||1;return clamp(roomLvSum("canteen")*16/n,0,1);}
 
@@ -656,13 +658,15 @@ function stageReqs(i){
   return out;
 }
 function canStageUp(){var n=G.stage+1;if(!STAGES[n])return "已經是最高階級";var r=stageReqs(n);return r.every(function(x){return x.ok;})?"":"條件還沒達成";}
+/* 上市那一刻：拿到錢、讓出股份、開始有股價。完整的 12 週過程在 sys-ipo.js，會換掉這個函式 */
+function goPublic(){var v=valuation();addMoney(Math.round(v*.15),"invest");G.equity*=.8;initStock();if(G.equity>=.51)unlock("owner");unlock("ipo");}
 function stageUp(){
   var e=canStageUp();if(e)return e;
   var n=G.stage+1,S=STAGES[n];
   addMoney(-S.fee,"stage");G.stage=n;G.stageY=(G.stageY||[]).concat([G.year+"."+G.month]);G.loanMax=S.loan;
   G.rep=clamp(G.rep+3,0,100);G.brand=clamp(G.brand+4,0,100);
   G.staff.forEach(function(s){s.mor=clamp(s.mor+10,0,100);});
-  if(n===4){var v=valuation(),cash=Math.round(v*.15);addMoney(cash,"invest");G.equity*=.8;initStock();if(G.equity>=.51)unlock("owner");unlock("ipo");}
+  if(n===4)goPublic();
   else unlock("stage"+n);
   G.queue.push({type:"stage",n:n});chron("升級為「"+S.name+"」","stage");memoClear();
   HOOK.log("公司升級為「"+S.name+"」！","good");HOOK.sfx("fanfare");

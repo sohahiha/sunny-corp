@@ -29,7 +29,7 @@ function icBox(k,bg){return '<span class="ic" style="background:'+(bg||"#fdf0d6"
 function pline(n,v,t,c){return '<div class="pline"><span>'+n+'</span>'+bar(v,100,c||lvlColor(v))+'<small>'+(t==null?Math.round(v):t)+'</small></div>';}
 function sub(t,c){return '<p class="sub'+(c?" "+c:"")+'">'+t+'</p>';}
 function sel(act,opts,cur,label){return '<select class="psel" data-sel="'+act+'" aria-label="'+esc(label||"選擇")+'">'+opts.map(function(o){return '<option value="'+esc(String(o[0]))+'"'+(String(o[0])===String(cur)?" selected":"")+'>'+esc(o[1])+'</option>';}).join("")+'</select>';}
-document.addEventListener("change",function(e){var s=e.target.closest&&e.target.closest("[data-sel]");if(!s)return;var f=ACT[s.dataset.sel],v=s.value;s.blur();if(f)f(v,s);});
+document.addEventListener("change",function(e){var s=e.target.closest&&e.target.closest("[data-sel]");if(!s)return;var f=ACT[s.dataset.sel],v=s.value;s.blur();if(f){f(v,s);if(G)memoClear();}});
 /* 小折線圖，附文字摘要 */
 function spark(a,col,fmt){
   if(a.length<2)return sub("資料還不夠畫圖。");

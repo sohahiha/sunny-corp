@@ -28,7 +28,7 @@ UI.init=function(){
   $("toolbar").addEventListener("click",function(e){var b=e.target.closest("button[data-tab]");if(b){UI.view[b.dataset.tab]=null;UI.setTab(b.dataset.tab);sfx("click");}});
   document.addEventListener("click",function(e){
     var el=e.target.closest("[data-act]");if(!el||el.disabled)return;
-    var f=ACT[el.dataset.act];if(f){e.preventDefault();f(el.dataset.v,el);}
+    var f=ACT[el.dataset.act];if(f){e.preventDefault();f(el.dataset.v,el);if(G)memoClear();}
   });
   $("btnPause").onclick=function(){G.paused=!G.paused;UI.hud();};
   document.querySelectorAll(".speeds [data-speed]").forEach(function(b){b.onclick=function(){G.speed=+b.dataset.speed;G.paused=false;UI.hud();};});
@@ -525,11 +525,11 @@ UI.showStage=function(n){
   var S=STAGES[n],un=[];
   un=stageSpace(n);
   var rooms=ROOM_KEYS.filter(function(t){return ROOMS[t].stage===n&&roomBiz(t);}).map(function(t){return ROOMS[t].name;});
-  $("reportBody").innerHTML='<div class="kicker">公司升級</div><div class="promo-badge">★ ★ ★</div><h1 id="reportTitle">'+(n===4?"敲鐘上市！":"成為「"+S.name+"」")+'</h1><p>'+S.desc+'</p>'+
+  $("reportBody").innerHTML='<div class="kicker">公司升級</div><div class="promo-badge">★ ★ ★</div><h1 id="reportTitle">'+(n===4&&G.stock?"敲鐘上市！":"成為「"+S.name+"」")+'</h1><p>'+S.desc+'</p>'+
     (un.length?'<p class="sub">'+un.join("、")+'。</p>':"")+(rooms.length?'<p class="sub">可以蓋：'+rooms.join("、")+'</p>':"")+
     (n===3?'<p class="sub">可以做「旗艦」規模的產品，也能接超大型案子。</p>':"")+
-    (n===4?'<p class="sub">上市募得大筆資金，你還持有 '+Math.round(G.equity*100)+'% 股份。接下來可以自由經營，挑戰業界第一！</p>':"")+
-    '<button class="big-btn" data-act="repOk">'+(n===4?"繼續經營":"太棒了")+'</button>';
+    (n===4&&G.stock?'<p class="sub">上市募得大筆資金，你還持有 '+Math.round(G.equity*100)+'% 股份。接下來可以自由經營，挑戰業界第一！</p>':"")+
+    '<button class="big-btn" data-act="repOk">'+(n===4&&G.stock?"繼續經營":"太棒了")+'</button>';
   openOverlay("reportOverlay");sfx("fanfare");
   return true;
 };
