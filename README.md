@@ -15,6 +15,7 @@
 - **事業**：在「專案 → 事業」經營自己的主業。公司變大後可以加開別的，最多 8 條。
 - **接外包案**：在「專案」接客戶的案子，員工會自動去做，期限內完成就能收款。
 - **接案的變化**：有些案子要先比稿，猜客戶喜歡哪個方向；做到一半客戶會想改東西；急件錢多但很累；有的客戶有話沒說出口；還有會一直回來、故事會繼續的連載客戶。
+- **行業故事**：13 種公司各有一條 5 幕的故事。你的選擇和做完的案子會決定結局，每條有 3 種結局。
 - **做自家產品**：選類型、客群和規模開發產品。上市後每天都有收入，但產品會變舊，要記得推出新版本。
 - **員工**：一開始有工程師、設計師、業務、行銷、客服，開了事業還會有工務人員、經紀人、AI 工程師、現場人員、製作人。要照顧他們的薪水、士氣和疲勞，不然會離職。
 - **辦公室**：從一間小工作室開始，在「建造」模式自己買地、圍房間、裝門、放辦公桌，再指定房間用途、擺家具。有幾張走得到的桌子，就有幾個座位。房間的效果看面積和家具，不用另外升級。公司變大後還能加蓋樓層。第一次玩會有教學帶著做。
@@ -57,6 +58,7 @@ node tools/sim.js 1 6 normal tech global
 新系統的程式在 `js/data2.js`、`js/sys-*.js`，介面在 `js/ui-plus.js`、`js/ui-world.js`、`js/ui-more.js`。
 公司種類與事業在 `js/data-biz.js`（資料）、`js/sys-biz.js`（共用規則）、`js/sys-works.js`、`js/sys-talent.js`、`js/sys-aico.js`、`js/sys-ops.js`、`js/sys-arts.js`（各行規則）、`js/ui-biz.js` 和 `js/pixel-biz.js`（畫面）。`node tools/simbiz.js 3 3 build,food` 可以只模擬其中幾種。
 接案玩法（比稿、需求變更、急件、連載客戶）在 `js/data-job.js`（文字）、`js/sys-job.js`（規則）、`js/ui-job.js`（畫面）。
+13 種行業的故事線在 `js/data-saga.js`（文字，想改劇情改這裡）、`js/sys-saga.js`（規則）、`js/ui-saga.js`（畫面）。
 聲音在 `js/audio.js`（播放和配樂）、`js/data-snd.js`（每個聲音的內容和音量）、`js/sound.js`（什麼時候播、辦公室環境音）。全部是程式合成，沒有音檔。
 商戰在 `js/data-war.js`（資料）、`js/sys-war.js`（規則）、`js/ui-war.js`（畫面）。
 建造系統在 `js/build-core.js`（牆、房間偵測、走路）、`js/sys-space.js`（土地、租金、座位、舊存檔轉換）、`js/ui-build.js`（建造模式）、`js/pixel-build.js` 和 `js/pixel-space.js`（畫面）。家具和房間需求在 `js/data-furn.js`，房間效果和辦公室分數在 `js/sys-furn.js`，樓梯電梯在 `js/sys-stairs.js`，擴建紀錄在 `js/sys-grow.js`，新手教學在 `js/ui-tutor.js`。`node tools/test-build.js` 專門測這一塊。

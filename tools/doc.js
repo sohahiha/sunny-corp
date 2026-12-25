@@ -30,7 +30,7 @@ T(["規劃章節","狀態","說明"],[
 ["16、17 行銷、公關、客服","✔","6 項品牌資產、10 種行銷、8 種危機、粉絲、隱私政策"],
 ["18 財務與資本","✔","現金流預測、信用、投資人、股市財報、股利、增資、併購、創投"],
 ["19、20 對手與大環境","✔","對手人格與 5 種互動、景氣循環、10 類法規、9 種全球事件"],
-["21 劇情","✔","10 個角色、"+chN+" 條多段故事、公司年表、歷史書"],
+["21 劇情","✔","10 個角色、"+chN+" 條多段故事、"+v("Object.keys(SAGA).length")+" 種行業各一條故事線（各 3 種結局）、公司年表、歷史書"],
 ["22、23 目標與模式","✔","年度目標、"+v("ACH.length")+" 個成就、10 個劇本、4 個主題季、7 種模式、12 種結局、傳承"],
 ["24 非同步競爭","◐","分享碼、參訪、本週挑戰、本機排行。沒有伺服器，所以沒有線上排行榜與共同專案"],
 ["25 模組","◐","可新增產品、客戶、科技、對手、事件，有編輯器和檢查。沒有工作坊平台"],
@@ -62,7 +62,7 @@ T(["房間","基礎裝修費","開放階級","最少空間","作用"],v("ROOM_KE
 w("**裝飾（"+K(v("DECO")).length+" 種）**："+names("DECO")+"。","","**主題（"+K(v("THEMES")).length+" 種）**："+names("THEMES")+"。","");
 w("## 6. 外包案與客戶","");T(["規模","工作點數","期限","會議室"],v("CSIZE").map(function(s){return [s.name,s.pts?s.pts.map(n).join("～"):"—",s.days.join("～")+" 天",s.room?"效果 "+s.room*100+"%":"不需要"];}));
 w("- 案子類型："+v("CONTRACT_TYPES.filter(function(t){return !t.biz;})").map(function(t){return t.name;}).join("、")+"。開了事業線還會多 "+v("CONTRACT_TYPES.filter(function(t){return t.biz;}).length")+" 種，見第 17 節。","- 客戶會記得你。每家都有產業、個性（"+names("CLIENT_P")+"）、付款習慣、信任與滿意度，熟客會介紹案子。","- 大型案子要投標：選報價、交期、品質，跟別家公司競爭，會先看到得標機率。","- 合約條件："+names("TERMS")+"。","- 做越多同產業的案子，該產業的經驗越高。產業有："+K(v("INDS")).map(function(k){return v("INDS")[k];}).join("、")+"。","");
-JOBDOC();
+JOBDOC();SAGADOC();
 w("## 7. 自家產品","");T(["類型","說明","解鎖條件"],K(C).map(function(k){var x=C[k],q=[];if(x.res)q.push("研究「"+resName(x.res)+"」");if(x.stage)q.push(ST[x.stage].name);return [x.name,x.desc,q.join("＋")||"一開始就有"];}));
 T(["規模","基本點數","市場潛力","評分加減"],v("PSIZE").map(function(s){return [s.name,n(s.pts),"×"+s.pot,s.score>0?"+"+s.score:s.score];}));
 w("- **商業模式**："+names("BMODELS")+"。　**定價**："+names("PRICES")+"。","- **賣點**："+names("SELLS")+"。　**開發方式**："+names("DEVM")+"。　**上市方式**："+names("LAUNCHM")+"。","- **更新**："+names("UPD")+"。","- **指標**：使用者、每月收入、滿意度、留存、付費率、每人月收入、獲客成本、技術債、市占，並可在「組合比較」並排看。","- 產品會經過導入、成長、成熟、衰退；同類太多會互搶使用者，互補的產品會互相加分。","- 技術債太高會當機、流失使用者。失敗的產品會留下經驗，也能分拆成子公司或開放平台給外部開發者。","");
@@ -123,7 +123,7 @@ BIZDOC();
 w("## 18. 存檔、分享與模組","","- 每天自動存檔，另外保留月初和年初各一份，以及 5 個手動欄位。可以匯出、匯入。","- 1.0 的存檔會自動升級。存檔損壞時不會影響目前的遊戲，並提示改讀其他自動存檔。","- **分享碼**：公司名片、每週成績、模組都能變成一段文字給朋友。收到名片後可以參訪、比較，並一年合作一次。分享碼不含個人資料。","- **模組**：在遊戲裡的編輯器修改範本（JSON 文字）就能新增內容，儲存前會檢查格式與數值。模組只有資料，不會執行程式；使用模組的成績會分開排行。","- **文字包**：可以匯出名稱與說明，改寫後再貼回來。","");
 w("## 19. 已知限制","","- 沒有伺服器，所以沒有線上排行榜、雲端存檔、帳號或即時多人。","- 排行和分享碼的檢查只能擋住不小心改到，擋不住刻意作弊。","- 朋友的公司可以用名片變成商戰對手，但那是名片當時的數值，不是跟真人即時對打。","- 商戰勝率只用電腦玩家測過。玩得好的電腦玩家大約第 5～6 年可以登上世界王座，亂玩的會停在中段。","- 12 種新公司後期賺得比軟體設計少很多：電腦玩家第 3 年的估值大約是軟體公司的一成到九成，第 5 年剩 3%～22%，最低的是企業顧問。","- 網紅公司起步最難：電腦玩家玩兩年，大約一成的局會倒閉。","- 內建文字只有繁體中文。文字包能改名稱與說明，但不包含事件內文和按鈕。","- 數值用電腦玩家模擬調整過，還沒有真人長時間試玩。","- 模擬的電腦玩家在第 5～6 年可以到「全球集團」或「產業領袖」。「傳奇企業」要經營滿 10 年並蓋好公司博物館。模擬大多停在「產業領袖」；七項條件已分開確認都達得到，但還沒有完整走過一次。","");
 w("## 20. 檔案與工具","");
-T(["檔案","內容"],[["`js/data.js`、`js/data2.js`","數值與資料表（1.0、2.0）"],["`js/core.js`、`js/events.js`","基本規則與事件"],["`js/sys-core.js`","舊存檔升級、員工、組織、產品、研究、專利、樓層"],["`js/sys-world.js`","景氣、市場、據點、投資人、股市、併購、對手、供應鏈"],["`js/sys-story.js`","角色、故事、成就、結局、劇本、模組、分享碼"],["`js/data-war.js`、`js/sys-war.js`","商戰資料表、商戰規則"],["`js/sys-layout.js`、`js/ui-layout.js`","房間佈局、電梯、開幕、倉庫"],["`js/build-core.js`、`js/sys-space.js`","牆、房間偵測、走路；土地、租金維護、座位、舊存檔轉換"],["`js/data-furn.js`、`js/sys-furn.js`","家具、地板、房間需求表；房間效果、採光、辦公室分數"],["`js/sys-stairs.js`、`js/sys-grow.js`","樓梯和電梯；擴建的公司史、財務分類、成就"],["`js/ui-build.js`、`js/ui-furn.js`、`js/ui-tutor.js`、`css/build-mode.css`","建造模式、家具清單、新手教學"],["`js/pixel-build.js`、`js/pixel-space.js`、`js/pixel-furn.js`、`js/pixel-yard.js`","牆、地板、家具和戶外的畫面"],["`js/sys-campus.js`、`js/ui-campus.js`、`js/pixel-campus.js`、`css/campus.css`","公司園區的規則、地圖與面板、大樓的圖"],["`js/ui-war.js`、`css/war.css`","商戰分頁、版圖地圖與戰況畫面"],["`js/data-snd.js`、`js/sound.js`","音效資料；什麼時候播、環境音"],["`js/save.js`、`js/audio.js`、`js/main.js`","存檔、聲音、主迴圈"],["`js/ui.js`、`js/ui-plus.js`","主要介面與各分頁"],["`js/ui-world.js`、`js/ui-more.js`","世界地圖；公司史、開局、設定、搜尋、分享"],["`js/office.js`、`js/pixel*.js`","地圖操作與像素畫面"],["`css/plus.css`","2.0 新介面的樣式"],["`js/data-biz.js`","公司種類、事業案子、專用房間和家具的資料"],["`js/sys-biz.js`","事業線共用的規則：開線、經驗、負責人、待辦、組合技"],["`js/sys-works.js`、`js/sys-talent.js`、`js/sys-aico.js`","建造、網紅、AI"],["`js/sys-ops.js`、`js/sys-arts.js`","活動、餐飲、電商、教育、旅宿；顧問、影視、資安、電競"],["`js/data-job.js`、`js/sys-job.js`、`js/ui-job.js`","接案玩法：比稿、需求變更、急件、沒說出口的需求、連載客戶的文字、規則、畫面"],["`js/ui-biz.js`、`js/pixel-biz.js`、`css/biz.css`","「專案 → 事業」的畫面、開局的公司種類、專用房間和家具的圖"]]);
+T(["檔案","內容"],[["`js/data.js`、`js/data2.js`","數值與資料表（1.0、2.0）"],["`js/core.js`、`js/events.js`","基本規則與事件"],["`js/sys-core.js`","舊存檔升級、員工、組織、產品、研究、專利、樓層"],["`js/sys-world.js`","景氣、市場、據點、投資人、股市、併購、對手、供應鏈"],["`js/sys-story.js`","角色、故事、成就、結局、劇本、模組、分享碼"],["`js/data-war.js`、`js/sys-war.js`","商戰資料表、商戰規則"],["`js/sys-layout.js`、`js/ui-layout.js`","房間佈局、電梯、開幕、倉庫"],["`js/build-core.js`、`js/sys-space.js`","牆、房間偵測、走路；土地、租金維護、座位、舊存檔轉換"],["`js/data-furn.js`、`js/sys-furn.js`","家具、地板、房間需求表；房間效果、採光、辦公室分數"],["`js/sys-stairs.js`、`js/sys-grow.js`","樓梯和電梯；擴建的公司史、財務分類、成就"],["`js/ui-build.js`、`js/ui-furn.js`、`js/ui-tutor.js`、`css/build-mode.css`","建造模式、家具清單、新手教學"],["`js/pixel-build.js`、`js/pixel-space.js`、`js/pixel-furn.js`、`js/pixel-yard.js`","牆、地板、家具和戶外的畫面"],["`js/sys-campus.js`、`js/ui-campus.js`、`js/pixel-campus.js`、`css/campus.css`","公司園區的規則、地圖與面板、大樓的圖"],["`js/ui-war.js`、`css/war.css`","商戰分頁、版圖地圖與戰況畫面"],["`js/data-saga.js`、`js/sys-saga.js`、`js/ui-saga.js`","行業故事：13 條故事的文字；規則、結局的好處、存檔；畫面"],["`js/data-snd.js`、`js/sound.js`","音效資料；什麼時候播、環境音"],["`js/save.js`、`js/audio.js`、`js/main.js`","存檔、聲音、主迴圈"],["`js/ui.js`、`js/ui-plus.js`","主要介面與各分頁"],["`js/ui-world.js`、`js/ui-more.js`","世界地圖；公司史、開局、設定、搜尋、分享"],["`js/office.js`、`js/pixel*.js`","地圖操作與像素畫面"],["`css/plus.css`","2.0 新介面的樣式"],["`js/data-biz.js`","公司種類、事業案子、專用房間和家具的資料"],["`js/sys-biz.js`","事業線共用的規則：開線、經驗、負責人、待辦、組合技"],["`js/sys-works.js`、`js/sys-talent.js`、`js/sys-aico.js`","建造、網紅、AI"],["`js/sys-ops.js`、`js/sys-arts.js`","活動、餐飲、電商、教育、旅宿；顧問、影視、資安、電競"],["`js/data-job.js`、`js/sys-job.js`、`js/ui-job.js`","接案玩法：比稿、需求變更、急件、沒說出口的需求、連載客戶的文字、規則、畫面"],["`js/ui-biz.js`、`js/pixel-biz.js`、`css/biz.css`","「專案 → 事業」的畫面、開局的公司種類、專用房間和家具的圖"]]);
 w("| 工具 | 用法 |","|---|---|","| 規則測試 | `node tools/test.js`（可加組別，例如 `node tools/test.js save`） |","| 建造測試 | `node tools/test-build.js` |","| 平衡模擬 | `node tools/sim.js 局數 年數 難度 背景 策略`，策略有 "+vm.runInContext(fs.readFileSync(path.join(__dirname,"bot.js"),"utf8")+';Object.keys(STRATS).join("、")',c)+" |","| 各種公司的平衡模擬 | `node tools/simbiz.js 局數 年數 公司種類 難度` |","| 更新這份文件 | `node tools/doc.js` |","");
 /* ---------- 接案玩法 ---------- */
 function JOBDOC(){
@@ -136,6 +136,18 @@ function JOBDOC(){
     "- **連載客戶**：同一位客戶會回來四次，故事會繼續，中間會問你一次意見，結局跟著你的回答走。三次沒接或沒做好，故事就停在那裡。走完會變成簽維護合約的老客戶。故事可以在「專案 → 客戶」回顧。",
     "- 需求變更、沒說出口的需求，一週最多跳出來問 2 次，公司大了或開了事業就只有 1 次。","");
   w("**"+v("SERIAL.length")+" 個連載故事**："+v("SERIAL.map(function(D){return D.name;})").join("、")+"。","");
+}
+/* ---------- 行業故事 ---------- */
+function SAGADOC(){
+  var S=v("SAGA"),PK=function(E){return v("sagaPkText")(E);};
+  w("### 行業故事","","每一種公司都有一條自己的故事，共 "+K(S).length+" 條。每條 5 幕，最後是 3 種結局之一。","",
+    "- 開張大約 "+v("SAGA_GAP[0]")+" 天後開始，最快大約半年走完。軟體公司也有自己的一條；加開別種事業，那一行的故事也會開始，同時最多走 "+v("SAGA_ACT")+" 條。",
+    "- 前四幕各有 3 個選項，信任分別 +2、+1、+0。讓人信任的做法通常比較花錢，賺錢的做法信任不會增加。選項的位置每一幕不一樣。",
+    "- 兩幕之間做完指定數量的案子，信任再 +1。沒做完也會繼續，只是比較晚。",
+    "- 信任 "+v("SAGA_T")+" 以上，結局看第五幕怎麼選；不到的話會走到第三種結局，也有小小的好處。",
+    "- 結局的好處一直有效，要那條事業線還開著。有些結局，故事裡的人會來應徵。",
+    "- 進度在「專案 → 事業」和「公司史 → 角色」，隨時可以回顧。收掉事業線，故事停在原地，重新開會接下去。","");
+  T(["公司","故事","主角","三種結局","結局的好處"],K(S).map(function(k){var E=S[k].ends;return [v("sagaName")(k),S[k].name,S[k].who+"（"+S[k].role+"）",[E.a,E.b,E.c].map(function(e){return e.t;}).join("／"),[E.a,E.b,E.c].map(PK).join("／")];}));
 }
 /* ---------- 公司種類與事業線 ---------- */
 function BIZDOC(){

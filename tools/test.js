@@ -1,4 +1,4 @@
-/* 規則測試：node tools/test.js [組別]　組別：rules rules2 rules3 rules4 job job2 job3 job4 jobsave snd save scen scen2 modes edge mods war war2 war3 war4 lay lay2 camp camp2 camp3 p0 found space furn stair grow biz biz2 biz3 biz4 bizsave bizsim perf（不寫就全部跑） */
+/* 規則測試：node tools/test.js [組別]　組別：rules rules2 rules3 rules4 job job2 job3 job4 jobsave saga sagasave sagasim snd save scen scen2 modes edge mods war war2 war3 war4 lay lay2 camp camp2 camp3 p0 found space furn stair grow biz biz2 biz3 biz4 bizsave bizsim perf（不寫就全部跑） */
 var L=require("./load.js"),vm=require("vm"),want=process.argv.slice(2),bad=0,ok=0,store={};
 var ctx=L.load({bot:true});ctx.console={log:function(){},error:console.error};
 ctx.localStorage={getItem:function(k){return k in store?store[k]:null;},setItem:function(k,v){store[k]=String(v);},removeItem:function(k){delete store[k];}};
@@ -448,6 +448,7 @@ group("grow",function(){
 require("./test-biz.js")(group,t,run);
 require("./test-job.js")(group,t,run);
 require("./test-snd.js")(group,t);
+require("./test-saga.js")(group,t,run);
 group("perf",function(){
   run('runBot({strat:"care",style:"design",diff:"normal",seed:314187,years:4})');var a=Date.now();run('for(var i=0;i<56;i++){var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();}');var ms=(Date.now()-a)/56;t("後期每天計算少於 25 毫秒",ms<25,ms.toFixed(1)+" ms，員工 "+run('G.staff.length'));
   var kb=run('serialize().length')/1024;t("存檔小於 700 KB",kb<700,kb.toFixed(0)+" KB");console.log("  後期每天 "+ms.toFixed(1)+" ms、存檔 "+kb.toFixed(0)+" KB、員工 "+run('G.staff.length'));

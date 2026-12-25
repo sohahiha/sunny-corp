@@ -29,6 +29,7 @@ function bf(k,d){return UI.bf[k]==null?d:UI.bf[k];}
 /* ---------- 事業頁 ---------- */
 function bizTabName(){var n=G.biz.todo.length;return "事業"+(n?" "+n:"");}
 function bizPanel(){return '<div class="bz-wrap">'+bizBody()+'</div>';}
+function bizStory(k){return "";}      // 行業故事的進度，在 ui-saga.js
 function bizBody(){
   var ks=bizKeys(),h="";if(!bizL(UI.bz))UI.bz=G.biz.main||ks[0]||null;
   if(G.biz.todo.length)h+=card("等你決定",G.biz.todo.map(function(a){var x=askText(a),d=a.until-G.day;var p=G.projects.filter(function(q){return q.id===a.ref;})[0];return item(esc(x.title),(p?esc(p.client+"・"+p.name):BIZ[a.line].name)+"<br>"+(d>0?"還有 "+d+" 天，沒處理會用第一個做法":"今天要決定"),btn("處理","bzAsk",a.id,"sm"));}).join(""));
@@ -40,7 +41,7 @@ function bizBody(){
     (G.biz.goal[k]?"":'<p class="advice">第一個目標：'+B.goal+'。達成有獎金 '+fmtMoney(bizUnit()*4)+'</p>')+
     (L.lv>=5&&!L.spec?bzHead("選一個專精（選了不能換）")+Object.keys(B.spec).map(function(s){return '<button class="choice" data-act="bzSpec" data-v="'+k+":"+s+'">'+B.spec[s][0]+'<small>'+B.spec[s][1]+'</small></button>';}).join(""):L.spec?sub("專精「"+B.spec[L.spec][0]+"」："+B.spec[L.spec][1]):"")+
     sub("大家叫你們「"+B.lv[L.lv-1]+"」・手上 "+n+" 件案子・桌上還有 "+off+" 件可以接"+(L.elast?"・上月事業支出 "+fmtMoney(L.elast):""))+(off?'<div class="btnrow">'+btn("看案子","sv","proj:offer","ghost sm")+'</div>':""));
-  h+=UIB[k]?UIB[k](L):"";
+  h+=bizStory(k)+(UIB[k]?UIB[k](L):"");
   return h+bizDutyCard(k)+bizManage(k,L);
 }
 ACT.bzAsk=function(id){var a=G.biz.todo.filter(function(x){return x.id===+id;})[0];if(!a){UI.render();return;}var n=G.queue.length;askShow(a);var q=G.queue.splice(n,1)[0];UI.showEvent(q.ev);};
