@@ -112,8 +112,8 @@ function chgInfo(p,c){
 }
 function chgRaise(p){
   var J=G.job,i=CHGS.indexOf(chgPick(p));p.chg=0;if(i<0)return;p.chgN=1;
-  if(J.rule==="ask"){jobAsk("chg",{p:p.id,i:i},3);return;}
-  var a={ref:{p:p.id,i:i}},l=JASK.chg.ch(a),n=J.rule==="pay"?0:J.rule==="no"?l.length-1:CHGS[i].k==="early"?0:1,m=l[n].fn();HOOK.log("「"+p.client+"」："+CHGS[i].t+"。"+m,"");
+  if(J.rule==="ask"&&!p.tm){jobAsk("chg",{p:p.id,i:i},3);return;}
+  var a={ref:{p:p.id,i:i}},l=JASK.chg.ch(a),n=J.rule==="pay"||p.tm?0:J.rule==="no"?l.length-1:CHGS[i].k==="early"?0:1,m=l[n].fn();HOOK.log("「"+p.client+"」："+CHGS[i].t+"。"+m,"");
 }
 JASK.chg={
   title:function(a){return CHGS[a.ref.i].t;},
@@ -203,6 +203,18 @@ JASK.serq={title:function(a){return serDef(a.ref.s).q.t;},text:function(a){var s
 JASK.serf={title:function(a){return serDef(a.ref.s).name+"・完";},text:function(a){return "「"+a.ref.c+"」的故事到這裡告一段落。"+serDef(a.ref.s).fin[a.ref.k];},
   ch:function(a){return [{t:"謝謝你們一路找我們",sub:"簽下兩年維護合約，每月 "+fmtMoney(a.ref.m)+"，全公司士氣 +3",fn:function(){return "他說：「有空來坐，不收錢。」";}}];}};
 
+/* ================= 收不到的尾款 ================= 規則在 sys-real.js 的 debtHold */
+JASK.debt={
+  title:function(a){return "「"+a.ref.c+"」又說再等等";},
+  text:function(a){var r=debtOf(a.ref.c);return r?"尾款 "+fmtMoney(r.v)+" 已經拖第二次了。電話那頭說：「老闆不在。」但你聽得到老闆的聲音。":"這筆錢已經收到了。";},
+  ch:function(a){
+    var r=debtOf(a.ref.c),c=clientBy(a.ref.c);if(!r)return [];
+    return [{t:"慢慢催",sub:"再等 28 天，八成會付",fn:function(){r.q=0;r.w=1;r.d=G.day+DEBT.wait;return "每週三打一次電話";}},
+      {t:"打折結清",sub:"現在就收 "+fmtMoney(r.v*DEBT.cut),fn:function(){addMoney(Math.round(r.v*DEBT.cut),"contract");G.recv.splice(G.recv.indexOf(r),1);return "錢馬上進來了";}},
+      {t:"請法務寄信",sub:"九成收得到，客戶信任 −"+DEBT.lawTrust,fn:function(){r.q=0;r.law=1;r.d=G.day+DEBT.lawDay;if(c)c.trust=clamp(c.trust-DEBT.lawTrust,0,100);return "信寄出去了";}}];
+  }
+};
+
 /* ================= 結案 ================= */
 var _jPaid=contractPaid;contractPaid=function(p,pay,q,late){
   var good=q>=p.minQ,S=G.stats,H=p.hid;
@@ -252,7 +264,7 @@ var _jMigrate=migrate;migrate=function(o){
   J.done=J.done.filter(function(s){return isO(s)&&serDef(s.id)&&typeof s.c==="string";});
   J.todo=J.todo.filter(function(a){
     if(!isO(a)||!JASK[a.kind]||!isO(a.ref))return false;a.until=num(a.until,o.day+1);
-    return a.kind==="chg"?!!CHGS[a.ref.i]:a.kind==="hid"?true:!!serDef(a.ref.s)&&(a.kind!=="sere"||a.ref.e>=0&&a.ref.e<4)&&(a.kind!=="serf"||!!serDef(a.ref.s).fin[a.ref.k]);
+    return a.kind==="chg"?!!CHGS[a.ref.i]:a.kind==="hid"||a.kind==="debt"||a.kind==="tm"?true:!!serDef(a.ref.s)&&(a.kind!=="sere"||a.ref.e>=0&&a.ref.e<4)&&(a.kind!=="serf"||!!serDef(a.ref.s).fin[a.ref.k]);
   });
   J.ser.forEach(function(s){if(s.st==="ask"&&!J.todo.some(function(a){return a.kind==="serq"&&a.ref.s===s.id;}))J.todo.push({id:J.nid++,kind:"serq",ref:{s:s.id},until:o.day+3});});
   o.offers.forEach(function(x){var P=x.pitch;if(P&&!(isO(P)&&Array.isArray(P.like)&&D(P.like[0])&&Array.isArray(P.clue)))delete x.pitch;if(x.ser&&!J.ser.some(function(s){return s.id===x.ser;}))delete x.ser;});

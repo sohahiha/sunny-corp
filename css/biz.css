@@ -1,7 +1,7 @@
 /* ================= 公司種類與「事業」頁 ================= */
 .px-ui :is(aside.side,.sheet) .bz-pick{margin:4px 0 8px} .px-ui aside.side .bz-pick button{min-height:44px;font-size:13.5px;line-height:1.35} .px-ui aside.side .bz-pick button small{font-size:11.5px;line-height:1.3}
 .bz-step .price{display:flex;align-items:center;gap:6px;white-space:nowrap} .bz-step .price b{min-width:38px;text-align:center} .px-ui :is(aside.side,.sheet) .bz-step .btn{min-width:38px;margin:0}
-.bz-lines{margin-bottom:8px}
+.bz-lines{margin-bottom:8px} .px-ui :is(aside.side,.sheet) .bz-pick button{padding-left:4px;padding-right:4px;overflow-wrap:anywhere}
 /* 工序：左邊名稱、右邊進度 */
 .px-ui :is(aside.side,.sheet) .bz-ph{display:flex;align-items:center;gap:8px;margin-top:4px;padding-top:2px;padding-bottom:4px} .bz-ph>span{flex:0 0 46%} .bz-ph .bar{flex:1} .bz-ph:disabled{opacity:.62;cursor:default}
 /* 三天天氣 */
@@ -22,3 +22,9 @@
 /* 行業故事 */
 .sg-top{display:flex;align-items:center;gap:10px;margin:6px 0 10px} .sg-top .ic{flex:none} .sg-who{flex:1;min-width:0} .sg-top b,.sg-top small{display:block} .sg-top .jb-dots{flex:none;margin:0}
 .sg-text{line-height:1.75} .sg-pick{margin:4px 0;padding-left:10px;border-left:4px solid #e97b34;font-weight:700}
+
+/* 這個月的帳、紅黃綠燈（一定配文字，不只靠顏色） */
+.rl{white-space:nowrap;font-weight:600} .rl i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .rl-g i{background:#6fae6a} .rl-y i{background:#f0b840} .rl-r i{background:#d9534f}
+.bz-lines .rl{font-size:11px} .ac-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px} .ac-top .chip-row{margin:0}
+.ac-l{display:grid;grid-template-columns:96px 1fr 76px;align-items:center;gap:8px;min-height:26px;font-size:13.5px} .ac-l b{text-align:right} .ac-l i{display:block;height:9px;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .ac-l i.in{background:#8fc79a} .ac-l i.out{background:#e9a08f}
+.ac-sum{border-top:2px solid var(--ui-edge,#3b2417);margin-top:4px;padding-top:2px} .ac-sum i{box-shadow:none;visibility:hidden}

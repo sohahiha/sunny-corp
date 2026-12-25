@@ -340,7 +340,7 @@ function contractPaid(p,pay,q,late){
 }
 /* 每天：應收帳款、里程碑、戰略專案 */
 function tickClients(){
-  G.recv=G.recv.filter(function(r){if(r.d>G.day)return true;addMoney(r.v,"contract");HOOK.log("收到「"+r.c+"」的尾款 "+fmtMoney(r.v),"good");return false;});
+  G.recv=G.recv.filter(function(r){if(r.d>G.day||debtHold(r))return true;if(!r.v)return false;addMoney(r.v,"contract");HOOK.log("收到「"+r.c+"」的尾款 "+fmtMoney(r.v),"good");return false;});
   G.projects.forEach(function(p){
     if(p.kind!=="contract"||p.phase!=="dev")return;var f=projDone(p)/projTotal(p);
     if(p.term==="mile"&&!p.got&&f>=.5){p.got=Math.round(p.pay*.5);addMoney(p.got,"contract");HOOK.log("「"+p.client+"」里程碑通過，先收 "+fmtMoney(p.got),"good");}

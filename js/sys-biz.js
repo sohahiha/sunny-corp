@@ -25,11 +25,11 @@ function covOf(t){var c=G.biz.cov[t];return c==null?(outSkill(t)>0?.8:.2):c;}
 
 /* ---------- 錢與經驗 ---------- */
 FIN_NAMES.biz="事業收入";FIN_NAMES.bizx="事業支出";INCOME_KEYS.push("biz");
-function bizInc(k,v,raw){
+function bizInc(k,v,raw,tag){                                // tag：帳上的名字，0 表示自己已經記過了
   var L=bizL(k);if(!L)return 0;v=Math.round(v*(raw?1:leadMul(k)*bizMul(k)));if(!v)return 0;
-  addMoney(v,"biz");L.inc+=v;L.tot+=v;if(!raw)bizXp(k,v/2400/opsMul());return v;
+  addMoney(v,"biz");L.inc+=v;L.tot+=v;if(tag!==0)bizAcc(k,tag||ACC_IN[k],v);if(!raw)bizXp(k,v/2400/opsMul());return v;
 }
-function bizPay(k,v){v=Math.round(v);if(!v)return;addMoney(-v,"bizx");var L=bizL(k);if(L)L.exp+=v;}
+function bizPay(k,v,tag){v=Math.round(v);if(!v)return;addMoney(-v,"bizx");var L=bizL(k);if(L){L.exp+=v;bizAcc(k,tag||"其他支出",-v);}}
 function bizXp(k,x){
   var L=bizL(k);if(!L||!(x>0))return;L.xp+=x*(G.biz.main===k?1.1:1);
   while(L.lv<5&&L.xp>=BIZ_XP[L.lv]){
@@ -47,7 +47,7 @@ var _bReqs=stageReqs;stageReqs=function(i){
 };
 
 /* ---------- 開線、收線、主業、專精、負責人 ---------- */
-function newLine(k,start){var L={xp:0,lv:1,lead:null,sty:"even",spec:null,day:G.day,inc:0,last:0,tot:0,exp:0,elast:0,n:0,fee:0};if(BZ[k].init)BZ[k].init(L,start);return L;}
+function newLine(k,start){var L={xp:0,lv:1,lead:null,sty:"even",spec:null,day:G.day,inc:0,last:0,tot:0,exp:0,elast:0,n:0,fee:0,ac:{},acl:{}};if(BZ[k].init)BZ[k].init(L,start);return L;}
 function lineBlock(k){
   if(!BIZ[k])return "沒有這種事業";if(bizL(k))return "已經開了";
   if(bizKeys().length>=lineCap())return G.stage>=7?"最多 8 條事業線":"公司階級再往上，才能多開一條";
@@ -111,7 +111,7 @@ var _bFinish=finishContract;finishContract=function(p){
   var L=p.biz&&bizL(p.biz);if(!L){_bFinish(p);return;}
   if(BZ[p.biz].pre)BZ[p.biz].pre(p,L);p.pay=Math.round(p.pay*leadMul(p.biz)*(1+.06*cov("prod"))/10)*10;
   var q=projQuality(p),pay=Math.round(p.pay*clamp(.85+(q-p.minQ)*.012,.75,1.25)*Math.max(.4,1-Math.max(0,-p.left)*.04));
-  _bFinish(p);L.n++;L.inc+=pay;L.tot+=pay;bizXp(p.biz,projTotal(p)/100*clamp(.85+(q-p.minQ)*.012,.75,1.25));
+  _bFinish(p);L.n++;L.inc+=pay;L.tot+=pay;bizAcc(p.biz,"案子",pay);bizXp(p.biz,projTotal(p)/100*clamp(.85+(q-p.minQ)*.012,.75,1.25));
   if(BZ[p.biz].fin)BZ[p.biz].fin(p,L,q,pay);var t=TPL[p.tpl];if(t&&t.soc&&q>=p.minQ)G.bdim.soc=clamp(G.bdim.soc+t.soc,0,100);
 };
 function addQ(p,d){p.qs=Math.max(0,p.qs+d*p.qn);}
@@ -121,11 +121,11 @@ function bizProj(k){return G.projects.filter(function(p){return p.biz===k;});}
 /* ---------- 要決定的事 ----------
    存進 G.biz.todo 的只有資料，文字和做法在 ASK[kind]：title／text／ch(a) 回傳 [{t,sub,fn}]，第一個是預設；safe／rush 是負責人兩種作風會選的編號。
    每條線每週最多跳出 1 個、全公司 3 個，其他的留在「事業」頁，三天沒處理就用預設。 */
-function bizAsk(line,kind,ref,days,now){                  // now：接著上一件事馬上問，不算次數
+function bizAsk(line,kind,ref,days,now){                  // now：接著上一件事馬上問，不算次數；-1 只放在事業頁，不跳出來
   var B=G.biz,A=ASK[kind],L=bizL(line);if(!A||!L)return null;
   var a={id:B.nid++,line:line,kind:kind,ref:ref===undefined?null:ref,until:G.day+(days||3)};B.todo.push(a);
   if(leadOf(line)){var i=A.auto?A.auto(a,L):L.sty==="safe"?A.safe||0:L.sty==="rush"?A.rush||0:0;askDo(a.id,i);return null;}
-  if(now)askShow(a);else if(!B.pop[line]&&B.popN<3){B.pop[line]=1;B.popN++;askShow(a);}else HOOK.log(BIZ[line].name+"：「"+askText(a).title+"」等你決定（專案 → 事業）","");
+  if(now>0||now===true)askShow(a);else if(now!==-1&&!B.pop[line]&&B.popN<3){B.pop[line]=1;B.popN++;askShow(a);}else HOOK.log(BIZ[line].name+"：「"+askText(a).title+"」等你決定（專案 → 事業）","");
   return a;
 }
 function askText(a){var A=ASK[a.kind],L=bizL(a.line);function v(x){return typeof x==="function"?x(a,L):x;}return {title:v(A.title),text:v(A.text),ch:A.ch(a,L)};}
@@ -172,13 +172,13 @@ function bizDay(wk){
   G.projects.forEach(function(p){if(p.stop>0)p.stop--;});
   if(G.dow===6){B.pop={};B.popN=0;}
   B.todo.slice().forEach(function(a){if(a.until<=G.day)askDo(a.id,0);});
-  bizEvent();
+  mkStorm();bizEvent();
   ks.forEach(function(k){if(!B.goal[k]&&bizL(k)&&BZ[k].goal(bizL(k))){B.goal[k]=G.day+1;var r=bizUnit()*4;bizInc(k,r,true);G.rep=clamp(G.rep+2,0,100);HOOK.log("達成"+BIZ[k].name+"的第一個目標：「"+BIZ[k].goal+"」，獎金 "+fmtMoney(r),"good");HOOK.sfx("good");}});
   bizDuty();
 }
 var _bExtDay=extDay;extDay=function(wk){if(bizKeys().length){memoClear();bizDay(wk);}_bExtDay(wk);};
-var _bMonthPre=extMonthPre;extMonthPre=function(){bizKeys().forEach(function(k){if(BZ[k].month)BZ[k].month(bizL(k));});_bMonthPre();};
-var _bMonth=extMonth;extMonth=function(inc,exp){bizKeys().forEach(function(k){var L=bizL(k);L.last=L.inc;L.elast=L.exp;L.inc=0;L.exp=0;});_bMonth(inc,exp);bizAch();};
+var _bMonthPre=extMonthPre;extMonthPre=function(){if(bizKeys().length)mkMonth();bizKeys().forEach(function(k){if(BZ[k].month)BZ[k].month(bizL(k));});_bMonthPre();};
+var _bMonth=extMonth;extMonth=function(inc,exp){bizKeys().forEach(function(k){var L=bizL(k);L.last=L.inc;L.elast=L.exp;L.inc=0;L.exp=0;L.acl=L.ac;L.ac={};});_bMonth(inc,exp);bizAch();};
 var _bQuarter=extQuarter;extQuarter=function(){_bQuarter();bizKeys().forEach(function(k){if(BZ[k].quarter)BZ[k].quarter(bizL(k));});};
 /* 會看天氣的事業有三天預報：先抽好，每天拿最前面那一天 */
 function usesWx(){return !!(bizL("build")||bizL("event")||bizL("food"));}
@@ -223,10 +223,10 @@ function bizAch(){if(bizKeys().length)ACH_BIZ.forEach(function(a){if(!G.ach[a[0]
 
 /* ---------- 存檔 ---------- */
 SAVE_VER=5;
-var _bDefaults=stateDefaults;stateDefaults=function(){var o=_bDefaults();o.co="soft";o.biz={main:null,mainY:0,lines:{},old:{},todo:[],nid:1,duty:{},got:{},need:{},by:{},cov:{},pop:{},popN:0,fc:[],goal:{},ev:18,seen:[]};return o;};
+var _bDefaults=stateDefaults;stateDefaults=function(){var o=_bDefaults();o.co="soft";o.biz={main:null,mainY:0,lines:{},old:{},todo:[],nid:1,duty:{},got:{},need:{},by:{},cov:{},pop:{},popN:0,fc:[],goal:{},ev:18,seen:[],mk:{food:1,ads:1},r0:0,hpD:-99};return o;};
 var _bMigrate=migrate;migrate=function(o){
   var isO=function(x){return !!x&&typeof x==="object"&&!Array.isArray(x);};
-  if(!isO(o.biz))delete o.biz;else{var B=o.biz;["lines","old","duty","got","need","by","cov","pop","goal"].forEach(function(k){if(!isO(B[k]))B[k]={};});["todo","fc","seen"].forEach(function(k){if(!Array.isArray(B[k]))B[k]=[];});}
+  if(!isO(o.biz))delete o.biz;else{var B=o.biz;["lines","old","duty","got","need","by","cov","pop","goal","mk"].forEach(function(k){if(!isO(B[k]))B[k]={};});["todo","fc","seen"].forEach(function(k){if(!Array.isArray(B[k]))B[k]=[];});}
   o=_bMigrate(o);var b=o.biz,G0=G;if(!BIZ[o.co])o.co="soft";
   Object.keys(b.lines).forEach(function(k){
     var L=b.lines[k];if(!BIZ[k]||!isO(L)){delete b.lines[k];return;}
@@ -235,6 +235,7 @@ var _bMigrate=migrate;migrate=function(o){
     Object.keys(D).forEach(function(q){if(Array.isArray(D[q]))L[q]=Array.isArray(L[q])?L[q].filter(function(x){return x!=null;}):[];else if(isO(D[q])&&!isO(L[q]))L[q]=D[q];if(typeof D[q]==="number"&&!(typeof L[q]==="number"&&isFinite(L[q])))L[q]=D[q];});
     L.lv=clamp(Math.floor(L.lv)||1,1,5);if(!LEAD_STY[L.sty])L.sty="even";if(L.spec&&!BIZ[k].spec[L.spec])L.spec=null;if(BZ[k].fix)BZ[k].fix(L);
   });
+  Object.keys(MKT).forEach(function(k){if(!(b.mk[k]>.5&&b.mk[k]<2))b.mk[k]=1;});["r0","hpD"].forEach(function(k){if(typeof b[k]!=="number"||!isFinite(b[k]))b[k]=0;});
   if(!b.lines[b.main])b.main=Object.keys(b.lines)[0]||null;
   b.todo=b.todo.filter(function(a){return isO(a)&&ASK[a.kind]&&b.lines[a.line]&&(a.kind!=="ev"||BIZEV[a.ref]);});b.fc=b.fc.filter(function(w){return WX[w];});
   o.offers=o.offers.filter(function(x){return !x.biz||b.lines[x.biz];});o.projects.forEach(function(p){if(p.biz&&!b.lines[p.biz])delete p.biz;});
