@@ -167,7 +167,7 @@ function campTags(k,t){
 }
 function lotCard(k){
   var L=LOTS[k],x=G.camp.b[k];
-  if(k===HQ_LOT)return '<div class="card insp">'+insHead(icon("office"),"#fdf0d6",esc(G.name)+"總部",(G.floors||1)+" 層樓・"+seatedStaff().length+" 人")+PX.CP.img("hq",clamp(G.floors||1,1,4),110)+sub("研發、創意、商務大樓和交通轉運站蓋在總部旁邊，效果會更好。")+'<div class="btnrow">'+btn("進去看看","floor","1","sm")+'</div></div>';
+  if(k===HQ_LOT)return '<div class="card insp">'+insHead(icon("office"),"#fdf0d6",esc(G.name)+"總部",(G.floors||1)+" 層樓・"+seatedStaff().length+" 人")+PX.CP.img(CU.art(HQ_LOT)[0],CU.art(HQ_LOT)[1],G.floors>4?170:110)+sub("研發、創意、商務大樓和交通轉運站蓋在總部旁邊，效果會更好。")+'<div class="btnrow">'+btn("進去看看","floor","1","sm")+'</div></div>';
   if(!lotOpen(k)){
     var z=L.z,Z=CZ[z],e=landBlock(z);
     return '<div class="card insp">'+insHead(icon("lock"),"#e9dcc0",Z.name,"還沒買下")+sub("這一區有 "+LOT_KEYS.filter(function(q){return LOTS[q].z===z;}).length+" 塊地，買下後就能蓋大樓。")+btn("買下"+Z.name+" "+fmtMoney(Z.cost),"buyLand",z,"",!!e)+(e?sub(e,"bad-t"):"")+'</div>';

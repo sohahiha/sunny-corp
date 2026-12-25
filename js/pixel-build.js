@@ -16,9 +16,11 @@ PX.bd=function(k,on){
   return PX.asset("bd_"+k+(on?"_on":""),A[0],A[1],A[2]);
 };
 /* 樓梯與電梯：左邊是樓梯間，右邊是電梯門。f 是第幾層、top 是最高幾層、d 是門開多少（0～2）、off 是維修中 */
-PX.DIGIT={1:["010","110","010","010","111"],2:["111","001","111","100","111"],3:["111","001","111","001","111"],4:["101","101","111","001","001"]};
+PX.DIGIT={1:["010","110","010","010","111"],2:["111","001","111","100","111"],3:["111","001","111","001","111"],4:["101","101","111","001","001"],5:["111","100","111","001","111"],6:["111","100","111","101","111"],7:["111","001","010","010","010"],8:["111","101","111","101","111"],9:["111","101","111","001","111"],0:["111","101","101","101","111"]};
+/* 樓層數字：一位或兩位，x 是中間 */
+PX.floorNo=function(p,f,x,y,col){var s=String(f),x0=x-(s.length===1?1:3);s.split("").forEach(function(d,i){PX.DIGIT[d].forEach(function(r,a){for(var b=0;b<3;b++)if(r[b]==="1")p(x0+i*4+b,y+a,1,1,col);});});};
 PX.core=function(f,top,d,off){
-  f=clamp(f,1,4);var up=f<top,down=f>1,N=PX.PAL.grey,B=PX.PAL,W=B.wood;
+  f=clamp(f,1,99);var up=f<top,down=f>1,N=PX.PAL.grey,B=PX.PAL,W=B.wood;
   return PX.asset("core_"+f+(up?"u":"")+(down?"d":"")+d+(off?"x":""),62,62,function(p){
     var i,x,y;p(1,1,60,60,N[3]);p(1,1,60,3,N[1]);p(1,4,60,1,N[4]);p(1,4,2,57,N[2]);p(59,4,2,57,N[4]);p(1,58,60,3,N[4]);
     // 樓梯間
@@ -32,7 +34,7 @@ PX.core=function(f,top,d,off){
     if(d){p(34,15,24,3,B.gold[1]);p(37,20,18,30,N[2]);p(37,20,18,2,N[1]);p(37,36,18,2,W[3]);p(34,50,24,8,W[2]);p(34,50,24,1,W[1]);}
     var o=[0,7,11][d];p(34-0,15,12-o,43,N[1]);p(46+o,15,12-o,43,N[1]);if(12-o>2){p(34,15,1,43,N[0]);p(45-o,15,1,43,N[3]);p(46+o,15,1,43,N[0]);p(57,15,1,43,N[3]);}if(!d){p(37,20,1,32,N[0]);p(49,20,1,32,N[0]);}
     p(39,5,14,8,N[6]);if(off){p(41,8,10,2,B.red[0]);p(34,34,24,5,B.gold[2]);for(i=0;i<6;i++)p(34+i*4,34,2,5,PX.EDGE);}
-    else PX.DIGIT[f].forEach(function(s,a){for(var b=0;b<3;b++)if(s[b]==="1")p(44+b,6+a+0,1,1,B.orange[1]);});
+    else PX.floorNo(p,f,45,6,B.orange[1]);
     p(30,34,3,6,N[5]);p(31,35,1,1,B.gold[2]);p(31,38,1,1,B.gold[2]);
   });
 };
@@ -41,6 +43,7 @@ PX.furn=function(it,on,role,n,theme){
   var C=PX.chair(theme||PX.theme("open"));
   if(it.t==="plant")return [[PX.plant(it.x%2),16,29]];
   if(it.t==="lift")return [[PX.core(typeof curFloor==="function"?curFloor():1,9,0),32,30]];
+  if(it.t==="shaft")return [[PX.shaft(typeof liftAtX==="function"?liftAtX(it.x):1,9,0),16,30]];
   if(it.t==="cooler")return [[PX.item("cooler"),16,29]];
   if(it.t==="shelf")return it.r===0?[[PX.item("shelf"),32,29]]:it.r===2?[[PX.bd("shelfBack"),32,29]]:[[PX.bd("shelfSide"),16,61]];
   if(it.r===0)return [[PX.desk(it.id%4),32,30],[PX.monitor(on?role:null,on?n:0),32,8,0,30.1],[C,32,63]];

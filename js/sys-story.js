@@ -157,7 +157,7 @@ newGame=function(opt){
     var st=opt.style;if(st==="design")G.bdim.like+=8;if(st==="sales")charAdd("client",15);if(st==="serial")charAdd("mentor",20);if(st==="star"){G.bdim.like+=6;G.fans=8000;}if(st==="exco")excoStart();
     if(opt.legacy){var L=Math.min(5,opt.legacy.n||0);G.legacy=L;if(L){G.money+=8000*L;G.rep=clamp(G.rep+L,0,100);G.bdim.trust+=L*2;if(L>=2)G.research.done[G.research.done.agile?"qa":"agile"]=true;if(L>=4)G.research.done.design=true;chron("第 "+(L+1)+" 次創業，帶著上一代的經驗","stage");}}
     if(S)applyScenario(S);
-    if(opt.sand&&G.mode==="sandbox"){var q=opt.sand;if(q.money)G.money=q.money;if(q.stage){G.stage=clamp(q.stage,0,STAGES.length-1);SP.gift();G.floors=G.stage>=7?4:G.stage>=5?3:G.stage>=3?2:1;G.loanMax=STAGES[G.stage].loan;G.rep=clamp(20+G.stage*9,0,90);G.brand=clamp(10+G.stage*9,0,90);if(G.stage>=4)initStock();}if(q.tech)RES_KEYS.forEach(function(k){if(!RESEARCH[k].spec)G.research.done[k]=true;});if(q.era)G.era.i=clamp(q.era,0,ERAS.length-1);if(q.econ&&ECON[q.econ])G.econ.k=q.econ;refreshCands();}
+    if(opt.sand&&G.mode==="sandbox"){var q=opt.sand;if(q.money)G.money=q.money;if(q.stage){G.stage=clamp(q.stage,0,STAGES.length-1);SP.gift();G.floors=G.stage>=7?4:G.stage>=5?3:G.stage>=3?2:1;G.loanMax=STAGES[G.stage].loan;G.rep=clamp(20+G.stage*9,0,90);G.brand=clamp(10+G.stage*9,0,90);if(G.stage>=4)initStock();}if(q.fl>4)G.flags.towGift=Math.min(30,Math.floor(q.fl));if(q.tech)RES_KEYS.forEach(function(k){if(!RESEARCH[k].spec)G.research.done[k]=true;});if(q.era)G.era.i=clamp(q.era,0,ERAS.length-1);if(q.econ&&ECON[q.econ])G.econ.k=q.econ;refreshCands();}
     chron("「"+G.name+"」成立，"+G.staff.map(function(s){return s.name;}).join("、")+"一起出發","stage");
     seedCands();makeYearGoals();assignSeats();memoClear();
   return G;

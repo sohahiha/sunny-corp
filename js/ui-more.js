@@ -245,7 +245,7 @@ UI.startScreen=function(){
     if(o.tab==="scen"&&!o.scen){toast("先選一個劇本");return;}
     if(o.tab!=="scen")opt.co=o.co;
     if(/^\d{1,10}$/.test(o.seed))opt.seed=+o.seed%2000000000||1;
-    if(o.tab==="free"){if(o.mode==="sandbox")opt.sand={money:+o.money||0,stage:+o.stage,tech:o.tech,era:+o.era,econ:o.econ};var c={};if(o.rv==="l")c.rival=-.3;if(o.rv==="h")c.rival=.35;if(o.ev==="l")c.ev=.5;if(o.ev==="h")c.ev=1.7;if(o.debt==="l")c.debt=6;if(Object.keys(c).length)opt.cust=c;}
+    if(o.tab==="free"){if(o.mode==="sandbox")opt.sand={money:+o.money||0,stage:+o.stage,tech:o.tech,era:+o.era,econ:o.econ,fl:+o.fl||0};var c={};if(o.rv==="l")c.rival=-.3;if(o.rv==="h")c.rival=.35;if(o.ev==="l")c.ev=.5;if(o.ev==="h")c.ev=1.7;if(o.debt==="l")c.debt=6;if(Object.keys(c).length)opt.cust=c;}
     unloadMods();loadMods(mods);newGame(opt);closeOverlay("startOverlay");afterLoad();startMusic();G.paused=false;autosave();toast(startToast());
   };
 };
@@ -254,7 +254,7 @@ function soDraw(){
   function s2(k,l,lab){return '<label class="frow"><span>'+lab+'</span><select class="psel" data-si="'+k+'">'+l.map(function(x){return '<option value="'+x[0]+'"'+(String(o[k])===String(x[0])?" selected":"")+'>'+x[1]+'</option>';}).join("")+'</select></label>';}
   $("startPlus").innerHTML='<div class="mini strong">玩法</div><div class="diff seg2">'+b("tab","free","自由經營","選模式與規則")+b("tab","scen","劇本","10 個有目標的開局")+'</div>'+
     (o.tab==="scen"?'<div class="scen-list">'+SCENARIOS.map(function(s){return b("scen",s.id,(L.scen[s.id]?"★ ":"")+s.name,s.d+"<br>目標："+s.goal);}).join("")+'</div>':
-      '<div class="diff modes">'+Object.keys(MODES).map(function(k){return b("mode",k,MODES[k].name,MODES[k].desc);}).join("")+'</div>'+(o.mode==="sandbox"?'<div class="mini strong">沙盒設定</div>'+s2("money",[[0,"預設"],[1e6,"$1M"],[1e7,"$10M"],[1e8,"$100M"]],"資金")+s2("stage",STAGES.map(function(s,i){return [i,s.name];}),"公司階級")+s2("era",ERAS.map(function(e,i){return [i,e.name];}),"時代")+s2("econ",Object.keys(ECON).map(function(k){return [k,ECON[k].name];}),"景氣")+'<div class="diff seg2">'+b("tech",false,"從頭研究")+b("tech",true,"科技全開")+'</div>':""))+
+      '<div class="diff modes">'+Object.keys(MODES).map(function(k){return b("mode",k,MODES[k].name,MODES[k].desc);}).join("")+'</div>'+(o.mode==="sandbox"?'<div class="mini strong">沙盒設定</div>'+s2("money",[[0,"預設"],[1e6,"$1M"],[1e7,"$10M"],[1e8,"$100M"]],"資金")+s2("stage",STAGES.map(function(s,i){return [i,s.name];}),"公司階級")+s2("fl",[[0,"預設"],[8,"8 樓"],[12,"12 樓"],[20,"20 樓"],[30,"30 樓"]],"總部幾樓")+s2("era",ERAS.map(function(e,i){return [i,e.name];}),"時代")+s2("econ",Object.keys(ECON).map(function(k){return [k,ECON[k].name];}),"景氣")+'<div class="diff seg2">'+b("tech",false,"從頭研究")+b("tech",true,"科技全開")+'</div>':""))+
     '<details class="more-opt"'+(o.open?" open":"")+'><summary>更多設定</summary>'+(o.tab==="free"?s2("rv",[["l","較弱"],["n","一般"],["h","較強"]],"對手強度")+s2("ev",[["l","較少"],["n","一般"],["h","較多"]],"事件頻率")+s2("debt",[["n","照模式"],["l","可以撐 6 個月"]],"負債寬限"):"")+
       s2("season",[["null","沒有"]].concat(SEASONS.map(function(s){return [s.id,s.name+"："+s.d];})),"主題季")+'<label class="frow"><span>世界種子</span><input class="psel" data-si="seed" inputmode="numeric" maxlength="10" placeholder="空白為隨機" value="'+esc(o.seed)+'"></label>'+
       (L.n?'<div class="diff seg2">'+b("leg",true,"帶著傳承","第 "+(L.n+1)+" 次創業")+b("leg",false,"從零開始")+'</div>':"")+(modList().some(function(m){return m.on;})?sub("會使用模組："+modList().filter(function(m){return m.on;}).map(function(m){return esc(m.d.name);}).join("、")):"")+'</details>';

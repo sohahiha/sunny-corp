@@ -13,7 +13,10 @@ function botEmptyPlot(type){
 /* 照同一個格局蓋：每塊地南邊留一排走道，中間那一欄再留兩格寬的直走道，其餘是一間大房間或兩間小房間 */
 function botGo(f,kind,a,c,d,e){return SP.commit(f,SP.plan(f,kind,a,c,d,e));}
 function botRect(f,q){return f>1&&q.j===3?[q.x,q.y+1,8,6,q.y+1]:[q.x,q.y,8,q.h-1,q.y+q.h-1];}
+/* 出租、設備層、避難層不能用 */
+function botOwn(k){var f=SP.reg[k].f;return f<=TOW_BASE||["own","lobby"].indexOf(floorUse(f))>=0;}
 function botYards(f){
+  if(f>TOW_BASE)return [];      // 塔樓比較小，照土地切的隔間放不下
   return YARD.slice().sort(function(a,b){return a.ring-b.ring;}).filter(function(q){
     if(q.id===YARD_HOME||yardMiss(q))return false;var F=SP.fl[f],R=botRect(f,q);
     for(var y=R[1];y<R[1]+R[3];y++)for(var x=R[0];x<R[0]+R[2];x++){var v=F.D.id[y*BD.W+x];if(v&&!SP.reg[F.key[v]].hall)return false;}return true;});
@@ -50,7 +53,7 @@ function botDesks(k,max,reserve){
   return n;
 }
 function botSeats(reserve){
-  var ks=rentedPlots().filter(function(k){var r=G.rooms[k];return !roomShut(k)&&(!r?isBigPlot(k):ROOMS[r.type].office&&!r.build);}).sort(function(a,b){return (G.rooms[a]?0:1)-(G.rooms[b]?0:1);});
+  var ks=rentedPlots().filter(function(k){var r=G.rooms[k];return botOwn(k)&&!roomShut(k)&&(!r?isBigPlot(k):ROOMS[r.type].office&&!r.build);}).sort(function(a,b){return (G.rooms[a]?0:1)-(G.rooms[b]?0:1);});
   for(var i=0;i<ks.length;i++)if(botDesks(ks[i],3,reserve))return true;
   var k=botSpace("open",reserve);return !!k&&!!botDesks(k,3,reserve);
 }

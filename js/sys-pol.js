@@ -33,7 +33,7 @@ var _pFire=fire;fire=function(id){var r=_pFire(id);if(!r&&G.pol&&G.stage>=2)polA
 function protOn(g){return G.pol.on.filter(function(o){return !g||o.g===g;})[0]||null;}
 function protBiz(b){return b==="soft"?G.co==="soft"||liveProducts().length>0:!!bizL(b);}
 function protPick(g){
-  var l=PROT.filter(function(p){return p.g===g&&(!p.biz||protBiz(p.biz))&&(polV(p.pol)<0||(G.pol.ef[p.pol]||0)<0);}),P=G.pol;if(!l.length)l=PROT.filter(function(p){return p.g===g&&!p.biz;});
+  var l=PROT.filter(function(p){return p.g===g&&(!p.biz||protBiz(p.biz))&&(!p.cond||p.cond())&&(polV(p.pol)<0||(G.pol.ef[p.pol]||0)<0);}),P=G.pol;if(!l.length)l=PROT.filter(function(p){return p.g===g&&!p.biz&&(!p.cond||p.cond());});
   return wpick(l,function(p){return (P.seen[p.id]?.3:1)*(p.biz?2:1);});
 }
 function protStart(id){

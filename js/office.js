@@ -43,8 +43,8 @@ function here(x,y,rad){return BD.nearNode(SP.fl[curFloor()].B,OFF.nav,x,y,rad||.
 function nodeAt(n){return {x:n%BD.NW/BD.Q,y:Math.floor(n/BD.NW)/BD.Q};}
 /* 進出口：街上固定幾個點，走過的路線可以重複用 */
 function streetSpot(){return {x:14+Math.floor(rnd()*8)*2.5,y:BD.STREET+.5};}
-/* 樓梯口（左）或電梯口（右） */
-function gateSpot(f,how){var B=SP.fl[f]&&SP.fl[f].B,g=B&&(B.gate||B.core);return g?{x:g.x+(how==="lift"?1.5:.5),y:g.y+.5}:streetSpot();}
+/* 樓梯口（左）或電梯口（右）。i 是第幾台電梯 */
+function gateSpot(f,how,i){var B=SP.fl[f]&&SP.fl[f].B,g=B&&(B.gate||B.core);return g?{x:g.x+(how==="lift"?1.5+liftDx(i):.5),y:g.y+.5}:streetSpot();}
 /* 座位：椅子的位置、面向、坐下前要先走到哪一點 */
 function seatAt(k,i){
   var key=k+"#"+i,s=OFF.seats[key];if(s)return s;
@@ -100,7 +100,7 @@ function goTo(p,t){
 /* ---------- 上下樓 ----------
    每個人都記著自己在哪一層。要去別層：走到樓梯口或電梯口 → 進去 → 過一會兒從那一層的同一個位置走出來。
    一樓看得到樓上的同事進門、走過大廳、上樓；切換到樓上，會看到他們陸續從樓梯和電梯出來。 */
-function howUp(a,b){var d=Math.abs(a-b);return G.lift.down>0||rnd()<(d===1?.5:d===2?.1:0)?"stair":"lift";}
+function howUp(a,b){var d=Math.abs(a-b);if(liftTall())return liftHow(a,b);return G.lift.down>0||rnd()<(d===1?.5:d===2?.1:0)?"stair":"lift";}
 /* 去第 f 層的 t。t 可以是函式，走到那一層再決定 */
 function travel(p,f,t){
   if(!t)return false;p.spot=null;if(p.f===f&&!p.core)return goTo(p,typeof t==="function"?t():t);
@@ -109,16 +109,16 @@ function travel(p,f,t){
 /* c 是這一幀能走幾格 */
 function trip(p,c){
   if(p.core){                                                    // 在樓梯間或電梯裡
-    p.core.l-=c;if(p.core.l>0)return;var g=gateSpot(p.core.f,p.core.how);
-    p.f=p.core.f;p.x=g.x*TS;p.y=g.y*TS;p.at=undefined;if(p.core.how==="lift"&&p.f===curFloor())OFF.door=.9;p.core=null;return;
+    p.core.l-=c;if(p.core.l>0)return;var g=gateSpot(p.core.f,p.core.how,p.core.i);
+    p.f=p.core.f;p.x=g.x*TS;p.y=g.y*TS;p.at=undefined;if(p.core.how==="lift"&&p.f===curFloor()){OFF.door=.9;OFF.doorI=p.core.i||0;}p.core=null;return;
   }
   var j=p.jr;if(!j)return;
   if(p.f===j.f){p.jr=null;goTo(p,typeof j.t==="function"?j.t():j.t);return;}
   if(p.to||p.gh||p.path.length)return;
-  if(!j.at){j.at=1;var q=gateSpot(p.f,j.how);if(!goTo(p,q)){p.x=q.x*TS;p.y=q.y*TS;}return;}
+  var hop=j.hop;if(!j.at){j.at=1;hop=j.hop=j.how==="lift"?liftHop(p.f,j.f):null;if(j.how==="lift"&&!hop)j.how="stair";var q=gateSpot(p.f,j.how,hop?hop.i:0);if(!goTo(p,q)){p.x=q.x*TS;p.y=q.y*TS;}return;}
   var d=Math.abs(j.f-p.f);
-  if(j.how==="lift"){j.w+=c;var need=liftSlow()>0?16:5;if(j.w>need-3&&p.f===curFloor())OFF.door=.6;if(j.w<need)return;}      // 等電梯；太擠的時候要排久一點
-  p.core={f:j.f,how:j.how,l:j.how==="lift"?3+d*3:d*9};j.at=0;j.w=0;
+  if(j.how==="lift"){j.w+=c;var need=liftWait(p.f,j.f);if(j.w>need-3&&p.f===curFloor()){OFF.door=.6;OFF.doorI=hop?hop.i:0;}if(j.w<need)return;}      // 等電梯；太擠的時候要排久一點
+  if(hop)d=Math.abs(hop.f-p.f);p.core={f:hop?hop.f:j.f,how:j.how,i:hop?hop.i:0,l:j.how==="lift"?3+d*(d>6?1.5:3):d*9};j.at=0;j.w=0;
 }
 /* 走到了休息的位子就坐下 */
 function sitDown(p){if(p.spot&&!enRoute(p)){p.sit=true;p.face=p.spot.r;p.at=p.f===curFloor()?p.spot.n:undefined;}}

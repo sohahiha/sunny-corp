@@ -52,7 +52,7 @@ group("save",function(){
   ['{}','null','{"ver":1}','{"ver":99,"name":"x"}','[]','{"ver":2,"staff":"x"}'].forEach(function(j){run('var bk=G.name,e3;try{applySave(JSON.parse('+JSON.stringify(j)+'));e3="";}catch(e){e3=e.message;}');t("壞存檔會被擋下 "+j,run('typeof e3==="string"&&e3.length>0&&G.name===bk'),run('e3'));});
 });
 ["scen","scen2"].forEach(function(gn,gi){group(gn,function(){
-  run('SCENARIOS.map(function(s){return s.id;})').filter(function(x,i){return i%2===gi;}).forEach(function(id){run('runBot({strat:"adv",style:"tech",diff:"normal",seed:99,years:1.2,scen:"'+id+'"})');var n=run('scan(G,"G",0,[]).join()');t("劇本 "+id,!n,n);});
+  run('SCENARIOS.map(function(s){return s.id;})').filter(function(x,i){return i%2===gi;}).filter(function(x,i){var SH=(process.env.SHARD||"0/1").split("/");return i%SH[1]===+SH[0];}).forEach(function(id){run('runBot({strat:"adv",style:"tech",diff:"normal",seed:99,years:1.2,scen:"'+id+'"})');var n=run('scan(G,"G",0,[]).join()');t("劇本 "+id,!n,n);});
 });});
 group("modes",function(){
   run('Object.keys(MODES)').forEach(function(m){run('runBot({strat:"adv",style:"design",diff:"normal",seed:15,years:1,mode:"'+m+'"})');var n=run('scan(G,"G",0,[]).join()');t("模式 "+m,!n,n);});
@@ -451,6 +451,7 @@ require("./test-snd.js")(group,t);
 require("./test-xmas.js")(group,t,run);
 require("./test-big.js")(group,t,run);
 require("./test-saga.js")(group,t,run);
+require("./test-tower.js")(group,t,run);
 group("perf",function(){
   run('runBot({strat:"care",style:"design",diff:"normal",seed:314187,years:4})');var a=Date.now();run('for(var i=0;i<56;i++){var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();}');var ms=(Date.now()-a)/56;t("後期每天計算少於 25 毫秒",ms<25,ms.toFixed(1)+" ms，員工 "+run('G.staff.length'));
   var kb=run('serialize().length')/1024;t("存檔小於 700 KB",kb<700,kb.toFixed(0)+" KB");console.log("  後期每天 "+ms.toFixed(1)+" ms、存檔 "+kb.toFixed(0)+" KB、員工 "+run('G.staff.length'));

@@ -114,7 +114,17 @@ var SND_BIG={
   stk_gavel:[[180,0,.07,"triangle",.2,90],[1200,0,.03,"noise",.16,500,.9],[180,.2,.08,"triangle",.2,90],[1200,.2,.03,"noise",.16,500,.9]],  // 議事槌：叩、叩
   xm_clock:sAll(sBell(392,0,.07,1),sBell(392,.6,.07,1),sBell(330,1.2,.06,1))                                                               // 午夜的鐘
 };
-var SND_BIG_CUE={era_open:"♪ 翻開新的一頁",dis_wind:"♪ 大風",dis_quake:"♪ 地震",dis_warn:"♪ 預警",pr_shout:"♪ 門口有人喊口號",pr_deal:"♪ 談成了",stk_bell:"♪ 鐘聲",stk_open:"♪ 敲鐘上市",stk_up:"♪ 股價上漲",stk_down:"♪ 股價下跌",stk_gavel:"♪ 議事槌",xm_bell:"♪ 鈴鐺",xm_market:"♪ 市集",xm_choir:"♪ 合唱",xm_gift:"♪ 拆禮物",xm_ball:"♪ 雪球",xm_clock:"♪ 午夜鐘聲"};
+Object.assign(SND_BIG,{
+  tw_ding:sAll(sBell(988,0,.05,.35),sBell(784,.18,.045,.5)),                                                                              // 電梯到了：叮咚
+  tw_door:[[1400,0,.28,"noise",.06,500,.7],[220,.28,.06,"triangle",.09,150]],                                                                // 電梯門
+  tw_fast:[[260,0,.55,"sawtooth",.02,620],[900,0,.6,"noise",.06,2200,.6],[988,.62,.3,"sine",.045]],                                          // 高速電梯：風聲往上
+  tw_crane:[[110,0,.5,"sawtooth",.035,150],[150,.5,.35,"sawtooth",.03,110],[1200,.86,.05,"noise",.1,500,.9]],                              // 吊車
+  tw_beam:[[420,0,.5,"triangle",.09,400],[1130,0,.35,"sine",.05,1100],[2100,0,.04,"noise",.14,900,.8],[330,.42,.45,"triangle",.06,320]],     // 鋼樑：鏘
+  tw_glass:[[2400,0,.07,"sine",.045],[3100,.1,.07,"sine",.04],[3700,.2,.25,"sine",.035]],                                                  // 裝玻璃
+  tw_top:[[523,0,.16,"triangle",.06],[659,.15,.16,"triangle",.06],[784,.3,.16,"triangle",.06],[1047,.46,.6,"triangle",.06],[700,.5,.55,"noise",.05,1200,.6]],   // 上樑典禮
+  tw_wind:[[340,0,1.1,"noise",.1,900,.5],[760,.25,.8,"noise",.05,420,.9]]                                                                 // 高處的風
+});
+var SND_BIG_CUE={tw_ding:"♪ 電梯到了",tw_door:"♪ 電梯門",tw_fast:"♪ 高速電梯",tw_crane:"♪ 吊車",tw_beam:"♪ 鋼樑",tw_glass:"♪ 裝玻璃",tw_top:"♪ 上樑典禮",tw_wind:"♪ 高處的風",era_open:"♪ 翻開新的一頁",dis_wind:"♪ 大風",dis_quake:"♪ 地震",dis_warn:"♪ 預警",pr_shout:"♪ 門口有人喊口號",pr_deal:"♪ 談成了",stk_bell:"♪ 鐘聲",stk_open:"♪ 敲鐘上市",stk_up:"♪ 股價上漲",stk_down:"♪ 股價下跌",stk_gavel:"♪ 議事槌",xm_bell:"♪ 鈴鐺",xm_market:"♪ 市集",xm_choir:"♪ 合唱",xm_gift:"♪ 拆禮物",xm_ball:"♪ 雪球",xm_clock:"♪ 午夜鐘聲"};
 Object.assign(SND_AMB,{
   snow:[[700,0,.07,"noise",.16,300,1.1],[2600,.02,.05,"noise",.05,1700,.8]],                                                             // 踩雪：沙、沙
   fire:[[1900,0,.02,"noise",.12,900,1.4],[2700,.05,.015,"noise",.1,1500,1.4],[1300,.13,.025,"noise",.1,700,1.3]],                         // 壁爐：劈啪

@@ -69,7 +69,7 @@ function migrate(o){
 
 /* ================= 樓層 =================
    每一層的隔間各自蓋，房間屬於哪一層記在 PLOTS[k].floor（sys-space.js 依實際的牆產生） */
-var FLOORS=[null,{stage:0,cost:0},{stage:3,cost:1500000},{stage:5,cost:14000000},{stage:7,cost:60000000}];
+var FLOORS=[null,{stage:0,cost:0},{stage:3,cost:1500000},{stage:5,cost:14000000},{stage:5,cost:60000000}];
 function floorOf(k){return PLOTS[k].floor||1;}
 function floorKeys(f){return SP.keys[f]||[];}
 function plotOpen(k){return !!PLOTS[k];}

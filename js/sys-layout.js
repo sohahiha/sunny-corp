@@ -50,7 +50,7 @@ var LAY_GRP={
   biz:{name:"商務樓",rooms:["sales","meeting","showroom","press","support","board","gops","legal","finroom","opsroom","hr"],bid:.03,desc:"投標勝率"},
   cre:{name:"創意樓",rooms:["studio","mkt","content","media","livestudio","museum"],brand:.4,desc:"品牌知名度"},
   life:{name:"生活樓",rooms:["pantry","lounge","canteen","gym","clinic","nursery","garden","library","classroom","solar"],mor:1.5,desc:"士氣"}
-},LAY_GRP_KEYS=Object.keys(LAY_GRP),LAY_NEED=[5,8],LAY_OF={};
+},LAY_GRP_KEYS=Object.keys(LAY_GRP),LAY_NEED=[5,8],LAY_FLMAX=6,LAY_OF={};
 LAY_GRP_KEYS.forEach(function(g){LAY_GRP[g].rooms.forEach(function(t){LAY_OF[t]=g;});});
 
 /* rooms 是 G.rooms 這種格式。plan 為真時，施工中的房間也當成蓋好了（預覽用） */
@@ -74,9 +74,10 @@ function layCalc(rooms,plan){
   for(var f=1;f<FLOORS.length;f++){
     var n={},best=null;floorKeys(f).forEach(function(k){var r=rooms[k],g=ok(r,k)&&LAY_OF[r.type];if(g)n[g]=(n[g]||0)+1;});
     LAY_GRP_KEYS.forEach(function(g){if(n[g]&&(!best||n[g]>n[best]))best=g;});if(!best)continue;
-    var lv=n[best]>=LAY_NEED[1]?2:n[best]>=LAY_NEED[0]?1:0,Q=LAY_GRP[best];o.floors[f]={g:best,n:n[best],lv:lv};
-    if(lv)["rp","mor","bid","brand"].forEach(function(x){if(Q[x])o[x]+=Q[x]*lv;});
+    var lv=n[best]>=LAY_NEED[1]?2:n[best]>=LAY_NEED[0]?1:0;o.floors[f]={g:best,n:n[best],lv:lv};
   }
+  var top=Object.keys(o.floors).filter(function(f){return o.floors[f].lv;}).sort(function(a,b){return o.floors[b].lv-o.floors[a].lv||a-b;}).slice(0,LAY_FLMAX);      // 樓層特色最多算 6 層
+  top.forEach(function(f){var F=o.floors[f],Q=LAY_GRP[F.g];["rp","mor","bid","brand"].forEach(function(x){if(Q[x])o[x]+=Q[x]*F.lv;});});
   o.rp=clamp(o.rp,-.12,.25);o.mor=clamp(o.mor,-4,6);o.bid=clamp(o.bid,0,.12);o.sick=clamp(o.sick,-.25,0);o.grow=clamp(o.grow,0,.2);o.up=clamp(o.up,-.09,0);o.brand=clamp(o.brand,0,2);
   return o;
 }
@@ -98,6 +99,7 @@ function layFx(L,p){
 var LIFT_CAP=[0,55,125,240],LIFT_COST=[0,0,260000,1100000];
 function liftUse(){return memo("lift",function(){if((G.floors||1)<2)return 0;return sum(G.staff,function(s){return s.seat&&floorOf(s.seat.k)>1?1:0;});});}
 function liftSlow(){if((G.floors||1)<2)return 0;if(G.lift.down>0)return .06;return clamp((liftUse()-LIFT_CAP[G.lift.lv])*.0012,0,.05);}
+function liftSlowAt(f){return f>1?liftSlow():0;}                  // 某一層的人因為電梯少做多少；高樓見 sys-lift.js
 function liftBlock(){if(G.floors<2)return "二樓以上才需要電梯";if(G.lift.lv>=3)return "已經是最快的電梯";if(G.money<LIFT_COST[G.lift.lv+1])return "資金不足，需要 "+fmtMoney(LIFT_COST[G.lift.lv+1]);return "";}
 function liftUp(){var e=liftBlock();if(e)return e;G.lift.lv++;G.lift.down=0;addMoney(-LIFT_COST[G.lift.lv],"build");HOOK.log("電梯升級到 "+G.lift.lv+" 級，可以載 "+LIFT_CAP[G.lift.lv]+" 人","good");memoClear();return "";}
 
@@ -106,7 +108,7 @@ function liftUp(){var e=liftBlock();if(e)return e;G.lift.lv++;G.lift.down=0;addM
 var LMUL=null,LMUL_T=-1,RMUL={};      // RMUL：同一間房間的人倍率都一樣，算好一次大家用
 function layMul(k){
   var t=dayPart();if(!LMUL||t!==LMUL_T){LMUL={};RMUL={};LMUL_T=t;}
-  var v=LMUL[k];if(v===undefined){var T=THEMES[G.theme];v=LMUL[k]=1+(layNow().rooms[k]||0)-(floorOf(k)>1?liftSlow():0)+(T&&T.out||0);}return v;
+  var v=LMUL[k];if(v===undefined){var T=THEMES[G.theme];v=LMUL[k]=1+(layNow().rooms[k]||0)-liftSlowAt(floorOf(k))+(T&&T.out||0);}return v;
 }
 var _lMemoClear=memoClear;memoClear=function(){LMUL=null;_lMemoClear();};
 var _lRoomMult=roomMult;roomMult=function(s){
@@ -194,7 +196,7 @@ var _lTickBuild=tickBuild;tickBuild=function(){
 function readyRoom(f){return pick(PLOT_KEYS.filter(function(k){var r=roomReady(k);return r&&r.type!=="boss"&&(!f||f(r));}));}
 function farSite(){return pick(G.sites.filter(function(t){return !t.build;}));}
 EVENTS.push(
-  {id:"lift",w:1,cond:function(){return G.floors>=2&&G.lift.lv<3&&!G.lift.down;},make:function(){var c=scaleCash(1800);
+  {id:"lift",w:1,cond:function(){return G.floors>=2&&G.floors<5&&G.lift.lv<3&&!G.lift.down;},make:function(){var c=scaleCash(1800);
     return {title:"電梯故障",text:"電梯卡在兩層樓中間，樓上的同事只好走樓梯。",choices:[
       {t:"請原廠馬上來修",sub:"花 "+fmtMoney(c)+"，今天就好",fn:function(){addMoney(-c,"event");return "師傅一小時就修好了";}},
       {t:"排一般維修",sub:"花 "+fmtMoney(Math.round(c*.25))+"，樓上產出 −6%，5 天",fn:function(){addMoney(-Math.round(c*.25),"event");G.lift.down=5;return "這幾天先走樓梯";}},
@@ -242,7 +244,7 @@ var _lAdvisors=advisors;advisors=function(){
   var o=_lAdvisors(),l=layNow(),b=l.links.filter(function(x){return x.bad;})[0],w=G.lay.wish;
   if(b){var q=b.q,n=b.a===q?b.b:b.a;o.push({who:"營運長",t:ROOMS[G.rooms[q].type].name+"太吵了",why:"旁邊是"+ROOMS[G.rooms[n].type].name,eff:"搬開就不會再扣分，每月第一次搬房間免費",tab:"office",lv:1});}
   if(w)o.push({who:"人資長",t:w.who+" 有一個佈局心願",why:"希望「"+ROOMS[w.a].name+"」旁邊是「"+ROOMS[w.b].name+"」，還有 "+w.left+" 天",eff:"士氣 +5、獎金 "+fmtMoney(w.cash),tab:"office",lv:1});
-  if(liftSlow()>=.02)o.push({who:"營運長",t:G.lift.down?"電梯正在維修":"電梯排隊太長了",why:"樓上有 "+liftUse()+" 人，電梯能載 "+LIFT_CAP[G.lift.lv]+" 人",eff:"樓上產出少 "+Math.round(liftSlow()*100)+"%",tab:"office",lv:1});
+  if(G.floors<5&&liftSlow()>=.02)o.push({who:"營運長",t:G.lift.down?"電梯正在維修":"電梯排隊太長了",why:"樓上有 "+liftUse()+" 人，電梯能載 "+LIFT_CAP[G.lift.lv]+" 人",eff:"樓上產出少 "+Math.round(liftSlow()*100)+"%",tab:"office",lv:1});
   return o.sort(function(a,b2){return b2.lv-a.lv;});
 };
 

@@ -258,7 +258,7 @@ PANELS.office=function(){
     var e=floorBlock(),F=FLOORS[G.floors+1],h="";
     for(var f=1;f<=G.floors;f++){var ks=floorKeys(f).filter(function(k){return !SP.reg[k].hall;}),n=ks.filter(function(k){return G.rooms[k];}).length;h+=item(f+" 樓",ks.length?n+"/"+ks.length+" 間有用途":"還沒隔房間",UI.floor===f?"<small>目前樓層</small>":btn("前往","floor",f,"ghost sm"),icBox("office"));}
     var mv=floorKeys(UI.floor).filter(function(k){return !SP.reg[k].hall&&(UI.swap||G.rooms[k]&&G.rooms[k].type!=="boss"&&G.rooms[k].type!=="open");});
-    return v+card("樓層",h+(F?item((G.bd.old?"租下 ":"加蓋 ")+(G.floors+1)+" 樓",(e?'<span class="bad-t">'+e+'</span>':G.bd.old?"多一整層空房間":"多一整層空樓板，房間自己隔"+(G.floors<2?"。一樓會多出 2×2 格的樓梯和電梯":""))+"・每層每月多付 "+fmtMoney(rentNow()*.35),btn(fmtMoney(F.cost),"rentFloor","","sm",!!e)):sub("整棟都是你的了。")))+liftCard()+
+    return v+(typeof towShow==="function"&&towShow()?towPanel():card("樓層",h+(F?item((G.bd.old?"租下 ":"加蓋 ")+(G.floors+1)+" 樓",(e?'<span class="bad-t">'+e+'</span>':G.bd.old?"多一整層空房間":"多一整層空樓板，房間自己隔"+(G.floors<2?"。一樓會多出 2×2 格的樓梯和電梯":""))+"・每層每月多付 "+fmtMoney(rentNow()*.35),btn(fmtMoney(F.cost),"rentFloor","","sm",!!e)):sub("整棟都是你的了。")))+liftCard())+
       card("搬動房間",sub("把兩間房間的用途對調，家具跟著搬過去，牆和辦公桌留在原地。")+sub(moveCost()?"這個月已經搬過了，再搬要 "+fmtMoney(moveCost())+"。":"這個月第一次搬房間免費。")+sub(UI.swap?"已選「"+plotName(UI.swap)+"」，再選要對調的位置：":mv.length?"先選一個要搬的房間，再選要對調的位置。":"這層還沒有可以搬的房間。")+mv.map(function(k){return item(plotName(k),SP.reg[k].n+" 格"+(UI.swap&&UI.swap!==k?swapHint(UI.swap,k):""),btn(UI.swap===k?"取消":UI.swap?"換到這裡":"選擇","swap",k,UI.swap===k?"ghost sm":"sm"));}).join(""));
   }
   if(c==="deco"){

@@ -57,7 +57,7 @@ function layPanel(){
   if(w)h+=card("員工心願",'<p><b>'+esc(w.who)+'</b> 希望「'+ROOMS[w.a].name+'」旁邊就是「'+ROOMS[w.b].name+'」。</p>'+sub("還有 "+w.left+" 天。實現後士氣 +5、獎金 "+fmtMoney(w.cash)+"。沒做到也不會扣分。"),"hot");
   var F=o.floors[f],fl="";
   if(F){var Q=LAY_GRP[F.g],nx=F.lv<2?LAY_NEED[F.lv]:0,q=LAY_GRP[F.g];fl='<div class="lrow"><b>'+(F.lv?Q.name+(F.lv>1?"（高級）":""):"還沒有樓層特色")+'</b><small>'+(F.lv?layFx({rp:q.rp,mor:q.mor,bid:q.bid,brand:q.brand},F.lv):"")+(nx?(F.lv?"。":"")+"同類房間 "+F.n+"/"+nx+"，達到就"+(F.lv?"加倍":"成為「"+Q.name+"」，"+Q.desc+"會提升"):"")+'</small></div>';}
-  h+=card("佈局圖"+(G.floors>1?"・"+f+" 樓":""),(G.floors>1?'<div class="seg">'+Array.apply(null,Array(G.floors)).map(function(_,i){return '<button class="'+(f===i+1?"on":"")+'" data-act="floor" data-v="'+(i+1)+'">'+(i+1)+' 樓</button>';}).join("")+'</div>':"")+layMap(f)+sub("綠色「+」是搭配，紅色「!」是太吵。點一下可以看說明，點房間可以改建。")+fl+
+  h+=card("佈局圖"+(G.floors>1?"・"+f+" 樓":""),(G.floors>1&&G.floors<5?'<div class="seg">'+Array.apply(null,Array(G.floors)).map(function(_,i){return '<button class="'+(f===i+1?"on":"")+'" data-act="floor" data-v="'+(i+1)+'">'+(i+1)+' 樓</button>';}).join("")+'</div>':"")+layMap(f)+sub("綠色「+」是搭配，紅色「!」是太吵。點一下可以看說明，點房間可以改建。")+fl+
     '<div class="btnrow">'+btn(LU.show?"地圖上收起名稱":"地圖上顯示搭配","layShow","",LU.show?"sm":"ghost sm")+btn("搬動房間","sv","office:floor","ghost sm")+'</div>');
   var tot=[["搭配",o.good+" 組"],["太吵",o.bad+" 處"],["研究點數",o.rp?layPct(o.rp):"0%"],["士氣",(o.mor>0?"+":o.mor<0?"−":"")+Math.abs(Math.round(o.mor*10)/10)],["投標勝率",o.bid?layPct(o.bid):"0%"],["每月品牌","+"+Math.round(o.brand*100)/100]];
   h+=card("整間公司的佈局效果",'<div class="statline three">'+tot.map(function(x){return stat2(x[0],x[1]);}).join("")+'</div>'+sub("部門的產出加成只給坐在那間的人，單一房間最多 +15%。兩間的效果都提高，加成會變大。"));

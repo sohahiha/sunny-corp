@@ -58,7 +58,7 @@ function careParts(st){
 function upkeepAt(st){var c=careParts(st);return c.room+c.cell;}
 /* 一樓多出土地，樓上的樓板跟著變大 */
 SP.grow=function(f){
-  var n=0;SP.fl.forEach(function(F,i){if(!i)return;for(var y=0;y<BD.H;y++)for(var x=0;x<BD.W;x++){var c=y*BD.W+x;if(F.B.land[c]||!f(x,y)||i>1&&y>=30)continue;F.B.land[c]=1;if(i===1)n++;}F.src=null;});
+  var n=0;SP.fl.forEach(function(F,i){if(!i)return;for(var y=0;y<BD.H;y++)for(var x=0;x<BD.W;x++){var c=y*BD.W+x;if(F.B.land[c]||!f(x,y)||i>1&&y>=30||i>4)continue;F.B.land[c]=1;if(i===1)n++;}F.src=null;});
   SP.undo=[];SP.redo=[];SP.save();SP.load();SP.fl.forEach(function(F){if(F)F.N=BD.nav(F.B);});SP.index();return n;
 };
 
@@ -103,6 +103,8 @@ SP.slab=function(L,at){
   var B=BD.create(0),lab=new Uint8Array(BD.W*BD.H);for(var i=0;i<lab.length;i++)if(L[i]&&i<30*BD.W)B.land[i]=lab[i]=1;
   at=at||SP.LIFT;SP.fence(B,lab);SP.put(B,"lift",at.x,at.y);return SP.finish(B);
 };
+
+SP.newFloor=function(L,at,f){return SP.slab(L,at);};                // 高樓的樓板比較小，見 sys-tower.js
 
 /* ---------- 舊存檔的固定房間 → 牆、門、家具 ----------
    牆放在原本兩間房間的交界線上，牆不再佔格子，所以房間裡面會比以前多出一圈。
@@ -169,13 +171,14 @@ var _pStageUp=stageUp;stageUp=function(){var e=_pStageUp();if(!e){SP.gave=SP.old
 function stageSpace(n){
   var o=[];if(G.bd.old){var k=OLD_KEYS.filter(function(q){return OLD_PLOTS[q].stage===n;}).length;if(k)o.push("老租約多給 "+k+" 間空房間");}
   else if(YARD_MAX[n]>YARD_MAX[n-1])o.push("土地上限 "+YARD_MAX[n-1]+" → "+YARD_MAX[n]+" 塊");
-  FLOORS.forEach(function(F,f){if(f>1&&F.stage===n)o.push("可以加開 "+f+" 樓");});return o;
+  if(typeof TOW_CAP!=="undefined"&&!G.bd.old&&TOW_CAP[n]>4)o.push("最高可以蓋到 "+TOW_CAP[n]+" 樓");
+  else FLOORS.forEach(function(F,f){if(f>1&&f<5&&F.stage===n)o.push("可以加開 "+f+" 樓");});return o;
 }
 
 /* ---------- 讀取：把 G.bd 展開，再整理出其他規則要用的表 ---------- */
 SP.load=function(){
   var b=G.bd;if(!b)return;if(SP.g!==b){SP.fl=[];SP.undo=[];SP.redo=[];SP.g=b;}
-  while(b.f.length<=(G.floors||1)){if(b.old)SP.oldFloor(G,b.f.length);else{var g1=SP.unpack(b.f[b.f.length-1],b.f.length-1),l1=g1.items.filter(function(q){return q.t==="lift";})[0];b.f.push(SP.slab(SP.unpack(b.f[1],1).land,l1));}}
+  while(b.f.length<=(G.floors||1)){if(b.old)SP.oldFloor(G,b.f.length);else{var g1=SP.unpack(b.f[b.f.length-1],b.f.length-1),l1=g1.items.filter(function(q){return q.t==="lift";})[0];b.f.push(SP.newFloor(SP.unpack(b.f[1],1).land,l1,b.f.length));}}
   for(var f=1;f<b.f.length;f++){
     var F=SP.fl[f];if(F&&F.src===b.f[f])continue;
     F=SP.fl[f]={src:b.f[f],B:SP.unpack(b.f[f],f)};F.D=BD.detect(F.B);F.N=BD.nav(F.B);SP.bind(f);
@@ -203,7 +206,7 @@ SP.index=function(){
     F.D.rooms.forEach(function(r){r.open=r.doors.some(function(e){return BD.doorOk(F.N,e).every(Boolean);})||!!F.B.gate&&F.D.id[F.B.gate.y*W+F.B.gate.x]===r.id&&F.N.gate;if(f>1&&!up)r.open=false;id[F.key[r.id]]=r;});
     F.un=[];
     Object.keys(b.k).forEach(function(k){
-      var r=id[k];if(!r)return;var q=SP.rect(r);
+      var r=id[k];if(!r)return;var q=r.q||(r.q=SP.rect(r));
       SP.reg[k]={fit:{},k:k,f:f,r:r,n:r.n,open:!!r.open,hall:!!b.k[k].h,box:q.box,desks:r.seats};SP.slots[k]=[];SP.keys[f].push(k);PLOT_KEYS.push(k);LAY_NB[k]=[];
       PLOTS[k]={x:q.x,y:q.y,w:q.w,h:q.h,floor:f,stage:0,doors:[],n:r.n};
     });
@@ -216,7 +219,8 @@ SP.index=function(){
 };
 /* 隔壁：共用 2 格以上的牆，或隔著 3 格以內的走道、空地面對面 3 格以上 */
 SP.near=function(f){
-  var F=SP.fl[f],W=BD.W,H=BD.H,id=F.D.id,C={};
+  var F=SP.fl[f],W=BD.W,H=BD.H,id=F.D.id,C={},hk=F.D.rooms.map(function(r){return SP.reg[F.key[r.id]].hall?1:0;}).join("");      // 牆和走道沒變的樓層，直接用上次算好的
+  if(F.near&&F.nearD===F.D&&F.nearK===hk)C=F.near;else{
   function hit(a,b,x,y,d){if(a===b)return;var p=a<b?a+","+b:b+","+a,q=C[p]||(C[p]={s:0,g:0,x:0,y:0,n:0});if(d)q.g++;else q.s++;q.x+=x;q.y+=y;q.n++;}
   function pass(v){return !v||SP.reg[F.key[v]].hall;}
   function scan(x,y,dx,dy){
@@ -224,6 +228,7 @@ SP.near=function(f){
     for(i=1;i<=4;i++){u=x+dx*i;var w=y+dy*i;if(u>=W||w>=H)return;var g=id[w*W+u];if(g===v)return;if(!pass(g)){hit(v,g,x+dx*(i+1)/2+(dx?0:.5),y+dy*(i+1)/2+(dy?0:.5),i>1);return;}}
   }
   for(var y=0;y<H;y++)for(var x=0;x<W;x++)if(id[y*W+x]){scan(x,y,1,0);scan(x,y,0,1);}
+  F.near=C;F.nearD=F.D;F.nearK=hk;}
   Object.keys(C).forEach(function(p){
     var q=C[p],v=p.split(",").map(function(i){return F.key[i];});if(q.s<2&&q.g<3)return;
     if(PLOT_KEYS.indexOf(v[0])>PLOT_KEYS.indexOf(v[1]))v.reverse();LAY_EDGE.push(v);LAY_NB[v[0]].push(v[1]);LAY_NB[v[1]].push(v[0]);SP.gap[v[0]+"|"+v[1]]={x:q.x/q.n,y:q.y/q.n};
