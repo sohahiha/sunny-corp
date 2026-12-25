@@ -6,7 +6,7 @@
 /* ---------- 同一小時內重複用到的結果先記著 ---------- */
 var MEMO=new Map(),RLV=new Map(),memoT=-1,MGRS={},MGRT=-1;
 function memo(k,f){var t=G.day*24+(G.clock/60|0);if(t!==memoT){MEMO.clear();RLV.clear();memoT=t;}var v=MEMO.get(k);if(v===undefined){v=f();MEMO.set(k,v);}return v;}
-function memoClear(){MEMO.clear();RLV.clear();MGRT=PANT=OMT=-1;}
+function memoClear(){MEMO.clear();RLV.clear();MGRT=PANT=OMT=CHMT=FMT=-1;}
 function done(k){return !!G.research.done[k];}
 function modeOf(){var m=MODES[G.mode]||MODES.normal;if(!G.cust)return m;var o=memo("mode",function(){return Object.assign({},m,G.cust);});return o;}
 function newsPush(t){G.news.unshift({d:G.day,t:t});if(G.news.length>30)G.news.pop();}
@@ -75,7 +75,8 @@ function rentedPlots(){return PLOT_KEYS.filter(function(k){return !SP.reg[k].hal
 function floorBlock(){var f=G.floors+1,F=FLOORS[f];if(!F)return G.bd&&!G.bd.old?"已經蓋到最高了":"整棟都租下來了";if(G.stage<F.stage)return "要先成為"+STAGES[F.stage].name;if(G.money<F.cost)return "資金不足，需要 "+fmtMoney(F.cost);return "";}
 function rentFloor(){var e=floorBlock();if(e)return e;var fw=G.bd&&!G.bd.old?"加蓋":"租下";G.floors++;addMoney(-FLOORS[G.floors].cost,"floor");chron((G.floors===2&&fw==="加蓋"?"第一次往上蓋：":"")+fw+" "+G.floors+" 樓，辦公室變大了","build");HOOK.log(fw+" "+G.floors+" 樓！可以在新樓層蓋房間了","good");HOOK.sfx("build");memoClear();return "";}
 function floorRent(){return G.floors>1?Math.round(rentNow()*.35*(G.floors-1)):0;}
-roomsOf=function(type){return memo("r:"+type,function(){return PLOT_KEYS.filter(function(k){var r=roomReady(k);return r&&r.type===type;});});};
+/* 所有房間一次分好類，一小時分一次 */
+roomsOf=function(type){var m=memo("rooms",function(){var o={};PLOT_KEYS.forEach(function(k){var r=roomReady(k);if(r)(o[r.type]=o[r.type]||[]).push(k);});return o;});return m[type]||(m[type]=[]);};
 roomLvSum=function(type){
   var t=G.day*24+(G.clock/60|0);if(t!==memoT){MEMO.clear();RLV.clear();memoT=t;}
   var v=RLV.get(type);if(v===undefined){v=sum(roomsOf(type),roomPow);RLV.set(type,v);}return v;
@@ -212,10 +213,12 @@ function roleOut(role){
   return clamp(r,.6,1.5);
 }
 /* 同一間房間裡興趣相同的人越多越有默契；一次把所有房間算好，不用每間都掃過全部員工 */
-function chem(k){return memo("chem",function(){
+var CHM={},CHMT=-1;
+function chem(k){var t=G.day*24+(G.clock/60|0);if(t!==CHMT){CHM=chemCalc();CHMT=t;}return CHM[k]||0;}
+function chemCalc(){
   var c={},o={};G.staff.forEach(function(s){if(!s.seat)return;var r=c[s.seat.k]||(c[s.seat.k]={});r[s.hobby]=(r[s.hobby]||0)+1;});
   Object.keys(c).forEach(function(q){var n=0;Object.keys(c[q]).forEach(function(h){n+=c[q][h]-1;});o[q]=clamp(n*.006,0,.04);});return o;
-})[k]||0;}
+}
 var _roomMult=roomMult;
 roomMult=function(s){
   if(s.site){var t=siteById(s.site);if(!t||t.build)return .5;var C=CITIES[t.city],T=SITE_TYPES[t.type];return 1.06+(T.roles.indexOf(s.role)>=0?(t.type==="support"?.15:.12):0)+(C.clus.roles.indexOf(s.role)>=0?.05:0)+.03*(t.lv-1)-(G.sites.length>4&&cov("exe")<.5?.05:0);}
@@ -244,7 +247,12 @@ function quitMult(s){return clamp((1-cov("hrs")*.3)*(1-Math.min(.3,roomLvSum("cl
 function sickMult(){return clamp(1-roomLvSum("gym")*.15-roomLvSum("clinic")*.15,.3,1)*(G.gev&&G.gev.id==="pandemic"&&G.gev.st==="on"&&G.gev.mit==="sick"?1.6:1);}
 function restAdd(){return Math.min(14,roomLvSum("gym")*4)+(G.progs.quiet?4:0);}
 var _fatMult=fatMult;
-fatMult=function(s){var m=mgrOf(s.role);return _fatMult(s)*(1+cd("pace")*.1)*(G.dgoal[s.role]==="growth"?1.12:1)*(m&&m.style==="steady"?.88:1)*(s.remote?.92:1);};
+var FMR={},FMP=1,FMT=-1;                // 每種職位的疲勞倍率一小時算一次
+fatMult=function(s){
+  var t=G.day*24+(G.clock/60|0);if(t!==FMT){FMR={};FMP=1+cd("pace")*.1;FMT=t;}
+  var x=FMR[s.role];if(!x){var m=mgrOf(s.role);x=FMR[s.role]=[G.dgoal[s.role]==="growth"?1.12:1,m&&m.style==="steady"?.88:1];}
+  return _fatMult(s)*FMP*x[0]*x[1]*(s.remote?.92:1);
+};
 var _trainCost=trainCost;
 trainCost=function(s){return Math.round(_trainCost(s)*(1-Math.min(.45,roomLvSum("classroom")*.15))*(1-cov("hrs")*.2)/100)*100;};
 

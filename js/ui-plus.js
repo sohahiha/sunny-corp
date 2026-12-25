@@ -81,16 +81,16 @@ PANELS.proj=function(){
   if(cur==="biz")return v+bizPanel();
   if(cur==="client")return v+clientPanel();
   var i=h.lastIndexOf('<div class="card');
-  return v+(cur==="offer"?offerPanel():h.slice(0,i));
+  return v+(cur==="offer"?offerPanel():jobTop()+h.slice(0,i)+jobRule());
 };
 function offerPanel(){
   var cap=4+G.stage,n=G.projects.filter(function(p){return p.kind==="contract";}).length;
   return card("外包案邀約",(G.offers.length?G.offers.map(function(o){
-    var e=offerBlock(o,!!o.bid),c=clientBy(o.client),need=Object.keys(o.need).map(function(t){return OUT_NAME[t]+" "+fmtNum(o.need[t]);}).join("・");
-    return '<div class="proj"><div class="proj-head"><b>'+esc(o.client)+"・"+esc(o.name)+'</b><span class="price">'+fmtMoney(o.pay)+'</span></div><div class="sub">'+CSIZE[o.size].name+"・"+INDS[o.ind]+"・"+need+"・"+o.days+" 天・"+o.expire+' 天後失效</div><div class="sub">需要職位：'+needRoles(o)+'</div>'+(missRoles(o)?'<p class="advice warn">⚠ 目前沒有'+missRoles(o)+'</p>':"")+
-      '<div class="sub">'+CLIENT_P[o.p].name+"（"+CLIENT_P[o.p].desc+"）"+(c?"・信任 "+Math.round(c.trust):"・新客戶")+"・品質要 "+Math.round(o.minQ)+'</div>'+
+    var e=offerBlock(o,!!(o.bid||o.pitch)),c=clientBy(o.client),need=Object.keys(o.need).map(function(t){return OUT_NAME[t]+" "+fmtNum(o.need[t]);}).join("・");
+    return '<div class="proj"><div class="proj-head">'+jobTag(o)+'<b>'+esc(o.client)+"・"+esc(o.name)+'</b><span class="price">'+fmtMoney(o.pay)+'</span></div><div class="sub">'+CSIZE[o.size].name+"・"+INDS[o.ind]+"・"+need+"・"+jobDays(o)+"・"+o.expire+' 天後失效</div><div class="sub">需要職位：'+needRoles(o)+'</div>'+(missRoles(o)?'<p class="advice warn">⚠ 目前沒有'+missRoles(o)+'</p>':"")+
+      '<div class="sub">'+CLIENT_P[o.p].name+"（"+CLIENT_P[o.p].desc+"）"+(c?"・信任 "+Math.round(c.trust):"・新客戶")+"・品質要 "+Math.round(o.minQ)+'</div>'+jobLine(o)+
       (o.bid?'<div class="sub warn-t">公開招標：連你共 '+(o.bid+1)+" 家，最強對手 "+esc(o.rv)+'</div>':o.term!=="std"?'<div class="sub good-t">條件：'+TERMS[o.term].name+'</div>':"")+(e?'<div class="sub bad-t">'+e+'</div>':"")+
-      '<div class="btnrow">'+(o.bid?btn("準備投標","bidDlg",o.id,"sm",!!e):btn("接案","acceptO",o.id,"sm",!!e)+btn("談條件","termDlg",o.id,"ghost sm"))+btn("婉拒","declineO",o.id,"ghost sm")+'</div></div>';}).join(""):sub("目前沒有新案子。業務人員會帶來更多、更大的案子。"))+
+      '<div class="btnrow">'+(o.bid?btn("準備投標","bidDlg",o.id,"sm",!!e):o.pitch?jobBtns(o,e):btn("接案","acceptO",o.id,"sm",!!e)+btn("談條件","termDlg",o.id,"ghost sm"))+btn("婉拒","declineO",o.id,"ghost sm")+'</div></div>';}).join(""):sub("目前沒有新案子。業務人員會帶來更多、更大的案子。"))+
     sub("進行中 "+n+"/"+cap+" 件・案源點數還剩 "+Math.floor(G.leads)+"（業務每天的業績會存進來，每 "+Math.round(leadCost(0))+" 點換一個小案子）"));
 }
 function clientPanel(){

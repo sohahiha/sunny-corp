@@ -85,7 +85,7 @@ UI.render=function(){
   UI.badges();
 };
 UI.badges=function(){
-  var n={proj:G.offers.filter(function(o){return !offerBlock(o);}).length,office:PLOT_KEYS.filter(function(k){return G.rooms[k]&&G.rooms[k].build;}).length,
+  var n={proj:G.offers.filter(function(o){return !offerBlock(o,!!o.pitch);}).length,office:PLOT_KEYS.filter(function(k){return G.rooms[k]&&G.rooms[k].build;}).length,
     lab:roomsOf("lab").length&&!G.research.cur&&RES_KEYS.some(function(k){return !canResearch(k);})?"!":0,
     goal:STAGES[G.stage+1]&&!canStageUp()?"!":0,org:advisors().filter(function(a){return a.lv>=2&&a.tab==="org";}).length?"!":0,world:G.stage>=5&&!countryCount()?"!":0,corp:G.inno.some(function(x){return x.wait;})?"!":0};
   document.querySelectorAll("#toolbar button").forEach(function(b){
@@ -164,7 +164,7 @@ PANELS.proj=function(){
       btn("↑","pUp",p.id,"ghost sm",i===0,"提高優先")+btn("↓","pDown",p.id,"ghost sm",i===G.projects.length-1,"降低優先")+btn(p.hold?"繼續":"暫停","pHold",p.id,"ghost sm")+btn("✕","pDrop",p.id,"ghost sm",false,"放棄")+'</span></div>'+
       '<div class="sub">'+(p.kind==="contract"?CSIZE[p.size].name+"案・報酬 "+fmtMoney(p.pay)+"・期限 "+(p.left>=0?"剩 "+p.left+" 天":'<span class="bad-t">逾期 '+(-p.left)+" 天</span>"):
         p.kind==="product"?CATS[p.cat].name+"・"+AUDS[p.aud]+"・"+PSIZE[p.size].name+"・熱度 "+Math.round(p.hype||0):"版本更新")+'</div>'+
-      (p.phase==="polish"?'<p class="sub">開發完成，測試打磨中（'+p.polishLeft+' 天後上市）</p>':projBars(p)+(missRoles(p)?'<p class="advice warn">'+missWarn(p)+'</p>':"")+bizNote(p))+
+      (p.phase==="polish"?'<p class="sub">開發完成，測試打磨中（'+p.polishLeft+' 天後上市）</p>':projBars(p)+(missRoles(p)?'<p class="advice warn">'+missWarn(p)+'</p>':"")+bizNote(p)+jobNote(p))+
       '<div class="sub'+(late||eta<0?" bad-t":"")+'">'+(p.hold?"已暫停":p.phase==="polish"?"":eta<0?missRoles(p)?"做不完":"能做的人都不在，暫時沒有進度":"預計 "+eta+" 天完成"+(late?"，會逾期！":""))+(p.qn?"・品質 "+Math.round(projQuality(p)):"")+'</div></div>';
   }).join("");
   h+=card("進行中的專案（由上往下優先）",(list||'<p class="sub">沒有專案。接案或開發新產品吧。</p>')+'<div class="btnrow">'+btn("開發新產品","newProd","","")+'</div>'+

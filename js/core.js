@@ -543,7 +543,7 @@ function genOffers(){
 }
 function tickStaff(wk){
   var perks=PERKS[G.policy.perks],hrs=HOURS[G.policy.hours],social=G.staff.filter(function(s){return has(s,"social");}).length;
-  var pc=pantryCov(),lc=loungeCov(),cc=canteenCov(),hrLv=roomLvSum("hr");
+  var pc=pantryCov(),lc=loungeCov(),cc=canteenCov(),hrLv=roomLvSum("hr"),ments=G.staff.filter(function(s){return has(s,"mentor");});
   G.staff.slice().forEach(function(s){
     // 疲勞恢復
     var rec=wk?38:58;rec+=lc*10+cc*6+restAdd();
@@ -558,7 +558,7 @@ function tickStaff(wk){
     s.mor=clamp(s.mor+(target-s.mor)*sp+(has(s,"fragile")?gauss()*3:0),0,100);
     // 成長
     if(wk&&present(s)&&s.skill<s.pot){
-      var mentor=G.staff.some(function(o){return o!==s&&o.role===s.role&&has(o,"mentor")&&o.skill>s.skill;});
+      var mentor=ments.some(function(o){return o.role===s.role&&o.skill>s.skill&&G.staff.indexOf(o)>=0;});
       var gr=(s.pot-s.skill)*.0013*(has(s,"genius")?1.6:1)*(1+.12*hrLv)*(mentor?1.2:1)*(s.age<26?1.3:s.age>40?.6:1)*(.7+.6*s.mor/100)*growMult(s);
       s.skillF=(s.skillF||0)+gr;
       if(s.skillF>=1){var n=Math.floor(s.skillF);s.skillF-=n;var old=titleOf(s.skill);s.skill=Math.min(s.pot,s.skill+n);

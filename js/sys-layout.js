@@ -103,13 +103,16 @@ function liftUp(){var e=liftBlock();if(e)return e;G.lift.lv++;G.lift.down=0;addM
 
 /* ---------- 接到產出、研究、士氣等倍率 ---------- */
 /* 每位員工每分鐘都會用到，所以同一小時內每間房間只算一次 */
-var LMUL=null,LMUL_T=-1;
+var LMUL=null,LMUL_T=-1,RMUL={};      // RMUL：同一間房間的人倍率都一樣，算好一次大家用
 function layMul(k){
-  var t=G.day*24+(G.clock/60|0);if(!LMUL||t!==LMUL_T){LMUL={};LMUL_T=t;}
+  var t=G.day*24+(G.clock/60|0);if(!LMUL||t!==LMUL_T){LMUL={};RMUL={};LMUL_T=t;}
   var v=LMUL[k];if(v===undefined){var T=THEMES[G.theme];v=LMUL[k]=1+(layNow().rooms[k]||0)-(floorOf(k)>1?liftSlow():0)+(T&&T.out||0);}return v;
 }
 var _lMemoClear=memoClear;memoClear=function(){LMUL=null;_lMemoClear();};
-var _lRoomMult=roomMult;roomMult=function(s){return s.seat&&!s.site&&!s.remote?_lRoomMult(s)*layMul(s.seat.k):_lRoomMult(s);};
+var _lRoomMult=roomMult;roomMult=function(s){
+  if(!s.seat||s.site||s.remote)return _lRoomMult(s);
+  var k=s.seat.k,l=layMul(k),v=RMUL[k];return v===undefined?RMUL[k]=_lRoomMult(s)*l:v;
+};
 var _lLabRP=labRP;labRP=function(){var T=THEMES[G.theme];return _lLabRP()*(1+layNow().rp+(T&&T.rp||0));};
 var _lMoraleAdd=moraleAdd;moraleAdd=function(s){var T=THEMES[G.theme];return clamp(_lMoraleAdd(s)+(away(s)?0:layNow().mor)+(T&&T.mor||0)+(offRank().i>=4?2:0),-20,24);};
 var _lSickMult=sickMult;sickMult=function(){return Math.max(.2,_lSickMult()*(1+layNow().sick));};

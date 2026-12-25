@@ -118,6 +118,8 @@ function botWorkDays(o){
     return (cb+o.need[t])/Math.max(.01,botDailyOut(t));
   }));
 }
+/* 比稿：照客戶個性猜；亂玩的隨便選 */
+function botPitch(o){return STRAT.id==="random"?placePitch(o.id,pick(PDIR_K)):autoPitch(o);}
 function botOffersC(){
   function rate(o){return o.pay/sum(Object.keys(o.need),function(t){return o.need[t];});}
   G.offers.slice().sort(function(a,b){return rate(b)-rate(a);}).forEach(function(o){
@@ -125,7 +127,7 @@ function botOffersC(){
     // 中型企業以後，小案最多占三分之一的名額，其他留給大案
     if(G.stage>=2&&o.size===0&&G.projects.filter(function(p){return p.kind==="contract"&&p.size===0;}).length>=Math.floor((4+G.stage)/3))return;
     if(o.size>=1)setTerm(o.id,"maint");
-    if(o.bid)placeBid(o.id,{price:0,fast:false,q:1});else acceptOffer(o.id);
+    if(o.bid)placeBid(o.id,{price:0,fast:false,q:1});else if(o.pitch)botPitch(o);else acceptOffer(o.id);
   });
 }
 /* 接案型的產品：夠升級、再留兩款穩定收入就好，不做大作 */
@@ -137,11 +139,11 @@ function botOffers(){
   if(STRAT.id==="contract")return botOffersC();
   G.offers.slice().forEach(function(o){
     if(o.bid&&STRAT.adv&&!offerBlock(o,true)&&chance(.3)){var need=Object.keys(o.need).every(function(t){return o.need[t]/Math.max(1,botDailyOut(t))*1.6<o.days;});if(need){placeBid(o.id,{price:STRAT.id==="cost"?-2:-1,fast:false,q:0});return;}}
-    if(offerBlock(o))return;
+    if(offerBlock(o,!!o.pitch))return;
     if(STRAT.id==="product"&&G.stage>=2&&o.size<2)return;
     var ok=Object.keys(o.need).every(function(t){var out=botDailyOut(t);var cb=sum(G.projects.filter(function(p){return p.kind==="contract";}),function(p){return Math.max(0,needLeft(p,t));});
       var days=(cb+o.need[t])/Math.max(1,out);return out>0&&days*1.3<o.days&&days<(G.projects.some(function(p){return p.kind!=="contract";})?6:12);});
-    if(ok)acceptOffer(o.id);
+    if(ok){if(o.pitch)botPitch(o);else acceptOffer(o.id);}
   });
 }
 function botProducts(){
