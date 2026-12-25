@@ -487,7 +487,7 @@ UI.showEvent=function(ev){
   var h='<div class="kicker">公司消息</div><h1 id="eventTitle" style="font-size:24px">'+esc(ev.title)+'</h1><p>'+esc(ev.text)+'</p>'+
     ev.choices.map(function(c,i){return '<button class="choice" data-act="evChoice" data-v="'+i+'">'+esc(c.t)+(c.sub?'<small>'+esc(c.sub)+'</small>':"")+'</button>';}).join("");
   UI.curEvent=ev;
-  $("eventBody").innerHTML=h;openOverlay("eventOverlay");sfx("event");
+  $("eventBody").innerHTML=h;openOverlay("eventOverlay");sfx(ev.snd&&SFX[ev.snd]?ev.snd:"event");
 };
 ACT.evChoice=function(v){
   var ev=UI.curEvent;if(!ev)return;
@@ -564,7 +564,8 @@ UI.menu=function(view){
   }else if(view==="settings"){
     h='<div class="menu-head"><button class="btn ghost sm" data-act="menuView" data-v="main" style="margin:0">←</button><h2>設定</h2></div>'+
       '<label class="slider"><span>音樂</span><input type="range" min="0" max="1" step=".05" value="'+SETTINGS.music+'" data-set="music"><b>'+Math.round(SETTINGS.music*100)+'</b></label>'+
-      '<label class="slider"><span>音效</span><input type="range" min="0" max="1" step=".05" value="'+SETTINGS.sfx+'" data-set="sfx"><b>'+Math.round(SETTINGS.sfx*100)+'</b></label>';
+      '<label class="slider"><span>音效</span><input type="range" min="0" max="1" step=".05" value="'+SETTINGS.sfx+'" data-set="sfx"><b>'+Math.round(SETTINGS.sfx*100)+'</b></label>'+
+      '<label class="slider"><span>環境音</span><input type="range" min="0" max="1" step=".05" value="'+SETTINGS.amb+'" data-set="amb"><b>'+Math.round(SETTINGS.amb*100)+'</b></label>';
   }else if(view==="help"){
     h='<div class="menu-head"><button class="btn ghost sm" data-act="menuView" data-v="main" style="margin:0">←</button><h2>怎麼玩</h2></div><div class="steps">'+
       [["一天的節奏","週一到週五 9 點上班、12 點午餐、18 點下班（可以改加班）。週末休息。月底發薪水、付房租。"],

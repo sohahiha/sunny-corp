@@ -31,9 +31,9 @@ ACT.ptDlg=function(id){
   },function(){var o=offerById(id);return o&&o.pitch?'<button class="big-btn" data-act="ptGo" data-v="'+id+'"'+(UI.pt?"":" disabled")+">送出提案</button>":"";});
 };
 ACT.ptSet=function(k){UI.pt=k;UI.dlgR();};
-act("ptVisit",pitchVisit,"多聽到一件事","good");
+act("ptVisit",pitchVisit,"多聽到一件事","job_visit");
 ACT.ptGo=function(id){askMissing(offerById(id),function(){
-  var e=placePitch(+id,UI.pt),R=G.job.res;if(e&&e!=="lost"){toast(e);sfx("error");return;}sfx(e?"sad":"deal");
+  var e=placePitch(+id,UI.pt),R=G.job.res;if(e&&e!=="lost"){toast(e);sfx("error");return;}sfx(e?"job_lose":"job_win");
   UI.dlg("比稿結果",R.win?"選上了！":"這次沒選上",function(){
     return '<p class="advice '+(R.win?"good":"warn")+'">'+R.t+"</p>"+sub(R.win?"「"+esc(R.c)+"」的"+esc(R.n)+"已經排進專案了。"+(R.d===R.like?"你猜對了他的喜好。":"其實他最喜歡的是"+PLIKE[R.like]+"，不過你們的提案說服了他。"):"「"+esc(R.c)+"」最喜歡的是"+PLIKE[R.like]+"。下次再遇到他，提案視窗會提醒你。");
   });UI.render();
@@ -50,8 +50,8 @@ function jobNote(p){
   if(H&&H.st==="do")h+='<div class="sub good-t">偷偷加進去的：'+HIDS[H.i].d+"</div>";
   return h;
 }
-act("jbOt",rushOt);act("jbHid",function(v){var a=v.split(":"),t=G.job.todo.filter(function(x){return x.kind==="hid"&&x.ref.p===+a[0];})[0];if(t)jobDo(t.id,a[1]==="1"?0:1);else hidDo(a[0],a[1]==="1");return "";},function(v){return v.split(":")[1]==="1"?"加進去了，先不要告訴他":"照合約做";});
-act("jbAsk",hidAsk,"他終於說了","good");
+act("jbOt",rushOt,"",function(v){return jobProj(v).ot?"job_ot":"click";});act("jbHid",function(v){var a=v.split(":"),t=G.job.todo.filter(function(x){return x.kind==="hid"&&x.ref.p===+a[0];})[0];if(t)jobDo(t.id,a[1]==="1"?0:1);else hidDo(a[0],a[1]==="1");return "";},function(v){return v.split(":")[1]==="1"?"加進去了，先不要告訴他":"照合約做";});
+act("jbAsk",hidAsk,"他終於說了","job_hid");
 var _jbKind=projKind;projKind=function(p){return _jbKind(p)+(p.rush?'<span class="tag bad-tag">急件</span>':"")+(p.ser?'<span class="tag good-tag">連載</span>':"");};
 
 /* 「專案」頁最上面：等玩家決定的事；最下面：需求變更的預設做法 */

@@ -57,6 +57,7 @@ node tools/sim.js 1 6 normal tech global
 新系統的程式在 `js/data2.js`、`js/sys-*.js`，介面在 `js/ui-plus.js`、`js/ui-world.js`、`js/ui-more.js`。
 公司種類與事業在 `js/data-biz.js`（資料）、`js/sys-biz.js`（共用規則）、`js/sys-works.js`、`js/sys-talent.js`、`js/sys-aico.js`、`js/sys-ops.js`、`js/sys-arts.js`（各行規則）、`js/ui-biz.js` 和 `js/pixel-biz.js`（畫面）。`node tools/simbiz.js 3 3 build,food` 可以只模擬其中幾種。
 接案玩法（比稿、需求變更、急件、連載客戶）在 `js/data-job.js`（文字）、`js/sys-job.js`（規則）、`js/ui-job.js`（畫面）。
+聲音在 `js/audio.js`（播放和配樂）、`js/data-snd.js`（每個聲音的內容和音量）、`js/sound.js`（什麼時候播、辦公室環境音）。全部是程式合成，沒有音檔。
 商戰在 `js/data-war.js`（資料）、`js/sys-war.js`（規則）、`js/ui-war.js`（畫面）。
 建造系統在 `js/build-core.js`（牆、房間偵測、走路）、`js/sys-space.js`（土地、租金、座位、舊存檔轉換）、`js/ui-build.js`（建造模式）、`js/pixel-build.js` 和 `js/pixel-space.js`（畫面）。家具和房間需求在 `js/data-furn.js`，房間效果和辦公室分數在 `js/sys-furn.js`，樓梯電梯在 `js/sys-stairs.js`，擴建紀錄在 `js/sys-grow.js`，新手教學在 `js/ui-tutor.js`。`node tools/test-build.js` 專門測這一塊。
 園區在 `js/sys-campus.js`（資料和規則）、`js/pixel-campus.js`（大樓的圖）、`js/ui-campus.js`（地圖和面板）。

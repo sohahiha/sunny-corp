@@ -257,7 +257,7 @@ aside.side{background:var(--panel);border-left:1px solid var(--line);overflow-y:
 .menu-btn.primary{background:var(--main);color:#fff;border-color:var(--main)} .menu-btn.primary:hover{background:#3d6e5c} .menu-btn.primary small{color:#fff}
 .menu-head{display:flex;align-items:center;gap:12px;margin-bottom:14px} .menu-head h2{margin:0;font-size:22px;flex:1;font-weight:700}
 .menu-head span{color:var(--muted);font-family:var(--num)}
-.slider{display:flex;align-items:center;gap:14px;font-weight:500;margin:14px 0} .slider span{width:44px}
+.slider{display:flex;align-items:center;gap:14px;font-weight:500;margin:14px 0} .slider span{width:3.3em;white-space:nowrap}
 .slider input{flex:1;accent-color:var(--main);min-height:34px} .slider b{width:34px;text-align:right;font-family:var(--num)}
 .check{display:flex;gap:10px;align-items:center;min-height:44px} .check input{width:20px;height:20px;accent-color:var(--main)}
 .ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}

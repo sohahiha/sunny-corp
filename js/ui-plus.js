@@ -18,7 +18,7 @@ UI.busy=function(){var a=document.activeElement;return UI.down||!!(a&&/INPUT|TEX
   };
 })();
 /* 一般操作：fn 回傳錯誤訊息或空字串 */
-function act(name,fn,ok,snd){ACT[name]=function(v,el){var e=fn(v,el);memoClear();if(e){toast(e);sfx("error");}else{if(ok)toast(typeof ok==="function"?ok(v):ok);sfx(snd||"click");}UI.render();if(UI.dlgR&&$("productOverlay").classList.contains("show"))UI.dlgR();};}
+function act(name,fn,ok,snd){ACT[name]=function(v,el){var e=fn(v,el);memoClear();if(e){toast(e);sfx("error");}else{if(ok)toast(typeof ok==="function"?ok(v):ok);sfx(typeof snd==="function"?snd(v):snd||"click");}UI.render();if(UI.dlgR&&$("productOverlay").classList.contains("show"))UI.dlgR();};}
 function views(tab,list){
   var cur=UI.view[tab];if(!list.some(function(x){return x[0]===cur;}))cur=UI.view[tab]=list[0][0];
   return '<div class="seg vseg" role="tablist">'+list.map(function(x){return '<button role="tab" aria-selected="'+(x[0]===cur)+'" class="'+(x[0]===cur?"on":"")+'" data-act="sv" data-v="'+tab+":"+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>';

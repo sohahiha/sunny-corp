@@ -1,20 +1,20 @@
 "use strict";
 /* ================= 音效與配樂（WebAudio 即時合成） ================= */
 var SET_KEY="sunnycorp-settings";
-var SETTINGS={music:.4,sfx:.7,font:1,cb:false,calm:false,low:false,cues:false,tuto:true,hc:false};   // font：字級倍率；cb：色盲友善；calm：減少動畫；low：低效能；cues：音效文字提示
+var SETTINGS={music:.4,sfx:.7,amb:.5,font:1,cb:false,calm:false,low:false,cues:false,tuto:true,hc:false};   // amb：辦公室環境音；font：字級倍率；cb：色盲友善；calm：減少動畫；low：低效能；cues：音效文字提示
 (function(){
   try{var s=JSON.parse(localStorage.getItem(SET_KEY)||"{}");
     Object.keys(SETTINGS).forEach(function(k){if(typeof s[k]===typeof SETTINGS[k])SETTINGS[k]=s[k];});}catch(e){}
 })();
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(SETTINGS));}catch(e){}}
-var AC=null,musicGain=null,fxGain=null,musicOn=false,musicTimer=null,musicStep=0,musicNext=0;
+var AC=null,musicGain=null,fxGain=null,ambGain=null,NOISE=null,musicOn=false,musicTimer=null,musicStep=0,musicNext=0;
 function audioReady(){
   try{
     if(!AC){
       AC=new (window.AudioContext||window.webkitAudioContext)();
-      musicGain=AC.createGain();fxGain=AC.createGain();
+      musicGain=AC.createGain();fxGain=AC.createGain();ambGain=AC.createGain();
       var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2600;
-      musicGain.connect(lp);lp.connect(AC.destination);fxGain.connect(AC.destination);
+      musicGain.connect(lp);lp.connect(AC.destination);fxGain.connect(AC.destination);ambGain.connect(AC.destination);
       applyVolume();
     }
     if(AC.state==="suspended")AC.resume();
@@ -26,14 +26,33 @@ function applyVolume(){
   if(!AC)return;
   musicGain.gain.setTargetAtTime(soundOn()?SETTINGS.music*.5:0,AC.currentTime,.3);
   fxGain.gain.setTargetAtTime(soundOn()?SETTINGS.sfx*1.5:0,AC.currentTime,.05);
+  ambGain.gain.setTargetAtTime(soundOn()?SETTINGS.amb*1.2:0,AC.currentTime,.1);
 }
 function tone(freq,at,dur,type,vol,dest,slide){
   var o=AC.createOscillator(),g=AC.createGain();
   o.type=type;o.frequency.value=freq;
-  if(slide)o.frequency.linearRampToValueAtTime(slide,at+dur);
+  if(slide){o.frequency.setValueAtTime(freq,at);o.frequency.linearRampToValueAtTime(slide,at+dur);}
   g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+Math.min(.02,dur*.2));
   g.gain.exponentialRampToValueAtTime(.0001,at+dur);
   o.connect(g);g.connect(dest);o.start(at);o.stop(at+dur+.02);
+}
+/* 沙沙聲：腳步、打字、翻紙、雨都用它，再用濾波器決定聽起來多亮 */
+function noiseBuf(){
+  if(!NOISE||NOISE.sampleRate!==AC.sampleRate){NOISE=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);for(var d=NOISE.getChannelData(0),i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  return NOISE;
+}
+function hiss(freq,at,dur,vol,dest,slide,q){
+  var b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  b.buffer=noiseBuf();b.loop=true;f.type="bandpass";f.Q.value=q||1;f.frequency.setValueAtTime(freq,at);
+  if(slide)f.frequency.linearRampToValueAtTime(slide,at+dur);
+  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+Math.min(.02,dur*.2));
+  g.gain.exponentialRampToValueAtTime(.0001,at+dur);
+  b.connect(f);f.connect(g);g.connect(dest);b.start(at,Math.random()*1.5);b.stop(at+dur+.02);
+}
+/* 播一個音；k 音高倍率、v 音量倍率。格式見 data-snd.js */
+function note(n,at,dest,k,v){
+  if(n[3]==="noise")hiss(n[0]*k,at+n[1],n[2],n[4]*v,dest,n[5]*k,n[6]);
+  else tone(n[0]*k,at+n[1],n[2],n[3],n[4]*v,dest,n[5]*k);
 }
 var SFX={
   good:[[880,0,.12,"sine",.05],[1319,.1,.2,"sine",.05]],
@@ -55,7 +74,7 @@ var SFX={
 function sfx(name){
   if(typeof UI!=="undefined"&&UI.cue)UI.cue(name);
   if(!soundOn()||SETTINGS.sfx<=0||!SFX[name]||!audioReady())return;
-  SFX[name].forEach(function(n){tone(n[0],AC.currentTime+n[1],n[2],n[3],n[4],fxGain,n[5]);});
+  SFX[name].forEach(function(n){note(n,AC.currentTime,fxGain,1,1);});
 }
 /* 配樂：輕快的大調和弦＋五聲音階 */
 var CHORDS=[[261.6,329.6,392],[349.2,440,523.3],[293.7,349.2,440],[392,493.9,587.3]];
