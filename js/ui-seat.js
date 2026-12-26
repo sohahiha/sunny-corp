@@ -1,7 +1,11 @@
 "use strict";
 /* ================= 員工自動入座：畫面 =================
    沒有座位的提醒旁邊都有「幫大家排座位」，按了先看要放幾張、多少錢，再決定。 */
-function seatBtn(cls){var n=seatNeed().length;return n?btn("幫 "+n+" 位員工排座位","seatDlg","",cls||"sm"):"";}
+/* 還在準備開張的公司，先不用提醒沒座位（ui-ind.js 改寫） */
+function seatQuiet(){return false;}
+/* 旅宿、餐飲、農場要先開軟體事業線，才能做 App（ui-ind.js 改寫） */
+function noSoft(){return false;}
+function seatBtn(cls){var n=seatQuiet()?0:seatNeed().length;return n?btn("幫 "+n+" 位員工排座位","seatDlg","",cls||"sm"):"";}
 function seatDlgBody(){
   var P=seatPlan();if(!P.n)return sub("每一位員工都有座位了。");
   return '<div class="statline">'+stat2("沒座位",P.n+" 位")+stat2("會放桌子",P.put+" 張")+stat2("費用",fmtMoney(P.cost))+'</div>'+

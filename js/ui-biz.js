@@ -258,7 +258,7 @@ act("bzRetrain",function(id){var s=findStaff(+id),l=openRoles().filter(function(
 var _bzStart=UI.startScreen;
 UI.startScreen=function(){
   _bzStart();UI.so.co="soft";var g=$("coGrid"),D=$("coDetail");
-  function info(k){return k==="soft"?CO_SOFT:BIZ[k];}
+  function info(k){return coInfo(k);}
   function draw(){
     var k=UI.so.co,B=info(k),sc=UI.so.tab==="scen";$("coBox").style.display=sc?"none":"";
     g.innerHTML=CO_KEYS.map(function(q){var x=info(q);return '<button type="button" class="spec-card'+(q===k?" on":"")+'" data-co="'+q+'"><span class="ic" style="background:'+x.tone+'">'+icon(x.ic)+'</span><b>'+x.name+'</b><small>'+BIZ_HARD[x.hard]+(BIZ_EASY.indexOf(q)>=0?"・新手推薦":"")+'</small></button>';}).join("");

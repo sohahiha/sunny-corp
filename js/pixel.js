@@ -189,7 +189,7 @@ function drawPerson(c,p){
   else{o.act="idle";o.f=sit?0:Math.floor(OFF.t*1.4+id*.6)%2;}
   o.dir=!sit?m.dir:p.face===0?"up":p.face===2?"down":"side";      // 坐著的時候面向桌子
   if(!sit){c.fillStyle=PX.SHADE;c.fillRect(X-7,Y+7,14,3);c.fillRect(X-5,Y+10,10,1);}
-  PX.put(c,PX.person(o),X-12,!sit?Y-22:p.face===0?Y-27:Y-25,sit?p.face===3:m.dir==="side"&&m.flip);
+  var S=PX.person(o);PX.put(c,S,X-12,(!sit?Y-22:p.face===0?Y-27:Y-25)+32-S.height,sit?p.face===3:m.dir==="side"&&m.flip);      // 戴帽子的圖比較高，對齊腳
   if(p===OFF.selP)PX.icons.push(function(){PX.corners(c,X-15,sit?Y-29:Y-25,30,sit?44:37,7,2,PX.PAL.gold[2]);});
   if(p.bubble&&CAM.z>.55)PX.icons.push(function(){PX.put(c,PX.bubble(p.bubble),X+6,sit?Y-42:Y-38);});
 }

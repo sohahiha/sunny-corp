@@ -37,7 +37,7 @@ function newStaff(role,skill,opt){
     hired:G.day,sick:0,train:0,seat:null,raise:-99,wage:0,face:irand(0,4),hair:irand(0,5)};
   if(chance(.55)){s.traits.push(pick(TRAIT_KEYS));if(chance(.18)){var t2=pick(TRAIT_KEYS);if(s.traits.indexOf(t2)<0&&!(t2==="loyal"&&s.traits[0]==="hopper")&&!(t2==="hopper"&&s.traits[0]==="loyal"))s.traits.push(t2);}}
   if(s.traits.indexOf("genius")>=0)s.pot=clamp(s.pot+8,s.skill,99);
-  s.wage=Math.round(fairWage(s.skill)*rand(.92,1.12)*(DIFFS[G.diff].wage||1)/50)*50;
+  s.wage=Math.round(wageOf(s)*rand(.92,1.12)*(DIFFS[G.diff].wage||1)/50)*50;
   return s;
 }
 function has(s,t){return s.traits.indexOf(t)>=0;}
@@ -114,14 +114,14 @@ function newGame(opt){
   fillDefaults(G,stateDefaults());          // 擴充系統的欄位（sys-core.js）
   startBiz(opt);
   startOffice();                            // 10×8 的地，中間一間小工作室（sys-space.js）
-  st.team.forEach(function(role,i){var s=newStaff(role,st.skill[i],{age:irand(24,31)});s.mor=80;s.wage=Math.round(fairWage(s.skill)*.9/50)*50;G.staff.push(s);});
+  st.team.forEach(function(role,i){var s=newStaff(role,st.skill[i],{age:irand(24,31)});s.mor=80;s.wage=Math.round(wageOf(s)*.9/50)*50;G.staff.push(s);});
   G.rivals=RIVALS.map(function(r){var o={name:r.name,color:r.color,val:r.val*rand(.85,1.15),grow:r.grow,str:{}};
     CAT_KEYS.forEach(function(c){o.str[c]=(r.str[c]||5)+df.rival+rand(-.25,.25);});return o;});
   assignSeats();refreshCands();newTrend();makeObjectives();
   // 開局送一個小案子
-  addOffer(0,st.first||"site");
+  addOffer(0,st.first||cfgCo().start.first);
   G.loanMax=STAGES[0].loan;
-  HOOK.log("「"+G.name+"」正式成立！先接個小案子賺點錢吧","good");
+  HOOK.log("「"+G.name+"」正式成立！"+(cfgCo().start.log||"先接個小案子賺點錢吧"),"good");
   return G;
 }
 
@@ -160,12 +160,13 @@ function canBuildRoom(k,type){
   if(G.money<roomCost(type,1))return "資金不足";
   return "";
 }
+function roomFast(){return false;}      // 還在準備開張的公司，房間馬上蓋好（sys-ind.js 改寫）
 function buildRoom(k,type){
   var e=canBuildRoom(k,type);if(e)return e;
   addMoney(-roomCost(type,1),bigRoom(type)?"big":"build");if(G.rooms[k])addMoney(demolishRefund(k),"build");
   if(type==="boss"){G.rooms[k]={type:type,lv:1,build:null};memoClear();HOOK.log("有自己的老闆辦公室了","good");return "";}
   G.rooms[k]={type:type,lv:0,build:{to:1,left:ROOM_DAYS[1],total:ROOM_DAYS[1]}};assignSeats();
-  HOOK.log(ROOMS[type].name+" 開始裝修，"+ROOM_DAYS[1]+" 天後完工","");
+  HOOK.log(ROOMS[type].name+(roomFast()?"蓋好了":" 開始裝修，"+ROOM_DAYS[1]+" 天後完工"),"");
   return "";
 }
 function demolishRoom(k){
@@ -554,7 +555,7 @@ function tickStaff(wk){
     s.fat=clamp(s.fat-rec,0,100);
     if(wk&&s.fat>82&&s.sick<=0&&chance((s.fat-80)/250*sickMult())){s.sick=irand(2,4);HOOK.log(s.name+" 累到生病了，請假 "+s.sick+" 天","bad");}
     // 士氣
-    var fw=fairWage(s.skill),target=60+perks.mor*20+(wk?hrs.mor*20:hrs.mor*10)+clamp((s.wage/fw-1)*70,-25,14)+pc*5+lc*10+cc*8+Math.min(social,4)*2+G.buzz*.6+moraleAdd(s);
+    var fw=wageOf(s),target=60+perks.mor*20+(wk?hrs.mor*20:hrs.mor*10)+clamp((s.wage/fw-1)*70,-25,14)+pc*5+lc*10+cc*8+Math.min(social,4)*2+G.buzz*.6+moraleAdd(s);
     if(s.fat>70)target-=10;if(!s.seat)target-=15;if(G.money<0)target-=10;
     var sp=has(s,"fragile")?.16:.08;
     s.mor=clamp(s.mor+(target-s.mor)*sp+(has(s,"fragile")?gauss()*3:0),0,100);
@@ -675,32 +676,19 @@ function stageUp(){
 }
 
 /* ---------- 季度任務 ---------- */
+/* 每一行都用得到的任務；行業自己的寫在設定檔的 milestones.quarter */
+var QUEST={
+  staff:{make:function(st){var n=G.staff.length+2+st;return {t:"員工達到 "+n+" 人",n:n,cash:2000+st*5000};},get:function(){return G.staff.length;}},
+  morale:{make:function(st){return {t:"季末平均士氣 70 以上",n:70,cash:2500+st*4000};},get:function(){return Math.round(avgMorale());}},
+  income:{make:function(st){var n=Math.max(15000,Math.round(lastIncome()*1.3/1000)*1000);return {t:"單月收入達 "+fmtMoney(n),n:n,cash:4000+st*9000};},get:function(){return Math.max(lastIncome(),incomeOf(G.fin.cur));}}
+};
 function makeObjectives(){
-  var st=G.stage,pool=[
-    {k:"contracts",t:"完成 "+(2+st*2)+" 個外包案",n:2+st*2,cash:3000+st*6000},
-    {k:"score",t:"推出評分 "+(6+st*.4).toFixed(1)+" 以上的產品",n:6+st*.4,cash:5000+st*9000},
-    {k:"staff",t:"員工達到 "+(G.staff.length+2+st)+" 人",n:G.staff.length+2+st,cash:2000+st*5000},
-    {k:"users",t:"產品總使用者達 "+fmtNum(Math.max(3000,Math.round(totalUsers()*1.4/1000)*1000+st*5000)),n:Math.max(3000,Math.round(totalUsers()*1.4/1000)*1000+st*5000),cash:4000+st*8000},
-    {k:"morale",t:"季末平均士氣 70 以上",n:70,cash:2500+st*4000},
-    {k:"income",t:"單月收入達 "+fmtMoney(Math.max(15000,Math.round(lastIncome()*1.3/1000)*1000)),n:Math.max(15000,Math.round(lastIncome()*1.3/1000)*1000),cash:4000+st*9000}
-  ];
-  if(roomsOf("lab").length)pool.push({k:"research",t:"完成 1 項研究",n:1,cash:3000+st*5000});
+  var pool=cfgCo().milestones.quarter.filter(function(q){return !q.when||q.when();}).map(function(q){var o=(q.make||QUEST[q.id].make)(G.stage);return {k:q.id,t:o.t,n:o.n,cash:o.cash};});
   G.objectives=shuffle(pool).slice(0,3).map(function(o){o.done=false;return o;});
   G.qc=0;G.qp=0;G.qpBest=0;G.qr=0;
 }
 function totalUsers(){return sum(G.products,function(p){return p.status==="live"?p.users:0;});}
-function objProgress(o){
-  switch(o.k){
-    case "contracts":return [G.qc||0,o.n];
-    case "score":return [G.qpBest||0,o.n];
-    case "staff":return [G.staff.length,o.n];
-    case "users":return [totalUsers(),o.n];
-    case "morale":return [Math.round(avgMorale()),o.n];
-    case "income":return [Math.max(lastIncome(),incomeOf(G.fin.cur)),o.n];
-    case "research":return [G.qr||0,o.n];
-  }
-  return [0,1];
-}
+function objProgress(o){var q=cfgQuest(o.k);return q?[q.get(),o.n]:[0,1];}
 function checkObjectives(quarterEnd){
   G.objectives.forEach(function(o){
     if(o.done)return;

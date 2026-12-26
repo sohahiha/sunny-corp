@@ -155,7 +155,7 @@ function rescue(){
     if(e&&!p.to){p.path=[];if(p.kind==="staff"){if(p.jr)p.jr.at=0;else if(p.state==="leaving"||p.state==="toLunch")goTo(p,{x:e[0],y:e[1]})||(p.state="toWork");}else goTo(p,{x:e[0],y:e[1]});}
     else if(p.to){if(p.jr){p.to=null;p.jr.at=0;}else halt(p);}
   });
-  if(n&&G.started)toast(n+" 位員工被圍住，已移到最近走得到的地方");
+  if(n&&G.started&&!seatQuiet())toast(n+" 位員工被圍住，已移到最近走得到的地方");
 }
 
 /* ---------- 每個人的作息 ---------- */
@@ -172,24 +172,29 @@ function syncStaffAgents(){
   if(c&&(!on||c.f!==v)){OFF.people.splice(OFF.people.indexOf(c),1);c=null;}
   if(on&&!c){var d=ceoDesk()||idleSpot();OFF.people.push({kind:"ceo",f:v,x:d.x*TS,y:d.y*TS,path:[],hidden:false,state:"desk",walk:0,shirt:"#4b4037",skin:SKIN[1],hair:HAIR[1],tie:G.color,face:d.r,sit:d.r!==undefined});}
 }
+/* 誰今天休假、幾點下班、要不要休息吃午餐、要不要去別的地方工作（現場的職位在 pixel-ind.js 改寫） */
+function offToday(s){return G.dow>=5;}
+function endOf(s,e){return e;}
+function noLunch(s){return false;}
+function jobSpot(p,s){return null;}
 function staffSchedule(p,s,gm){
   var t=G.clock,end=HOURS[G.policy.hours].end,seat=seatPos(s),o;
   p.sit=false;p.bubble=null;
-  if(G.dow>=5||!present(s)||t<p.arrive||t>=end){                                     // 下班：走到街上，樓上的要先下樓
+  if(offToday(s)||!present(s)||t<p.arrive||t>=endOf(s,end)){                                     // 下班：走到街上，樓上的要先下樓
     if(p.state==="home"){p.hidden=true;return;}
     if(p.state!=="leaving"){p.state="leaving";if(p.hidden||!travel(p,1,streetSpot))halt(p);}
     if(!enRoute(p)){p.state="home";p.hidden=true;p.f=1;}
     return;
   }
   if(p.state==="home"||p.state==="leaving"){if(p.hidden){o=streetSpot();p.x=o.x*TS;p.y=o.y*TS;p.f=1;p.at=undefined;}p.hidden=false;p.state="toWork";halt(p);}
-  var lunch=t>=LUNCH&&t<LUNCH_END;
+  var lunch=t>=LUNCH&&t<LUNCH_END&&!noLunch(s);
   if(lunch&&p.state!=="lunch"&&p.state!=="toLunch"){
     o=eatAt(p.f);p.out=!o;p.state="toLunch";travel(p,o?o[0]:1,o?o[1]:streetSpot);return;
   }
   if(p.state==="toLunch"&&!enRoute(p)){p.state="lunch";if(p.out)p.hidden=true;}
   if(p.state==="lunch"){if(lunch){p.bubble=p.out?null:"talk";sitDown(p);return;}p.state="toWork";p.hidden=false;p.out=false;halt(p);}
-  if(p.state==="work"&&t>=p.brk&&!lunch){o=breakSpot(p.f);p.brk=t+rand(90,220)*(1-s.fat/200);if(o&&goTo(p,o)){p.state="break";p.until=t+rand(10,22);return;}}
-  if(p.state==="break"){if(!enRoute(p))p.bubble="cof";sitDown(p);if(t<p.until)return;p.state="toWork";halt(p);}
+  if(p.state==="work"&&t>=p.brk&&!lunch){p.job="";o=jobSpot(p,s);if(o)p.job=p.job||"job";else o=breakSpot(p.f);p.brk=t+rand(90,220)*(1-s.fat/200)*(p.job?.4:1);if(o&&goTo(p,o)){p.state="break";p.until=t+rand(10,22);return;}}
+  if(p.state==="break"){if(!enRoute(p)&&!p.job)p.bubble="cof";sitDown(p);if(t<p.until)return;p.job="";p.state="toWork";halt(p);}
   if(p.state==="toWork"){
     if(enRoute(p))return;
     if(seat){if(p.f===seat.f&&Math.hypot(p.x-seat.x*TS,p.y-seat.y*TS)<6)p.state="work";else travel(p,seat.f,function(){return seatPos(s)||idleSpot();});}
@@ -261,8 +266,8 @@ function seatAll(){
   var v=curFloor(),t=G.clock,P=OFF.people.filter(function(p){return p.kind==="staff";});
   if(!P.length){
     OFF.people=[];syncStaffAgents();
-    if(G.dow<5&&t>WORK_START+15&&t<HOURS[G.policy.hours].end)OFF.people.forEach(function(p){
-      var s=p.kind==="staff"&&findStaff(p.sid);if(!s||!present(s))return;var q=seatPos(s)||idleSpot();p.f=q.f||1;p.x=q.x*TS;p.y=q.y*TS;p.hidden=false;p.state="toWork";p.idle=OFF.ver;});
+    if(t>WORK_START+15)OFF.people.forEach(function(p){
+      var s=p.kind==="staff"&&findStaff(p.sid);if(!s||!present(s)||offToday(s)||t>=endOf(s,HOURS[G.policy.hours].end))return;var q=seatPos(s)||idleSpot();p.f=q.f||1;p.x=q.x*TS;p.y=q.y*TS;p.hidden=false;p.state="toWork";p.idle=OFF.ver;});
   }else{
     P.forEach(function(p){
       if(p.f===OFF.view&&v!==OFF.view&&(p.to||p.path.length)){      // 離開畫面：剩下的路改成估的

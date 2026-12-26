@@ -85,16 +85,12 @@ UI.gameOver=function(){
 ACT.carryOn=function(){carryOn();G.paused=false;memoClear();closeOverlay("reportOverlay");saveGame("auto");UI.render();toast("新的領導者上任了");};
 
 /* ---------- 新手提示：第一次遇到時才出現，看過就不再出現 ---------- */
-var TIPS=[["start","先接一個案子","打開左邊的「專案」，在「案子」裡接一個小案。員工會自動開始做。",function(){return G.day<20&&!G.stats.contracts&&!G.projects.length;}],
-  ["build","來蓋第一間房間","辦公室旁邊還有空地。花一分鐘，跟著做一次：拉牆、裝門、放桌子。大約要 $3,500。",function(){return !G.bd.old&&G.day>=1&&(G.projects.length>0||G.stats.contracts>0)&&PLOT_KEYS.length<2&&G.money>8000;},["帶我做","tutGo","a"]],
+/* 共用的提示；行業自己的寫在設定檔的 tutorial.tips */
+var TIPS=[["build","來蓋第一間房間","辦公室旁邊還有空地。花一分鐘，跟著做一次：拉牆、裝門、放桌子。大約要 $3,500。",function(){return !G.bd.old&&G.day>=1&&(G.projects.length>0||G.stats.contracts>0)&&PLOT_KEYS.length<2&&G.money>8000;},["帶我做","tutGo","a"]],
   ["land","可以擴建了","旁邊的空地買下來，就能蓋更多房間。要不要帶你做第一次擴建？",function(){return !G.bd.old&&G.day>=10&&PLOT_KEYS.length>1&&yardOwn().length===1&&yardOpen().some(function(q){return !yardBlock(q.id)&&G.money>yardCost(q.id)*2+monthlyWages()+rentNow();});},["帶我做","tutGo","b"]],
   ["cash","月底要發薪水","右下角會顯示離發薪日還有幾天。帳上要留得下薪水和房租。",function(){return G.dom>=18&&G.day<28;}],
-  ["seat","有人沒有座位","按「建造」裡的「家具」多放幾張辦公桌。沒座位的人產出會少很多。",function(){return seatedStaff().some(function(s){return !s.seat;});}],
-  ["product","可以試著做自己的產品","在「專案」按「開發新產品」。上市後每天都有收入。",function(){return G.day>21&&!G.stats.products&&!G.projects.some(function(p){return p.kind==="product";});}],
-  ["update","產品會慢慢變舊","到「產品」按「更新版本」可以救回新鮮度；技術債高時要重構。",function(){return liveProducts().some(function(p){return p.fresh<60;});}],
-  ["lab","該研究新技術了","「研發」的科技樹分成六個分支，會解鎖新產品和新職位。",function(){return roomsOf("lab").length>0&&!Object.keys(G.research.done).length;}],
+  ["seat","有人沒有座位","按「建造」裡的「家具」多放幾張辦公桌。沒座位的人產出會少很多。",function(){return !v2co()&&seatedStaff().some(function(s){return !s.seat;});}],
   ["mgr","人變多了，需要主管","到「組織」幫人多的部門選一位主管。",function(){return ROLE_KEYS.some(function(r){return staffOf(r).length>=6;});}],
-  ["bid","大案子要投標","有些案子會有別家公司競爭，報價、期限和品質都會影響得標機率。",function(){return G.offers.some(function(o){return o.bid;});}],
   ["fund","可以找投資人","「財務」的「投資人」可以用股份換資金，但要顧到他們的期待。",function(){return G.stage===1&&G.day>120;}],
   ["furn","房間缺家具","點那間房間，按「自動擺好缺的家具」就能用了。面積和加分家具會讓效果更高。",function(){return PLOT_KEYS.some(function(k){return !!roomIdle(k);});}],
   ["lay","房間放哪裡有差","合得來的房間放在隔壁會有加成。到「辦公室」的「佈局」看哪些房間適合當鄰居。",function(){return Object.keys(G.rooms).length>=3&&G.day>5;}],
@@ -102,10 +98,11 @@ var TIPS=[["start","先接一個案子","打開左邊的「專案」，在「案
   ["ipo","上市之後","「財務」的「股市」可以看股價和分析師預期。季末的財報會影響股價。",function(){return !!G.stock;}],
   ["world","走向海外","打開「全球」的地圖，點一個國家看看當地人喜歡什麼產品。",function(){return worldOpen()&&!countryCount();}],
   ["heir","想想以後","能力 65 以上的員工可以培養成接班人，讓公司一直走下去。",function(){return G.year>=6&&G.stage>=3&&!G.heir;}]];
+cfgTips("soft",TIPS);
 UI.tip=function(){
   var el=$("tipBox");if(!el)return;if(!G.started||!SETTINGS.tuto||anyOverlay()){if(!UI.tipId)el.style.display="none";return;}
   if(UI.tipId){var cur=TIPS.filter(function(t){return t[0]===UI.tipId;})[0];if(cur&&cur[3]())return;UI.tipId=null;el.style.display="none";}
-  G.flags.tips=G.flags.tips||{};var t=TIPS.filter(function(x){return !G.flags.tips[x[0]]&&!UI.seen[x[0]]&&x[3]();})[0];if(!t)return;
+  G.flags.tips=G.flags.tips||{};var t=TIPS.filter(function(x){return cfgMine(CFG_TIP[x[0]])&&!G.flags.tips[x[0]]&&!UI.seen[x[0]]&&x[3]();})[0];if(!t)return;
   UI.tipId=t[0];el.innerHTML='<b>'+t[1]+'</b><p>'+t[2]+'</p><div class="btnrow">'+(t[4]?btn(t[4][0],t[4][1],t[4][2],"sm")+btn("我自己來","tipOk","","ghost sm"):btn("知道了","tipOk","","sm")+btn("不再提示","tipOff","","ghost sm"))+'</div>';el.style.display="block";
 };
 UI.seen={};
@@ -246,7 +243,7 @@ UI.startScreen=function(){
     if(o.tab!=="scen")opt.co=o.co;
     if(/^\d{1,10}$/.test(o.seed))opt.seed=+o.seed%2000000000||1;
     if(o.tab==="free"){if(o.mode==="sandbox")opt.sand={money:+o.money||0,stage:+o.stage,tech:o.tech,era:+o.era,econ:o.econ,fl:+o.fl||0};var c={};if(o.rv==="l")c.rival=-.3;if(o.rv==="h")c.rival=.35;if(o.ev==="l")c.ev=.5;if(o.ev==="h")c.ev=1.7;if(o.debt==="l")c.debt=6;if(Object.keys(c).length)opt.cust=c;}
-    unloadMods();loadMods(mods);newGame(opt);closeOverlay("startOverlay");afterLoad();startMusic();G.paused=false;autosave();toast(startToast());
+    unloadMods();loadMods(mods);newGame(opt);closeOverlay("startOverlay");afterLoad();startMusic();G.paused=!!v2co();autosave();toast(startToast());
   };
 };
 function soDraw(){

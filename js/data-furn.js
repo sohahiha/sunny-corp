@@ -40,14 +40,7 @@ var FURN_KEYS=[];
   F("food","dinel","長餐桌",1900,4,2,{solid:[[.1,.25,3.8,1.55]],sit:[[.6,.5,2],[1.5,.5,2],[2.5,.5,2],[3.4,.5,2],[.6,1.85,0],[1.5,1.85,0],[2.5,1.85,0],[3.4,1.85,0]]});
   F("food","vending","販賣機",3600,1,1,{pt:.9});
   /* 設備 */
-  F("tech","srv","機櫃",4200,1,1);
-  F("tech","ac","機房空調",3400,1,1);
-  F("tech","ups","不斷電系統",2800,1,1);
-  F("tech","bench","實驗桌",3400,4,1);
-  F("tech","screens","監控牆",6400,3,1,{pt:.8});
-  F("tech","tool","工作台",2200,2,1);
-  F("tech","print3","3D 印表機",4200,1,1);
-  F("tech","tester","測試機台",6000,2,1);
+  cfgFurn("soft",F);                       // 機櫃、實驗桌這類軟體公司的設備：cfg-soft.js
   F("tech","camera","攝影機",3000,1,1,{solid:[[.2,.3,.6,.6]]});
   F("tech","light","補光燈",900,1,1,{lit:3,solid:[[.2,.4,.6,.5]]});
   F("tech","bdrop","背景布",1200,3,1,{solid:[[0,.3,3,.6]]});
@@ -96,19 +89,13 @@ var FURN_AS={meetl:["meet",2],dinel:["dine",2]};
   R("open",[6,2,3],40,"desk","");
   R("boss",[9,3,3],30,"bossdesk","");
   // 部門
-  R("dev",[12,3,4],54,"desk:2 whiteb","shelf cabinet printer*2 srv*2 divider cooler*1 screens*1");
-  R("studio",[12,3,4],54,"desk:2 whiteb","shelf printer*2 tool*2 d_lamp d_poster d_model*2 divider");
   R("sales",[12,3,4],48,"desk:2 cabinet","whiteb*2 printer*2 sofa*2 d_trophy*2 cabinet cooler*1 d_plant");
   R("mkt",[12,3,4],48,"desk:2 whiteb","d_poster camera*1 printer*2 shelf d_neon*1 d_model*2");
   R("support",[12,3,4],48,"desk:2 divider","divider cabinet cooler*1 whiteb*2 screens*1 d_plant");
-  R("pmroom",[12,3,4],48,"desk:2 whiteb","whiteb*3 shelf meet*1 screens*1 printer*2 d_model*2");
   R("opsroom",[12,3,4],48,"desk:2 cabinet","cabinet screens*2 printer*2 whiteb*2 shelf");
   R("legal",[12,3,4],48,"desk:2 shelf","shelf cabinet printer*2 armchair*2 d_lamp divider");
   R("finroom",[12,3,4],48,"desk:2 cabinet","cabinet printer*2 shelf divider d_lamp screens*1");
-  R("datalab",[12,3,4],48,"desk:2 srv","srv screens*2 whiteb*2 shelf cabinet");
-  R("seccenter",[16,4,4],54,"desk:2 screens","screens*3 srv cabinet ac*1 divider");
   R("content",[24,4,6],80,"desk:2 camera light","camera*3 light bdrop*2 shelf d_neon*2 d_poster");
-  R("hwtest",[24,4,6],96,"desk:2 tester","tester tool bench*2 cabinet srv*2 crate");
   // 會議與招募
   R("meeting",[12,3,4],54,"meet","meet*3 meetl*2 whiteb*2 proj*1 podium*1 cooler*1 d_plant d_lamp");
   R("hr",[12,3,4],42,"meet cabinet:2","cabinet sofa*2 armchair printer*2 shelf whiteb*1 d_plant");
@@ -125,12 +112,6 @@ var FURN_AS={meetl:["meet",2],dinel:["dine",2]};
   R("nursery",[15,3,4],48,"toys:2","toys bed*3 armchair shelf d_rack*2 dine*2 d_plant2");
   R("garden",[15,3,4],64,"tree flowerb:2 bench2","tree*5 flowerb*6 bush*6 bench2 d_plant d_plant2 d_lantern*2");
   // 研發與設備
-  R("lab",[15,3,4],60,"bench whiteb","bench*4 cabinet shelf print3*2 tester*2 srv*2 whiteb*2 medcab*1");
-  R("server",[12,3,3],48,"srv:3 ac","srv*8 ac*2 ups*3 screens*1");
-  R("datacenter",[48,6,6],120,"srv:8 ac:2 ups","srv*12 ac*4 ups*4 screens*2");
-  R("uxlab",[15,3,4],52,"sofa camera","camera*2 divider whiteb*2 armchair screens*1 tea*1 d_plant");
-  R("proto",[20,4,4],64,"tool print3","tool print3 bench*2 rackl cabinet crate tester*1");
-  R("innolab",[48,6,6],120,"bench sofa whiteb","bench print3*3 whiteb screens*2 sofa coffee*1 d_model d_game*2 meet*3 d_plant");
   // 對外與物流
   R("media",[24,4,6],96,"camera light:2 bdrop","camera*3 light bdrop*2 armchair crate screens*1 d_neon*2");
   R("livestudio",[15,3,4],48,"camera light:2 armchair","light camera*3 d_neon*2 d_game*2 bdrop*2 screens*1 armchair*2");
@@ -139,4 +120,5 @@ var FURN_AS={meetl:["meet",2],dinel:["dine",2]};
   R("solar",[12,3,4],48,"solar:4","solar*12 ups*2");
   R("warehouse",[48,6,6],140,"rackl:4 crate:2","rackl*10 crate*8 carton*8 counter*1 tool*1");
   R("gops",[48,6,6],140,"screens:2 meet:2","screens meetl*2 srv whiteb shelf coffee*1 d_poster d_statue*1 printer*2");
+  cfgNeeds("soft",R);                          // 行業自己的房間：cfg-*.js
 })();

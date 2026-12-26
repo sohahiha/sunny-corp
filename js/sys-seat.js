@@ -8,13 +8,15 @@ function seatNeed(){return seatedStaff().filter(function(s){return !s.seat&&!s.c
 /* 這間房間現在能不能放辦公桌，能坐哪些職位；不能就回傳 null */
 function seatRoom(k){
   var R=SP.reg[k],r=G.rooms[k];if(!R||R.hall||roomShut(k)||R.f>TOW_BASE&&["own","lobby"].indexOf(floorUse(R.f))<0)return null;
-  if(r)return ROOMS[r.type].office&&r.type!=="boss"&&!r.build&&r.lv>0&&!roomFit(k,r.type)?ROOMS[r.type].roles:null;
-  return roomFit(k,"open")?null:ROLE_KEYS;
+  if(r)return ROOMS[r.type].office&&r.type!=="boss"&&!r.build&&r.lv>0&&!roomFit(k,r.type)?ROOMS[r.type].roles.filter(function(x){return seatOk(r.type,x);}):null;
+  return roomFit(k,"open")?null:ROLE_KEYS.filter(function(x){return seatOk("open",x);});
 }
 function seatKeys(){
   return PLOT_KEYS.filter(seatRoom).sort(function(a,b){var x=G.rooms[a],y=G.rooms[b];return (x?0:1)-(y?0:1)||(x&&y?(ROOMS[y.type].bonus||0)-(ROOMS[x.type].bonus||0):0)||SP.reg[b].n-SP.reg[a].n;});
 }
-function seatDesks(k,n){var l=[];while(l.length<n)l.push("desk");return SP.plan(SP.reg[k].f,"furnish",k,l);}
+/* 這間要放哪一種座位：一般是辦公桌；行業專屬的房間是爐台、櫃台這些 */
+function seatItem(k){return G.rooms[k]?stationOf(G.rooms[k].type):"desk";}
+function seatDesks(k,n){var l=[];while(l.length<n)l.push(seatItem(k));return SP.plan(SP.reg[k].f,"furnish",k,l);}
 /* 自己的地上，哪裡還圍得出房間，回傳夠 need 個人坐的幾塊 [{f,R:[x,y,寬,高],n,cost}]。
    先看整塊的空地（北邊、東西兩側照土地切，南邊留一排走道），不夠再找零碎的位置；不佔到別人的門口，也不把樓梯圍起來 */
 function seatYards(need,money){
@@ -40,13 +42,14 @@ function seatYards(need,money){
 function seatPlan(){
   var U=seatNeed(),o={n:U.length,put:0,cost:0,l:[],y:[],left:0,why:""},money=G.money,D=BD.ITEMS.desk.cost;U=U.slice(0,SEAT.max);
   seatKeys().forEach(function(k){
-    var role=seatRoom(k),w=U.filter(function(s){return role.indexOf(s.role)>=0;}),n=Math.min(w.length,Math.floor((money-o.cost)/D));if(n<=0)return;
+    var role=seatRoom(k),w=U.filter(function(s){return role.indexOf(s.role)>=0;}),n=Math.min(w.length,Math.floor((money-o.cost)/BD.ITEMS[seatItem(k)].cost));if(n<=0)return;
     var P=seatDesks(k,n),c=P.add?P.add.length:0;if(!P.ok||!c)return;
     o.l.push({k:k,n:c,cost:P.cost});o.cost+=P.cost;o.put+=c;w.slice(0,c).forEach(function(s){U.splice(U.indexOf(s),1);});
   });
-  if(U.length){o.y=seatYards(U.length,money-o.cost);o.y.forEach(function(y){o.cost+=y.cost;o.put+=y.n;});}
+  var N=U.filter(function(s){return deskless(s.role);});if(U.length>N.length){o.y=seatYards(U.length-N.length,money-o.cost);o.y.forEach(function(y){o.cost+=y.cost;o.put+=y.n;});}
   o.left=o.n-o.put;
-  if(o.left>0)o.why=money-o.cost<D*2?"錢不夠再放桌子了。":G.bd.old||!yardOpen().length?"現在的辦公室放滿了。可以搬走一些家具、多蓋一層樓，或把人派到據點"+(done("remote")?"、改成遠端上班。":"。"):"自己的地都用完了。到「建造」買下旁邊的空地，再按一次就會接著蓋。";
+  if(o.left>0&&N.length)o.why=N[0].name+"等 "+N.length+" 位不坐辦公桌，要多蓋一間"+roomFor(N[0].role)+"，或把現在的擴大。";
+  else if(o.left>0)o.why=money-o.cost<D*2?"錢不夠再放桌子了。":G.bd.old||!yardOpen().length?"現在的辦公室放滿了。可以搬走一些家具、多蓋一層樓，或把人派到據點"+(done("remote")?"、改成遠端上班。":"。"):"自己的地都用完了。到「建造」買下旁邊的空地，再按一次就會接著蓋。";
   return o;
 }
 /* 試過走不到的位置先記著，不再推薦；多買地、多蓋房間以後會重新試（只記在畫面上，不進存檔） */
@@ -72,6 +75,7 @@ function seatPass(f,k,A){
 }
 /* 圍一間、裝門（先試下面那道牆，再試旁邊）、放桌子。門走不到就整個復原 */
 function seatShell(y){
+  SP.undo=SP.undo.slice(-40);                    // 步驟滿了就退不回來，先空出位置
   var R=y.R,n=SP.undo.length,e=SP.commit(y.f,SP.plan(y.f,"wall",BD.box(R[0],R[1],R[0]+R[2],R[1]+R[3])));if(e)return e;
   var F=SP.fl[y.f],k=F.key[F.D.id[R[1]*BD.W+R[0]]],l=[],i,q;function done_(){while(SP.undo.length>n)if(SP.back("undo","redo"))break;SEAT.bad[seatSig(y)]=1;return "那個位置走不到，換別的地方試試";}
   function put(){q=seatDesks(k,y.n);return q.ok?SP.commit(y.f,q):q.why;}

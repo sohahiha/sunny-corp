@@ -1,49 +1,38 @@
 "use strict";
 /* ================= 擴充資料表 =================
    在 data.js、core.js 之後載入，把新內容加進原本的表格。只放資料，不放規則。 */
-var CAT_BASE=CAT_KEYS.slice(),RES_BASE=RES_KEYS.slice(),PLOT_BASE=PLOT_KEYS.slice();   // 1.0 版原有的內容
+var CAT_BASE=CAT_KEYS.filter(function(k){return cfgItem("soft","products",k).v1;}),RES_BASE=RES_KEYS.slice(),PLOT_BASE=PLOT_KEYS.slice();   // 1.0 版原有的內容
 
 /* ================= 新職位 =================
    support:true 的職位不產出點數，而是看「夠不夠用」（cov），影響全公司。 */
 (function(){
   function add(k,name,short,color,out,outName,ic,desc,when,test,sup){ROLES[k]={name:name,short:short,color:color,out:out,outName:outName,ic:ic,desc:desc,when:when,unlock:test,support:sup!==false};ROLE_KEYS.push(k);}
-  add("pm","產品經理","產品","#ae9bd6","pm","統籌","target","產品方向與排程：開發更快、評分更高","小型公司",function(){return G.stage>=1;});
   add("ops","營運","營運","#9bbd74","ops","協調","gear","流程與跨部門協調：全公司產出與組織能力 +","小型公司",function(){return G.stage>=1;});
-  add("res","研究員","研究","#6fb0c4","rp","研究","flask","專心做研究，直接產出研究點數","研發實驗室",function(){return roomsOf("lab").length>0;},false);
   add("hrs","人資專員","人資","#e0a58c","hrs","人資","people","招募、留才與培訓：離職率 −、培訓費 −","人資室",function(){return roomsOf("hr").length>0;});
-  add("data","資料分析師","數據","#5f9fd8","data","分析","chart","市場潛力與行銷效果 +，看得懂對手","研究「數據分析」",function(){return !!G.research.done.data;});
   add("cre","內容創作者","內容","#e58fb0","mkt","內容","camera","做內容累積熱度，品牌好感 +","行銷部效果 200% 或內容工作室",function(){return roomLvSum("mkt")>=2||roomsOf("content").length>0;},false);
-  add("sec","資安工程師","資安","#6d78a8","sec","防護","lock","降低漏洞、當機與外洩風險","中型企業",function(){return G.stage>=2;});
   add("law","法務","法務","#8f8478","law","法務","brief","合約、專利、法規與併購","中型企業",function(){return G.stage>=2;});
   add("fin","財務","財務","#d8b04a","fin","財務","money","利息、稅務與預算控制","中型企業",function(){return G.stage>=2;});
-  add("hwe","硬體工程師","硬體","#5aa58c","tech","技術","chip","也產出技術點數，硬體良率與評分 +","研究「硬體實驗室」",function(){return !!G.research.done.hw;},false);
   add("scm","供應鏈專員","供應","#c98a4a","scm","供應","box","採購、庫存與物流：供貨更穩","研究「硬體實驗室」",function(){return !!G.research.done.hw&&G.stage>=2;});
   add("exe","高階主管","高管","#4b4a6a","exe","策略","crown","組織能力 +，帶領分公司與子公司","大型企業",function(){return G.stage>=3;});
 })();
+cfgRoles("soft",ROLES,ROLE_KEYS);           // 加上軟體設計自己的職位，並照設定檔排好順序
 var ROLE_BASE=["eng","des","sal","mkt","sup"];
 
 /* 每個職位的專長：做相關專案會變熟，太久沒用會生疏 */
 var SKILLS={
-  eng:{front:"前端",back:"後端",mob:"行動",cld:"雲端",ai:"AI",secu:"資安"},
-  des:{ui:"介面",brand:"品牌",anim:"動畫",art:"遊戲美術",ux:"使用者研究"},
   sal:{cold:"陌生開發",ent:"企業銷售",nego:"談判",succ:"客戶成功"},
   mkt:{soc:"社群",ads:"廣告",cont:"內容",pr:"公關",dmk:"數據行銷"},
   sup:{solve:"問題處理",comm:"社群維護",qc:"品質控管",cris:"危機溝通"},
-  pm:{plan:"規劃",talk:"溝通",mkt:"市場",data:"數據"},ops:{flow:"流程",coord:"協調",vend:"供應商",auto:"自動化"},
-  res:{base:"基礎研究",appl:"應用研究",pat:"專利",era:"前瞻科技"},hrs:{rec:"招募",trn:"培訓",cul:"文化",care:"關懷"},
-  data:{mod:"建模",viz:"視覺化",exp:"實驗",mkt:"市場"},cre:{vid:"影片",wri:"寫作",live:"直播",comm:"社群"},
-  sec:{def:"防禦",red:"攻擊測試",audit:"稽核",priv:"隱私"},law:{con:"合約",ip:"智財",reg:"法規",ma:"併購"},
-  fin:{bud:"預算",tax:"稅務",inv:"投資",risk:"風險"},hwe:{cir:"電路",mech:"機構",firm:"韌體",qa:"測試"},
+  ops:{flow:"流程",coord:"協調",vend:"供應商",auto:"自動化"},
+  hrs:{rec:"招募",trn:"培訓",cul:"文化",care:"關懷"},
+  cre:{vid:"影片",wri:"寫作",live:"直播",comm:"社群"},
+  law:{con:"合約",ip:"智財",reg:"法規",ma:"併購"},
+  fin:{bud:"預算",tax:"稅務",inv:"投資",risk:"風險"},
   scm:{buy:"採購",stk:"庫存",ship:"物流",risk:"風險"},exe:{str:"策略",lead:"領導",ext:"對外",ma:"併購"}
 };
-/* 專案類型想要的專長 */
-var WANT={
-  tool:{tech:"mob",des:"ui"},game:{tech:"mob",des:"art"},web:{tech:"front",des:"ux"},social:{tech:"back",des:"ui"},saas:{tech:"cld",des:"ux"},hw:{tech:"back",des:"ui"},ai:{tech:"ai",des:"ux"},
-  video:{tech:"cld",des:"anim"},live:{tech:"back",des:"anim"},edu:{tech:"front",des:"ux"},fintech:{tech:"secu",des:"ux"},health:{tech:"secu",des:"ux"},home:{tech:"back",des:"ui"},wear:{tech:"mob",des:"ui"},
-  car:{tech:"secu",des:"ui"},robot:{tech:"ai",des:"ux"},entai:{tech:"ai",des:"ux"},creator:{tech:"front",des:"brand"},gplat:{tech:"cld",des:"art"},cgame:{tech:"cld",des:"art"},sat:{tech:"back",des:"ui"},energy:{tech:"cld",des:"ui"},
-  site:{tech:"front",des:"ui"},brand:{des:"brand",tech:"front"},shop:{tech:"front",des:"ux"},app:{tech:"mob",des:"ui"},system:{tech:"back",des:"ui"},campaign:{mkt:"ads"},art:{des:"art"},cs:{sup:"solve"},platform:{tech:"cld",des:"ux"},
-  consult:{tech:"back",mkt:"dmk"},dx:{tech:"cld",des:"ux",sup:"qc"},si:{tech:"back",des:"ui"},cmig:{tech:"cld"},aiad:{tech:"ai",des:"ux"},contentsv:{des:"brand",mkt:"cont"},opsv:{sup:"qc",tech:"back"},gov:{tech:"secu",des:"ux"},nation:{tech:"secu",des:"ux",sup:"qc"},gplan:{tech:"cld",des:"ux"}
-};
+cfgSkills("soft",SKILLS);
+/* 專案類型想要的專長：寫在各行業設定檔的案子和產品裡（want） */
+var WANT=cfgWant("soft");
 Object.assign(TRAITS,{
   leader:{name:"天生領袖",desc:"當主管時帶人效果 +"},frugal:{name:"精打細算",desc:"薪水要求比較低"},global:{name:"國際派",desc:"願意外派，海外適應快"},
   creative:{name:"點子王",desc:"容易提出新產品想法"},calm:{name:"處變不驚",desc:"危機時士氣不受影響"},gossip:{name:"八卦王",desc:"交友快，但也容易傳壞消息"}
@@ -85,16 +74,12 @@ var PROGRAMS={
 /* ================= 新房間 ================= */
 (function(){
   function add(k,o){ROOMS[k]=o;ROOM_KEYS.push(k);}
-  add("pmroom",{name:"產品管理室",office:true,roles:["pm"],bonus:.2,cost:12000,up:360,stage:1,tone:"#d9d0ea",ic:"target",desc:"產品經理專用，評分與版本效率 +"});
   add("opsroom",{name:"營運室",office:true,roles:["ops"],bonus:.2,cost:10000,up:320,stage:1,tone:"#d5e4c0",ic:"gear",desc:"營運人員專用，跨部門協調更順"});
   add("gym",{name:"健身房",cost:14000,up:420,stage:1,tone:"#cfe5c4",ic:"heart",desc:"疲勞恢復 +、生病機率 −"});
   add("library",{name:"圖書館",cost:11000,up:260,stage:1,tone:"#ead7b4",ic:"book",desc:"研究點數 +6%、專長成長更快"});
   add("legal",{name:"法務室",office:true,roles:["law"],bonus:.2,cost:18000,up:500,stage:2,tone:"#ddd3c4",ic:"brief",desc:"法務專用，合約與專利更有利"});
   add("finroom",{name:"財務室",office:true,roles:["fin"],bonus:.2,cost:18000,up:500,stage:2,tone:"#f1e0ab",ic:"money",desc:"財務專用，利息與稅務支出 −"});
-  add("datalab",{name:"資料分析室",office:true,roles:["data"],bonus:.2,cost:20000,up:560,stage:1,res:"data",tone:"#bcd6ea",ic:"chart",desc:"分析師專用，市場預測更準"});
-  add("seccenter",{name:"資安中心",office:true,roles:["sec"],bonus:.25,cost:30000,up:800,stage:2,res:"secu",tone:"#c9cddd",ic:"lock",desc:"資安專用，漏洞與事故 −"});
   add("content",{name:"內容工作室",office:true,big:true,roles:["cre"],bonus:.25,cost:24000,up:700,stage:2,tone:"#f3cdd9",ic:"camera",desc:"內容創作者專用，社群與品牌好感 +"});
-  add("uxlab",{name:"使用者研究室",cost:22000,up:560,stage:2,res:"ux",tone:"#e6d6ee",ic:"people",desc:"新產品評分 +0.08、流失 −，效果越高加越多"});
   add("classroom",{name:"培訓教室",cost:20000,up:480,stage:2,tone:"#f2dfb8",ic:"book",desc:"培訓費 −15% 起，上課多 +1 能力"});
   add("clinic",{name:"諮商與醫務室",cost:16000,up:460,stage:2,tone:"#d8f1df",ic:"heart",desc:"生病機率 −15% 起、離職率 −8% 起"});
   add("nursery",{name:"托育空間",cost:20000,up:620,stage:2,tone:"#fde3c6",ic:"home",desc:"有家庭的員工士氣 +、離職 −"});
@@ -102,16 +87,13 @@ var PROGRAMS={
   add("garden",{name:"屋頂花園",cost:26000,up:520,stage:2,tone:"#cfe5c4",ic:"tree",desc:"士氣 +2 起、綠化分數大幅 +"});
   add("solar",{name:"太陽能設施",cost:38000,up:200,stage:2,res:"green",tone:"#c9dcea",ic:"spark",desc:"房間維護費 −6% 起"});
   add("livestudio",{name:"直播間",cost:26000,up:640,stage:2,res:"immersive",tone:"#e9d3e8",ic:"camera",desc:"每天累積產品熱度與粉絲"});
-  add("proto",{name:"原型工坊",cost:36000,up:900,stage:2,res:"hw",tone:"#e6d4ae",ic:"chip",desc:"硬體產品開發點數 −7% 起"});
-  add("hwtest",{name:"硬體測試室",office:true,big:true,roles:["hwe","scm"],bonus:.2,cost:40000,up:1000,stage:2,res:"hw",tone:"#c3e3d3",ic:"chip",desc:"硬體工程師與供應鏈專用，良率 +"});
   add("warehouse",{name:"物流倉庫",big:true,cost:46000,up:900,stage:2,res:"sensor",tone:"#d8c39c",ic:"box",desc:"硬體庫存緩衝，斷貨影響 −"});
   add("press",{name:"記者會廳",big:true,cost:70000,up:1500,stage:3,tone:"#e8c9c0",ic:"mega",desc:"上市熱度 +15% 起、危機處理更有利"});
-  add("innolab",{name:"創新實驗室",big:true,cost:80000,up:1900,stage:3,tone:"#d6e7f0",ic:"spark",desc:"內部創業團隊的基地"});
   add("museum",{name:"公司博物館",big:true,cost:90000,up:1200,stage:3,tone:"#eadcc0",ic:"crown",desc:"展示公司歷史，忠誠與好感 +"});
-  add("datacenter",{name:"資料中心",big:true,cost:160000,up:4200,stage:3,res:"cloud",tone:"#c5cad6",ic:"server",desc:"大量伺服器容量，供雲端與 AI 使用"});
   add("board",{name:"董事會會議室",big:true,cost:120000,up:2000,stage:4,tone:"#d9c3a0",ic:"meeting",desc:"投資人滿意度 +"});
   add("gops",{name:"全球營運中心",big:true,cost:240000,up:5000,stage:6,tone:"#bcd6ea",ic:"globe",desc:"海外營運效率 +8% 起"});
 })();
+cfgRooms("soft",ROOMS,ROOM_KEYS);
 var DC_CAP=[0,400000,900000,1800000];
 
 /* ================= 公司階級（上市之後） ================= */
@@ -122,21 +104,8 @@ STAGES.push(
   {name:"產業領袖",rent:400000,loan:30000000,fee:60000000,req:{revenue:62000000,countries:10,patents:20,standards:3,trust:65,first:1},desc:"制定標準的公司，整個產業看你怎麼走"},
   {name:"傳奇企業",rent:480000,loan:50000000,fee:120000000,req:{revenue:80000000,overseas:30,morale:70,museum:1,heir:1,years:10},desc:"公司已經比任何一個人都長久"}
 );
-var STAGE_UNLOCK=["","建立部門、實驗室、人資與客服","攝影棚、餐廳、智慧硬體、客戶競標與公司定位","AI 助理、超大型案、加開樓層、併購與內部創業","股價、股東會、公開財報、併購市場","國內分公司、海外上架與代理、戰略級專案","海外辦公室、合資、收購本土公司、全球營運中心","子公司分拆上市、開放平台、產業聯盟","制定產業標準、專利授權談判、基金會","接班、公司歷史書與傳承"];
 
 /* ================= 外包：服務、產業、客戶 ================= */
-CONTRACT_TYPES.push(
-  {id:"consult",name:"數位顧問",need:{tech:.5,mkt:.5},sizes:[1,2],stage:2},
-  {id:"si",name:"系統整合",need:{tech:.95,des:.05},sizes:[2,3],stage:2},
-  {id:"contentsv",name:"品牌內容服務",need:{des:.6,mkt:.4},sizes:[1,2],stage:2},
-  {id:"opsv",name:"客服營運代管",need:{sup:.8,tech:.2},sizes:[2,3],stage:2},
-  {id:"cmig",name:"雲端遷移",need:{tech:1},sizes:[1,2,3],res:"cloud"},
-  {id:"dx",name:"企業數位轉型",need:{tech:.7,des:.2,sup:.1},sizes:[2,3],stage:3},
-  {id:"gov",name:"公共服務系統",need:{tech:.7,des:.3},sizes:[2,3],stage:3,ind:"gov"},
-  {id:"aiad",name:"AI 導入專案",need:{tech:.9,des:.1},sizes:[2,3],res:"ai"},
-  {id:"nation",name:"國家級基礎建設",need:{tech:.75,des:.2,sup:.05},sizes:[4],stage:5,ind:"gov"},
-  {id:"gplan",name:"跨國平台計畫",need:{tech:.7,des:.3},sizes:[4],stage:5}
-);
 CSIZE.push({name:"戰略級",pts:[9000,14000],days:[100,140],ppp:30,lead:2600,room:3,stage:5,rep:12});
 var INDS={fin:"金融",med:"醫療",edu:"教育",ret:"零售",mfg:"製造",ent:"娛樂",gov:"政府",agri:"農業",log:"物流",eng:"能源"};
 var IND_KEYS=Object.keys(INDS);
@@ -148,27 +117,6 @@ var CLIENT_P={price:{name:"價格敏感",desc:"報酬 −8%，對品質不挑"},
 var CLIENT_PK=Object.keys(CLIENT_P);
 var PAYH={early:{name:"付款爽快",d:0},month:{name:"月結",d:0},late:{name:"常常拖款",d:14}};
 
-/* ================= 新產品類型 ================= */
-(function(){
-  function add(k,o,names){CATS[k]=o;CAT_KEYS.push(k);PNAME_B[k]=names;}
-  add("edu",{name:"線上教育",ic:"book",need:{tech:.5,des:.5},pts:1.2,base:9000,arpu:.12,load:.6,decay:.16,aud:{stu:1.35,work:1.15,fam:1.1,biz:.9},desc:"訂閱穩定、品牌好，內容品質要顧",res:"subs",stage:2,reg:"content"},["學堂","課堂","語言","自習室"]);
-  add("creator",{name:"創作者工具",ic:"camera",need:{tech:.5,des:.5},pts:1.3,base:14000,arpu:.085,load:.8,decay:.24,aud:{stu:1.3,work:1.1,fam:.7,biz:.9},desc:"剪輯、繪圖、排版，競爭激烈",res:"commu",stage:2},["剪輯","畫布","工作室","編輯器"]);
-  add("health",{name:"健康科技",ic:"heart",need:{tech:.6,des:.4},pts:1.5,base:10000,arpu:.13,load:.6,decay:.15,aud:{stu:.8,work:1.1,fam:1.35,biz:.9},desc:"有社會價值，醫療法規比較嚴",res:"health",stage:2,reg:"privacy"},["健康","睡眠","藥盒","體脂"]);
-  add("wear",{name:"穿戴裝置",ic:"clock",need:{tech:.6,des:.4},pts:1.5,base:7000,arpu:.2,load:.2,decay:.42,aud:{stu:1.1,work:1.25,fam:1,biz:.7},desc:"品牌加分，但一年就要換代",res:"sensor",stage:2,hw:true,reg:"safety"},["手錶","戒指","眼鏡","耳環"]);
-  add("video",{name:"影音平台",ic:"camera",need:{tech:.55,des:.45},pts:1.7,base:60000,arpu:.03,load:1.6,decay:.2,aud:{stu:1.35,work:1.05,fam:1.1,biz:.4},desc:"創作者生態強，版權與伺服器成本高",res:"reco",stage:3,plat:true,reg:"content"},["影音","TV","短片","放映室"]);
-  add("live",{name:"直播平台",ic:"mega",need:{tech:.6,des:.4},pts:1.6,base:34000,arpu:.045,load:2.2,decay:.3,aud:{stu:1.4,work:1,fam:.7,biz:.4},desc:"即時互動與打賞，審核壓力大",res:"immersive",stage:3,plat:true,reg:"content"},["直播","開台","現場"]);
-  add("fintech",{name:"金融科技",ic:"money",need:{tech:.75,des:.25},pts:1.6,base:8000,arpu:.2,load:.5,decay:.13,aud:{stu:.8,work:1.3,fam:1,biz:1.25},desc:"收入高，最看信任與法規",res:"fintech",stage:3,reg:"finance"},["錢包","支付","理財","記帳通"]);
-  add("home",{name:"智慧家居",ic:"home",need:{tech:.6,des:.4},pts:1.6,base:6000,arpu:.24,load:.4,decay:.28,aud:{stu:.6,work:1,fam:1.45,biz:.7},desc:"硬體加服務，買一台會再買第二台",res:"iot",stage:3,hw:true,reg:"privacy"},["門鎖","燈泡","溫控","管家機"]);
-  add("energy",{name:"永續能源管理",ic:"spark",need:{tech:.8,des:.2},pts:1.7,base:260,arpu:6.5,load:14,decay:.1,aud:{stu:.2,work:.7,fam:.8,biz:1.5},desc:"企業與政策市場，壽命很長",res:"energy",stage:3,ent:true,reg:"green"},["電網","碳管家","節能"]);
-  add("car",{name:"車用軟體",ic:"box",need:{tech:.75,des:.25},pts:2,base:1200,arpu:1.7,load:3,decay:.15,aud:{stu:.4,work:1.2,fam:1.2,biz:1.2},desc:"跟車廠合作，安全要求很高",res:"car",stage:4,ent:true,reg:"safety"},["車機","導航","座艙"]);
-  add("entai",{name:"企業 AI",ic:"spark",need:{tech:.85,des:.15},pts:2,base:320,arpu:7.5,load:36,decay:.15,aud:{stu:.2,work:.8,fam:.2,biz:1.55},desc:"高價合約，客戶很在意資料安全",res:"agent",stage:4,ent:true,reg:"ai"},["智腦","代理人","AI 中台"]);
-  add("robot",{name:"機器人服務",ic:"chip",need:{tech:.75,des:.25},pts:2.4,base:800,arpu:3.4,load:6,decay:.2,aud:{stu:.3,work:.8,fam:1.1,biz:1.45},desc:"製造、物流、照護，成本與工安要控管",res:"robot",stage:4,hw:true,ent:true,reg:"safety"},["機器人","搬運手","巡檢犬"]);
-  add("gplat",{name:"遊戲平台",ic:"game",need:{tech:.6,des:.4},pts:2.2,base:40000,arpu:.06,load:1.2,decay:.12,aud:{stu:1.4,work:1.1,fam:.8,biz:.3},desc:"開發者越多越強，抽成是學問",res:"devplat",stage:4,plat:true,reg:"antitrust"},["遊戲庫","玩家站","遊戲城"]);
-  add("cgame",{name:"雲端遊戲",ic:"cloud",need:{tech:.65,des:.35},pts:2,base:26000,arpu:.08,load:4,decay:.24,aud:{stu:1.35,work:1.1,fam:.9,biz:.3},desc:"不用主機就能玩，伺服器成本很重",res:"edge",stage:4},["雲玩","串流機","隨開即玩"]);
-  add("sat",{name:"衛星通訊",ic:"globe",need:{tech:.85,des:.15},pts:3,base:3600,arpu:.68,load:4,decay:.1,aud:{stu:.6,work:1,fam:1,biz:1.4},desc:"全球都收得到，投入非常大",res:"space",stage:6,reg:"trade"},["星鏈網","衛星通","天線"]);
-})();
-CATS.hw.hw=true;CATS.saas.ent=true;["social","web","game","ai"].forEach(function(k){CATS[k].plat=true;});
-CATS.social.reg="content";CATS.ai.reg="ai";CATS.hw.reg="safety";CATS.web.reg="consumer";CATS.saas.reg="privacy";
 (function(){                            // 對手在新類型的強項
   var S=[{saas:1,entai:6.2,edu:5.4,video:6,gplat:5.6,fintech:5.4},{fintech:6.2,edu:5.8,energy:5.6,home:5.4},{live:6.4,video:6.2,gplat:6.2,cgame:6,creator:5.8},{creator:6.3,health:5.8,edu:5.6,entai:5.8},{home:6.4,wear:6.2,car:6.4,robot:6.4,energy:6,sat:6.2}];
   RIVALS.forEach(function(r,i){Object.keys(S[i]).forEach(function(c){if(!r.str[c])r.str[c]=S[i][c];});});

@@ -68,3 +68,19 @@
 .tm-line{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
 /* 小螢幕：視窗下面有一排按鈕時，「關閉」自己佔一行，不要被擠成直的 */
 @media (max-width:640px){#productFoot .btnrow{flex:1 1 100%} #productFoot:has(.btnrow){flex-wrap:wrap} #productFoot .btnrow+.big-btn{flex:1 1 100%}}
+
+/* 指標面板 */
+.px-ui aside.side .kp-good{background:#d3eab9} .px-ui aside.side .kp-bad{background:#f6c3b4}
+.kp-v{font-weight:700;white-space:nowrap} .kp-no{opacity:.6;font-weight:400}
+
+/* 旅宿、餐飲、農場的事業頁 */
+.in-doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:10px 0 6px}
+.in-room{display:grid;justify-items:center;gap:3px;padding:5px 0 4px;min-height:48px;border:2px solid var(--ui-edge,#3b2417);border-radius:0;font:700 12px/1.1 inherit;color:#3b2417;cursor:pointer}
+.in-room i{display:block;width:16px;height:22px;background:#a56a3c;box-shadow:inset 0 0 0 2px #6b3f24,inset -5px 0 0 -2px #84502c;position:relative} .in-room i::after{content:"";position:absolute;right:3px;top:11px;width:2px;height:2px;background:#f8da8a}
+.in-room.in-s,.in-k.in-s{background:#f8da8a} .in-room.in-e,.in-k.in-e{background:#fff7e3} .in-room.in-d,.in-k.in-d{background:#f6c3b4}
+.in-room:focus-visible{outline:3px solid #2f6fae;outline-offset:1px}
+.in-k{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)}
+.fd-peak{display:grid;gap:5px;margin:4px 0 10px} .fd-r{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px} .fd-r i{display:block;height:12px;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .fd-r b{text-align:right}
+.fa-pic{display:inline-grid;place-items:end center;width:28px;height:36px;margin-right:6px;flex:none;background:#8a6146;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .fa-pic img{image-rendering:pixelated}
+.tipbox.op{box-shadow:inset 0 0 0 2px #4c9746,4px 4px 0 0 rgba(47,30,20,.45)}
+.sw-row{margin:0 0 12px}

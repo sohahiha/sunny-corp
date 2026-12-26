@@ -178,6 +178,7 @@ function drawLabels(c){
   // 公司招牌：掛在大門上方；樓上掛在電梯上方
   var e=VS.door,K=PX.tone(G.color),f=curFloor(),gt=f>1&&SP.fl[f].B.gate,x=gt?(gt.x+1)*32:e?e.o==="h"?e.x*32+16:e.x*32:0,y=gt?(gt.y-1)*32-26:e?e.o==="h"?e.y*32-24:e.y*32-14:0;
   if(e&&e.o==="h"&&f===1){var B=SP.fl[1].B.H,i=e.y*BD.W+e.x;if(B[i+1]===BD.DOOR)x+=16;else if(B[i-1]===BD.DOOR)x-=16;}
+  var sp=PX.signAt&&f===1&&PX.signAt();if(sp){x=sp[0];y=sp[1];}
   if(x)PX.onScreen(c,x,y,function(){
     c.font="900 14px "+PX.FONT;var t=G.name.slice(0,6)+(f>1?" "+f+" 樓":""),w=2*Math.ceil((c.measureText(t).width+20)/2);
     PX.box(c,-w/2,-24,w,25,K.b,PX.PAL.gold[0],K.hi);c.fillStyle=K.dk;c.fillText(t,0,-11.5);

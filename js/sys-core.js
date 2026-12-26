@@ -97,7 +97,7 @@ assignSeats=function(){
   var keys=Object.keys(free).sort(function(a,b){return (ROOMS[G.rooms[b].type].bonus||0)-(ROOMS[G.rooms[a].type].bonus||0);});
   G.staff.forEach(function(s){s.seat=null;});
   seatedStaff().sort(function(a,b){return b.skill-a.skill;}).forEach(function(s){
-    for(var i=0;i<keys.length;i++){var k=keys[i];if(used[k]<free[k]&&ROOMS[G.rooms[k].type].roles.indexOf(s.role)>=0){s.seat={k:k,i:used[k]++};return;}}
+    for(var i=0;i<keys.length;i++){var k=keys[i];if(used[k]<free[k]&&seatOk(G.rooms[k].type,s.role)){s.seat={k:k,i:used[k]++};return;}}
   });
 };
 var _newStaff=newStaff;
@@ -107,7 +107,7 @@ newStaff=function(role,skill,opt){
   s.wage=Math.max(400,Math.round(s.wage*ECON[G.econ?G.econ.k:"grow"].wage/50)*50);
   return fillStaff(s);
 };
-var ROLE_W={eng:3,des:2.4,sal:1.4,mkt:1.2,sup:1.2,exe:.5,fin:.6,law:.6,scm:.6};
+var ROLE_W=cfgWeights("soft");
 function roleW(r){return ROLE_W[r]||.9;}                        // 每種職位來應徵的機會，事業系統會改（sys-biz.js）
 /* ch：招募管道。每週日自動更新一次免費的人力銀行名單 */
 refreshCands=function(ch){
@@ -152,7 +152,7 @@ var COV_NEED={
 };
 function roleHere(role){return dayMemo("byr",function(){var o={};G.staff.forEach(function(s){if(present(s))(o[s.role]=o[s.role]||[]).push(s);});return o;})[role]||[];}   // 今天在的人，依職位分好
 function cov(role){return dayMemo("c:"+role,function(){var l=roleHere(role);if(!l.length)return 0;return clamp(sum(l,function(s){return s.skill*(s.seat||away(s)?1:.5);})/COV_NEED[role](G.staff.length),0,1);});}
-function perfOf(s){return clamp(Math.round((staffRate(s)*600/Math.max(20,s.skill)*70+(s.skill-40)*.35)*(fairWage(s.skill)/Math.max(400,s.wage)*.3+.7)),0,100);}
+function perfOf(s){return clamp(Math.round((staffRate(s)*600/Math.max(20,s.skill)*70+(s.skill-40)*.35)*(wageOf(s)/Math.max(400,s.wage)*.3+.7)),0,100);}
 function praise(id){var s=findStaff(id);if(!s)return "";if(G.day-(s.prz||-99)<MONTH_DAYS)return "這個月已經稱讚過了";s.prz=G.day;s.mor=clamp(s.mor+(has(s,"fragile")?9:5),0,100);return "";}
 function giveOption(id){
   var s=findStaff(id);if(!s)return "";if(G.stage<2)return "中型企業才能發股票選擇權";if(s.opt>G.day)return "上一批還沒到期";if(G.equity<.2)return "你的股份太少了";

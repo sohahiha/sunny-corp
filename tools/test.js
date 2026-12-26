@@ -1,6 +1,6 @@
-/* 規則測試：node tools/test.js [組別]　組別：rules rules2 rules3 rules4 job job2 job3 job4 jobsave saga sagasave sagasim snd save scen scen2 modes edge mods war war2 war3 war4 lay lay2 camp camp2 camp3 p0 found space furn stair grow biz biz2 biz3 biz4 bizsave bizsim real real2 realask realsave realsim new4 new8 new8ask new8save seat pack packsave draw drawsave team teamsave scen8 scen8b new4ask new4save perf（不寫就全部跑） */
+/* 規則測試：node tools/test.js [組別]　組別：ind indsim cfg rules rules2 rules3 rules4 job job2 job3 job4 jobsave saga sagasave sagasim snd save scen scen2 modes edge mods war war2 war3 war4 lay lay2 camp camp2 camp3 p0 found space furn stair grow biz biz2 biz3 biz4 bizsave bizsim real real2 realask realsave realsim new4 new8 new8ask new8save seat pack packsave draw drawsave team teamsave scen8 scen8b new4ask new4save perf（不寫就全部跑） */
 var L=require("./load.js"),vm=require("vm"),want=process.argv.slice(2),bad=0,ok=0,store={};
-var ctx=L.load({bot:true});ctx.console={log:function(){},error:console.error};
+var ctx=L.load({bot:true,old:true});ctx.console={log:function(){},error:console.error};
 ctx.localStorage={getItem:function(k){return k in store?store[k]:null;},setItem:function(k,v){store[k]=String(v);},removeItem:function(k){delete store[k];}};
 ctx.window=ctx;ctx.toast=function(){};ctx.document={createElement:function(){return {};}};ctx.SETTINGS={};
 vm.runInContext(require("fs").readFileSync(__dirname+"/../js/save.js","utf8"),ctx,{filename:"save.js"});
@@ -458,6 +458,8 @@ require("./test-new8.js")(group,t,run);
 require("./test-draw.js")(group,t,run);
 require("./test-team.js")(group,t,run);
 require("./test-scen8.js")(group,t,run);
+require("./test-cfg.js")(group,t,run);
+require("./test-ind.js")(group,t);
 group("perf",function(){
   run('runBot({strat:"care",style:"design",diff:"normal",seed:314187,years:4})');var a=Date.now();run('for(var i=0;i<56;i++){var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();}');var ms=(Date.now()-a)/56;t("後期每天計算少於 25 毫秒",ms<25,ms.toFixed(1)+" ms，員工 "+run('G.staff.length'));
   var kb=run('serialize().length')/1024;t("存檔小於 700 KB",kb<700,kb.toFixed(0)+" KB");console.log("  後期每天 "+ms.toFixed(1)+" ms、存檔 "+kb.toFixed(0)+" KB、員工 "+run('G.staff.length'));

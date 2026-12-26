@@ -76,18 +76,18 @@ function menuMul(L){
   var l=L.menu.filter(function(k){return DISH[k];}),n=l.length;if(!n)return .5;function av(i){return sum(l,function(k){return DISH[k][i];})/n;}
   return .62+av(1)*.075+av(3)*.03-av(2)*.035+[0,-.1,-.05,0,.03,.06,.05,.02,-.02][Math.min(8,n)]+l.filter(function(k){return L.hot.indexOf(k)>=0;}).length*.05+Math.min(3,L.sig)*.04;
 }
-function foodQ(L){return clamp(75+(roleSkill("crew")-45)*.35-(L.shops.length-1)*(L.spec==="fine"?.6:1)-L.fr*(L.spec==="chain"?1.2:2.4)+Math.min(12,roomLvSum("testkit")*4)+(covOf("fld")-.8)*28+L.qx,5,99);}
+function foodQ(L){return L.v2?fd2Q(L):clamp(75+(roleSkill("crew")-45)*.35-(L.shops.length-1)*(L.spec==="fine"?.6:1)-L.fr*(L.spec==="chain"?1.2:2.4)+Math.min(12,roomLvSum("testkit")*4)+(covOf("fld")-.8)*28+L.qx,5,99);}
 /* 一家店的帳：生意 × 營業額 − 食材 − 抽成 − 店租 − 店員與水電。生意 1 是正常。
    店 s：t 店型、id 編號、a 開幕第幾週、b 自己的人氣、rt 店租倍率、le 租約到哪天、nt 上週淨利、ls 連續賠錢幾週、why 生意變差的原因 */
 function shopFill(L,s){if(!s.id)s.id=++L.sn;["a","b","rt","le","nt","ls"].forEach(function(k,i){if(typeof s[k]!=="number"||!isFinite(s[k]))s[k]=[99,1,1,0,0,0][i];});if(!s.le)s.le=G.day+60+s.id*37%276;return s;}
 function shopOld(L,s){var T=FSHOP[s.t],w=G.wx==="rain"?1-T.wx:G.wx==="storm"?1-T.wx*2:1,e=s.t==="rail"?BIZ.food.eco[G.econ.k]||1:1;return T.net*opsMul()*clamp(.5+L.q/145,.5,1.2)*menuMul(L)*w*e;}
 function shopPlus(L){return (L.spec==="fine"?1.15:1)*(combo("talent","food")?1.08:1);}
 function menuCost(L){var l=L.menu.filter(function(k){return DISH[k];});return l.length?sum(l,function(k){return DISH[k][2];})/l.length:3;}
-function foodRatio(L){return .3+(menuCost(L)-3)*.05;}
+function foodRatio(L){return (.3+(menuCost(L)-3)*.05)*(L.v2?fd2Buy():1);}
 /* 生意有幾成：品質、菜單、天氣、這家店自己的人氣、開太多家同一種店 */
 function foodTrade(L,s){
   var T=FSHOP[s.t],c=menuCost(L),n=L.shops.filter(function(x){return x.t===s.t;}).length,w=G.wx==="rain"?1-T.wx*.5:G.wx==="storm"?1-T.wx:1,e=s.t==="rail"?BIZ.food.eco[G.econ.k]||1:1;
-  return clamp(.56+L.q/165,.5,1.16)*(menuMul(L)+c*.035-.105)*(1+(c-3)*.06)*1.2*w*e*(s.b||1)*Math.max(.7,1-Math.max(0,n-2-L.lv*2)*.03)*FPREP[L.prep][1];
+  return clamp(.56+L.q/165,.5,1.16)*(menuMul(L)+c*.035-.105)*(1+(c-3)*.06)*1.2*w*e*(s.b||1)*(L.v2?fd2Mgr(L):1)*Math.max(.7,1-Math.max(0,n-2-L.lv*2)*.03)*FPREP[L.prep][1];
 }
 function shopCalc(L,s,f,z){           // f 幾個月、z 這週的運氣
   var R=FREAL[s.t],o=opsMul()*f,r=R.r*o*foodTrade(L,s)*z,x={rev:r,food:r*foodRatio(L)*mkOf("food")*FPREP[L.prep][2],cut:R.cut?r*(R.cut+(s.t==="cloud"?L.cut:0)):0,rent:R.rent*o*(s.rt||1),run:R.run*o};
@@ -143,7 +143,7 @@ function leaseDue(L){return L.shops.filter(function(s){return FREAL[s.t].rent&&s
 ASK.ffran={safe:0,rush:1,title:"加盟主來公司找你",text:"他坐下來，喝完一整杯水，才說這三個月都在賠錢。",ch:function(){var L=bizL("food"),c=bizUnit()*1.2;return [{t:"派人去幫他整理店面",sub:"花 "+fmtMoney(c)+"，品質 +4",fn:function(){bizPay("food",c,"幫助加盟主");L.qx+=4;return "他隔週寄來一箱自己種的芭樂";}},{t:"請他再撐一下",sub:"有一半機率會少一家加盟店",fn:function(){if(chance(.5)&&L.fr){L.fr--;return "他把鑰匙放在桌上，說謝謝";}return "他點點頭，回去了";}}];}};
 ASK.fsafe={safe:1,title:"有客人吃完不舒服",text:"三位客人說，昨天吃完肚子痛。衛生單位也打電話來了。",ch:function(){var L=bizL("food"),c=bizUnit()*3;return [{t:"全部停業檢查三天",sub:"花 "+fmtMoney(c)+"，品質 +14",fn:function(){bizPay("food",c);L.qx+=14;L.q=clamp(L.q+10,0,99);return "查出是冰箱溫度，全部換新";}},{t:"親自去探望客人，再全面檢查",sub:"花 "+fmtMoney(c*1.5)+"，社會形象 +2",fn:function(){bizPay("food",c*1.5);L.qx+=14;L.q=clamp(L.q+10,0,99);G.bdim.soc=clamp(G.bdim.soc+2,0,100);return "其中一位後來變成熟客";}},{t:"說是他們自己腸胃不好",sub:"名聲 −5",fn:function(){G.rep=clamp(G.rep-5,0,100);return "新聞播了一整天";}}];}};
 function shopCost(t){return Math.round(FSHOP[t].cost*opsMul(.7)*(bizL("build")?.85:1)/100)*100;}
-function foodOpenBlock(t){var L=bizL("food"),T=FSHOP[t];if(!L||!T)return "";if(L.lv<T.lv)return "事業 "+T.lv+" 級才能開"+T.name;if(L.shops.length>=FCAP[L.lv])return "最多 "+FCAP[L.lv]+" 家直營店，事業升級才能再開";return G.money<shopCost(t)?"資金不足":"";}
+function foodOpenBlock(t){var L=bizL("food"),T=FSHOP[t];if(!L||!T)return "";if(L.v2&&!indLic("hyg"))return "要先有衛生管理人員，才能開分店";if(L.lv<T.lv)return "事業 "+T.lv+" 級才能開"+T.name;if(L.v2&&L.shops.length>=fd2Span())return "分店管不過來，再請一位店長或區經理";if(L.shops.length>=FCAP[L.lv])return "最多 "+FCAP[L.lv]+" 家直營店，事業升級才能再開";return G.money<shopCost(t)?"資金不足":"";}
 function foodOpen(t){var e=foodOpenBlock(t);if(e)return e;var L=bizL("food");bizPay("food",shopCost(t));L.shops.push(shopFill(L,{t:t,d:G.day,n:"第 "+(L.sn+1)+" 家店",a:0,b:1.3,rt:1,le:G.day+336,nt:0,ls:0}));bizXp("food",FSHOP[t].cost/9000);HOOK.log("新的"+FSHOP[t].name+"開幕了！","good");if([5,10,20].indexOf(L.shops.length)>=0)chron("餐飲品牌開到第 "+L.shops.length+" 家店","stage");return "";}
 /* 租約還沒到期就收，要賠 2 個月店租；有建造線的話，自己拆裝潢，少賠 1 個月 */
 function closeFee(s){return s.le>G.day&&realRamp()>=1&&G.day-s.d>28?FREAL[s.t].rent*opsMul()*(s.rt||1)*(bizL("build")?1:2):0;}
@@ -151,7 +151,7 @@ function foodClose(i){var L=bizL("food"),s=L.shops[i];if(!s)return "";bizPay("fo
 function foodPrep(v){if(FPREP[v])bizL("food").prep=+v;return "";}
 function foodFr(){var L=bizL("food");if(L.lv<2)return "事業 2 級才能開放加盟";if(L.fr>=L.shops.length*2)return "加盟店最多是直營店的兩倍";if(G.day-L.frD<14)return "兩週簽一家就好，太快顧不來";L.frD=G.day;L.fr++;bizInc("food",30000*opsMul(.5),true);return "";}
 function foodDish(k){var L=bizL("food"),i=L.menu.indexOf(k);if(!DISH[k])return "";if(i>=0){if(L.menu.length<=FMENU[0])return "菜單至少要 "+FMENU[0]+" 道";L.menu.splice(i,1);return "";}if(L.menu.length>=FMENU[1])return "菜單最多 "+FMENU[1]+" 道";L.menu.push(k);return "";}
-function foodNew(){var L=bizL("food"),c=Math.round(bizUnit()*.8);if(G.day-L.newD<28)return "一個月試一次新菜就好";if(G.money<c)return "資金不足";bizPay("food",c);L.newD=G.day;mor(1);if(L.sig<3&&chance(.25+Math.min(.25,roomLvSum("testkit")*.1))){L.sig++;HOOK.log("試吃大會誕生了招牌菜！全公司都吃到撐","good");HOOK.sfx("good");}else{L.qx+=2;HOOK.log("員工試吃後說：「"+pick(["有點鹹","醬汁不錯，肉可以再嫩一點","我奶奶做的比較好吃","這個配飯剛剛好"])+"」","");}return "";}
+function foodNew(){var L=bizL("food"),c=Math.round(bizUnit()*.8);if(G.day-L.newD<28)return "一個月試一次新菜就好";if(G.money<c)return "資金不足";bizPay("food",c);L.newD=G.day;mor(1);if(L.sig<3&&chance(.25+Math.min(.25,(L.v2?roomLvSum("rdkit")+cov("rdchef"):roomLvSum("testkit"))*.1))){L.sig++;HOOK.log("試吃大會誕生了招牌菜！全公司都吃到撐","good");HOOK.sfx("good");}else{L.qx+=2;HOOK.log("員工試吃後說：「"+pick(["有點鹹","醬汁不錯，肉可以再嫩一點","我奶奶做的比較好吃","這個配飯剛剛好"])+"」","");}return "";}
 
 /* ---------- 選物電商 ---------- */
 function seaId(){return G.year*6+Math.floor((G.month-1)/2);}

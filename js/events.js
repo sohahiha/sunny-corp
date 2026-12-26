@@ -4,8 +4,8 @@
 function topStaff(f){var l=G.staff.filter(f||function(){return true;}).sort(function(a,b){return b.skill-a.skill;});return l[0]||null;}
 function scaleCash(v){return Math.round(v*(1+G.stage*1.6+G.stage*G.stage*.5)/100)*100;}
 var EVENTS=[
-  {id:"raise",w:1.2,cond:function(){return G.staff.some(function(s){return s.skill>=40&&s.wage<fairWage(s.skill)*1.02;});},
-   make:function(){var s=topStaff(function(x){return x.wage<fairWage(x.skill)*1.02;}),amt=Math.round(s.wage*.15/50)*50;
+  {id:"raise",w:1.2,cond:function(){return G.staff.some(function(s){return s.skill>=40&&s.wage<wageOf(s)*1.02;});},
+   make:function(){var s=topStaff(function(x){return x.wage<wageOf(x)*1.02;}),amt=Math.round(s.wage*.15/50)*50;
     return {title:s.name+" 想加薪",text:s.name+"（"+ROLES[s.role].name+"，能力 "+s.skill+"）覺得自己的表現值得更好的待遇，希望月薪調高 "+fmtMoney(amt)+"。",
      choices:[{t:"答應加薪",sub:"月薪 +"+fmtMoney(amt)+"，士氣大增",fn:function(){s.wage+=amt;s.raise=G.day;s.mor=clamp(s.mor+18,0,100);return s.name+" 開心地回去工作了";}},
       {t:"給一筆獎金",sub:"一次 "+fmtMoney(s.wage)+"，士氣 +",fn:function(){addMoney(-s.wage,"event");s.mor=clamp(s.mor+8,0,100);return "發了獎金";}},
@@ -40,15 +40,6 @@ var EVENTS=[
    make:function(){return {title:"媒體想採訪你",text:"《數位生活週刊》想做一篇新創公司專題，問你願不願意接受專訪。",
      choices:[{t:"接受專訪",sub:"品牌知名度 +、半天沒辦公",fn:function(){G.brand=clamp(G.brand+4,0,100);G.rep=clamp(G.rep+1,0,100);return "專訪刊出，不少人開始注意你們";}},
       {t:"太忙了，下次吧",fn:function(){return "";}}]};}},
-  {id:"outage",w:1,cond:function(){return G.products.some(function(p){return p.status==="live"&&CATS[p.cat].load>0&&p.users>2000;});},
-   make:function(){var p=G.products.filter(function(x){return x.status==="live"&&CATS[x.cat].load>0;}).sort(function(a,b){return b.users-a.users;})[0],c=scaleCash(4000);
-    return {title:"伺服器掛了！",text:"「"+p.name+"」半夜流量暴增，伺服器撐不住，使用者在網路上抱怨。",
-     choices:[{t:"緊急加開主機",sub:"花 "+fmtMoney(c)+"，損失降到最低",fn:function(){addMoney(-c,"event");p.users=Math.round(p.users*.98);return "工程師連夜修好了";}},
-      {t:"讓工程師慢慢修",sub:"流失一些使用者、名聲 −",fn:function(){p.users=Math.round(p.users*.88);G.rep=clamp(G.rep-2,0,100);return "隔天才恢復，流失了一些使用者";}}]};}},
-  {id:"hack",w:.5,cond:function(){return G.stage>=1&&totalUsers()>5000;},
-   make:function(){var c=scaleCash(9000);return {title:"資安漏洞",text:"有白帽駭客回報你們的系統有漏洞，可能導致使用者資料外洩。",
-     choices:[{t:"立刻修補並發獎金",sub:"花 "+fmtMoney(c)+"，名聲 +",fn:function(){addMoney(-c,"event");G.rep=clamp(G.rep+2,0,100);return "漏洞修好了，駭客社群稱讚你們";}},
-      {t:"排進下個版本",sub:"有機率出大事",fn:function(){if(chance(.4)){G.rep=clamp(G.rep-8,0,100);G.products.forEach(function(p){p.users=Math.round(p.users*.85);});return "漏洞被利用了，上了新聞……";}return "幸好沒出事";}}]};}},
   {id:"typhoon",w:.7,cond:function(){return G.month>=7&&G.month<=9&&G.dow<5;},
    make:function(){return {title:"颱風來了",text:"氣象局發布颱風警報，明天可能要放颱風假。",
      choices:[{t:"放颱風假",sub:"大家都很開心，今天產出暫停",fn:function(){G.staff.forEach(function(s){s.mor=clamp(s.mor+6,0,100);s.fat=clamp(s.fat-20,0,100);});G.clock=Math.max(G.clock,HOURS[G.policy.hours].end);return "大家回家躲颱風";}},
@@ -58,11 +49,6 @@ var EVENTS=[
     return {title:"員工旅遊提案",text:"福委會提議辦一次兩天一夜的員工旅遊，一共要 "+fmtMoney(c)+"。",
      choices:[{t:"出發！",sub:"士氣大增、疲勞歸零",fn:function(){addMoney(-c,"event");G.staff.forEach(function(s){s.mor=clamp(s.mor+15,0,100);s.fat=0;});return "大家玩得很開心";}},
       {t:"今年先不要",sub:"士氣 −",fn:function(){G.staff.forEach(function(s){s.mor=clamp(s.mor-4,0,100);});return "大家有點失望";}}]};}},
-  {id:"viral",w:.8,cond:function(){return G.products.some(function(p){return p.status==="live";});},
-   make:function(){var p=pick(G.products.filter(function(x){return x.status==="live";}));
-    return {title:"意外爆紅",text:"有網紅在影片裡推薦了「"+p.name+"」，下載量突然暴增！",
-     choices:[{t:"趁勢加碼宣傳",sub:"花 "+fmtMoney(scaleCash(3000))+"，效果加倍",fn:function(){addMoney(-scaleCash(3000),"mkt");p.users=Math.round(p.users*1.25+800);p.hype+=600;G.brand=clamp(G.brand+3,0,100);return "「"+p.name+"」衝上排行榜";}},
-      {t:"順其自然",fn:function(){p.users=Math.round(p.users*1.12+400);p.hype+=300;return "多了不少新使用者";}}]};}},
   {id:"baddebt",w:.5,cond:function(){return G.stats.contracts>=3;},
    make:function(){var c=scaleCash(3000);return {title:"客戶拖欠尾款",text:"之前合作的客戶公司周轉不靈，還有 "+fmtMoney(c)+" 尾款沒付。",
      choices:[{t:"請律師追討",sub:"花律師費，有機會拿回來",fn:function(){addMoney(-Math.round(c*.2),"event");if(chance(.6)){addMoney(c,"contract");return "追回了尾款";}return "對方真的沒錢了";}},
@@ -75,15 +61,6 @@ var EVENTS=[
    make:function(){return {title:"流感來襲",text:"辦公室好幾個人在咳嗽，看起來流感開始傳開了。",
      choices:[{t:"讓不舒服的人在家休息",sub:"幾個人請假，但不會擴散",fn:function(){shuffle(G.staff.slice()).slice(0,Math.ceil(G.staff.length*.2)).forEach(function(s){s.sick=2;});return "大家好好休息";}},
       {t:"發口罩繼續上班",sub:"可能傳染更多人",fn:function(){var n=chance(.5)?Math.ceil(G.staff.length*.4):1;shuffle(G.staff.slice()).slice(0,n).forEach(function(s){s.sick=3;});return n>1?"還是有一堆人中鏢……":"幸好沒有擴散";}}]};}},
-  {id:"copycat",w:.6,cond:function(){return G.products.some(function(p){return p.status==="live"&&p.score>=6.5;});},
-   make:function(){var p=G.products.filter(function(x){return x.status==="live";}).sort(function(a,b){return b.score-a.score;})[0],r=pick(G.rivals);
-    return {title:"被抄襲了",text:r.name+" 推出了一款跟「"+p.name+"」幾乎一模一樣的產品。",
-     choices:[{t:"提告",sub:"花 "+fmtMoney(scaleCash(6000))+"，勝訴可拿賠償",fn:function(){addMoney(-scaleCash(6000),"event");if(chance(.5)){addMoney(scaleCash(15000),"event");G.rep=clamp(G.rep+2,0,100);return "勝訴！拿到賠償金";}return "官司輸了";}},
-      {t:"加快更新拉開差距",sub:"自動排入一次新版本",fn:function(){startUpdate(p.id);r.str[p.cat]=Math.min(9.6,r.str[p.cat]+.2);return "團隊開始做新版本";}}]};}},
-  {id:"hackathon",w:.6,cond:function(){return staffOf("eng").length>=2;},
-   make:function(){return {title:"黑客松比賽",text:"工程師們想報名週末的黑客松比賽。",
-     choices:[{t:"支持他們參加",sub:"週末加班、有機會得獎",fn:function(){staffOf("eng").forEach(function(s){s.fat=clamp(s.fat+15,0,100);});if(chance(.45)){G.rep=clamp(G.rep+3,0,100);G.brand=clamp(G.brand+2,0,100);addMoney(scaleCash(2000),"event");return "得獎了！還拿到獎金";}staffOf("eng").forEach(function(s){s.mor=clamp(s.mor+4,0,100);});return "沒得獎，但大家玩得很開心";}},
-      {t:"週末好好休息",fn:function(){return "";}}]};}},
   {id:"coffee",w:.7,cond:function(){return roomsOf("pantry").length>0;},
    make:function(){return {title:"咖啡機壞了",text:"茶水間的咖啡機壞了，大家的眼神都很空洞。",
      choices:[{t:"買台高級咖啡機",sub:"花 "+fmtMoney(scaleCash(1500))+"，士氣 +",fn:function(){addMoney(-scaleCash(1500),"event");G.staff.forEach(function(s){s.mor=clamp(s.mor+4,0,100);});return "新的咖啡機超好喝";}},
@@ -118,7 +95,7 @@ function maybeEvent(){
   if(!G||G.demo||G.over)return;
   G.flags=G.flags||{};G.evCool=G.evCool||{};
   if(G.day-(G.lastEv||-99)<4||!chance(.1*(modeOf().ev||1)))return;
-  var list=EVENTS.filter(function(e){return G.day-(G.evCool[e.id]||-999)>=50&&e.cond();});
+  var list=evPool().filter(function(e){return G.day-(G.evCool[e.id]||-999)>=50&&e.cond();});
   if(!list.length)return;
   var e=wpick(list,function(x){return x.w*(x.id==="viral"?sty("viral",1):1);}),ev=e.make();if(!ev)return;
   G.evCool[e.id]=G.day;G.lastEv=G.day;

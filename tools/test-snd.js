@@ -3,7 +3,7 @@ module.exports=function(group,t){
   group("snd",function(){
     var L=require("./load.js"),vm=require("vm"),fs=require("fs"),path=require("path");
     function boot(sound){
-      var c=L.load({bot:true,save:true});c.console={log:function(){},error:console.error};
+      var c=L.load({bot:true,save:true,old:true});c.console={log:function(){},error:console.error};
       function load(f){vm.runInContext(fs.readFileSync(path.join(__dirname,"../js/"+f+".js"),"utf8"),c,{filename:f});}
       vm.runInContext('var __t=0,performance={now:function(){return __t*1000;}},localStorage={getItem:function(){return null;},setItem:function(){}},window=this,__ov=null,__L={},document={hidden:false,querySelector:function(){return __ov;},addEventListener:function(n,f){__L[n]=f;}},UI={menuNow:""},CUE={},MAIN={skip:false},__P=[],__TICK=null;'+
         'function setInterval(f){__TICK=f;return 1;}function __N(k){return {k:k,gain:P(),frequency:P(),Q:P(),pan:P(),connect:function(){},start:function(){},stop:function(){__made++;}};}var __made=0,__bad=0;'+

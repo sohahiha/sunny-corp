@@ -4,7 +4,7 @@
 
 <p align="center"><b><a href="https://sohahiha.github.io/sunny-corp/">▶ 線上直接玩</a></b></p>
 
-從三人工作室到百年傳奇企業的 2D 公司經營遊戲。做了哪些功能，看 `已完成功能.md`；房間、樓層和據點怎麼蓋，看 `建築發展建造.md`。
+從三人工作室到百年傳奇企業的 2D 公司經營遊戲。做了哪些功能，看 `已完成功能.md`；房間、樓層和據點怎麼蓋，看 `建築發展建造.md`；各行業的專屬玩法做到哪裡，看 `行業專屬化進度.md`。
 
 ## 怎麼開始
 直接玩線上版：<https://sohahiha.github.io/sunny-corp/>。也可以下載後雙擊 `index.html`，用瀏覽器（Chrome / Edge）打開就能玩，不用安裝。
@@ -13,6 +13,7 @@
 ## 玩法
 - **選公司種類**：軟體設計、建造、網紅、AI、活動、餐飲、電商、顧問、影視、資安、教育、電競、旅宿、農場、物流、寵物醫院、太空、房屋仲介、音樂唱片、旅行社、玩具工廠，21 種都能當主業，每一種玩法不同。第一次玩建議選軟體設計、建造或教育。
 - **事業**：在「專案 → 事業」經營自己的主業。公司變大後可以加開別的，最多 8 條。
+- **旅宿、餐飲、農場有自己的玩法**：不用寫程式，自己蓋客房、廚房、溫室，請房務、主廚、農夫，準備好了才開張。旅宿看入住率，餐飲撐過兩個尖峰，農場看季節和天氣。想接軟體案，再另外開軟體事業線。舊存檔照原本的玩法。
 - **接外包案**：在「專案」接客戶的案子，員工會自動去做，期限內完成就能收款。
 - **接案的變化**：有些案子要先比稿，猜客戶喜歡哪個方向；做到一半客戶會想改東西；急件錢多但很累；有的客戶有話沒說出口；還有會一直回來、故事會繼續的連載客戶。
 - **像真的在做生意**：21 種行業都有店租、食材、退貨、廣告、招生這些花費，真的會賠錢。「專案 → 事業」有「這個月的帳」，每一筆都看得到。
@@ -69,6 +70,9 @@ node tools/sim.js 1 6 normal tech global
 `node tools/test.js` 會測規則、存檔、劇本和極端狀況，後面可以加組別只跑一部分。
 `node tools/doc.js` 會用目前的程式碼重新產生 `已完成功能.md`，`node tools/doc-build.js` 則產生 `建築發展建造.md`，`node tools/doc-base.js` 產生 `系統分類與地基.md`（分類、公式、時間、架構）。
 新系統的程式在 `js/data2.js`、`js/sys-*.js`，介面在 `js/ui-plus.js`、`js/ui-world.js`、`js/ui-more.js`。
+每一種公司的內容寫在自己的設定檔 `js/cfg-*.js`，格式說明在 `js/cfg-core.js` 開頭。軟體設計、旅宿、餐飲、農場（`cfg-soft`、`cfg-inn`、`cfg-food`、`cfg-farm`）已經改成設定檔，其他 17 種還是下面這些檔案。
+旅宿、餐飲、農場的新玩法：共用規則在 `js/sys-ind.js`，各行規則在 `js/sys-inn2.js`、`js/sys-food2.js`、`js/sys-farm2.js`，畫面在 `js/ui-ind.js`、`js/pixel-ind.js`。做到哪裡、還有什麼沒做，看 `行業專屬化進度.md`。
+
 公司種類與事業在 `js/data-biz.js`（資料）、`js/sys-biz.js`（共用規則）、`js/sys-works.js`、`js/sys-talent.js`、`js/sys-aico.js`、`js/sys-ops.js`、`js/sys-arts.js`（各行規則）、`js/ui-biz.js` 和 `js/pixel-biz.js`（畫面）。
 農場、物流、寵物醫院、太空四種的資料在 `js/data-new4.js`（想調平衡改這裡），規則在 `js/sys-farm.js`、`js/sys-ship.js`、`js/sys-vet.js`、`js/sys-orbit.js`，畫面在 `js/ui-new4.js`、`js/pixel-new4.js`，故事在 `js/data-saga2.js`。`node tools/simbiz.js 3 3 build,food` 可以只模擬其中幾種。
 房屋仲介、音樂唱片、旅行社、玩具工廠的資料在 `js/data-new8.js`，規則在 `js/sys-house.js`、`js/sys-music.js`、`js/sys-tour.js`、`js/sys-toy.js`，畫面在 `js/ui-new8.js`、`js/pixel-new8.js`，故事在 `js/data-saga3.js`。

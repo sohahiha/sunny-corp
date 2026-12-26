@@ -72,14 +72,13 @@ var BRAND_COLORS=[
 ];
 
 /* ================= 員工 ================= */
+/* 每一行都用得到的職位。行業自己的職位（工程師、設計師……）寫在 cfg-*.js */
 var ROLES={
-  eng:{name:"工程師",short:"工程",color:"#7fb2d8",out:"tech",outName:"技術",ic:"code",desc:"寫程式，產出技術點數"},
-  des:{name:"設計師",short:"設計",color:"#e9a0b8",out:"des",outName:"設計",ic:"pen",desc:"介面與美術，產出設計點數"},
   sal:{name:"業務",short:"業務",color:"#efc160",out:"sal",outName:"業績",ic:"brief",desc:"開發客戶，帶來外包案"},
   mkt:{name:"行銷",short:"行銷",color:"#f0a874",out:"mkt",outName:"行銷",ic:"mega",desc:"累積產品熱度與品牌知名度"},
   sup:{name:"客服",short:"客服",color:"#7cc0a2",out:"sup",outName:"服務",ic:"headset",desc:"處理使用者問題，降低流失"}
 };
-var ROLE_KEYS=Object.keys(ROLES);
+var ROLE_KEYS=Object.keys(ROLES);                 // 共用職位；各行業自己的職位在設定檔，由 data2.js 組成完整的表
 var TITLES=[[0,"實習生"],[35,"專員"],[50,"資深專員"],[65,"主管"],[80,"總監"],[92,"傳奇"]];
 function titleOf(skill){var t=TITLES[0][1];TITLES.forEach(function(x){if(skill>=x[0])t=x[1];});return t;}
 function fairWage(skill){return Math.round(1800*Math.pow(1.034,skill-30)*sty("wage",1)/50)*50;}   // 月薪
@@ -131,16 +130,12 @@ var PLOT_KEYS=Object.keys(PLOTS);
 /* 房間種類。office:true 的房間放辦公桌，roles 為可以坐的職位。big:true 只能蓋在大空間（高度 ≥ 8） */
 var ROOMS={
   open:{name:"開放辦公區",office:true,roles:ROLE_KEYS,cost:5000,up:180,stage:0,big:true,tone:"#e8d6b9",ic:"desk",desc:"什麼職位都能坐，彈性最大"},
-  dev:{name:"工程部",office:true,roles:["eng"],bonus:.2,cost:11000,up:380,stage:0,big:true,tone:"#bcd6ea",ic:"code",desc:"工程師產出 +20%，研究點數 +"},
-  studio:{name:"設計工作室",office:true,roles:["des"],bonus:.2,cost:11000,up:380,stage:0,big:true,tone:"#f3cdd9",ic:"pen",desc:"設計師產出 +20%，產品品質 +"},
   sales:{name:"業務部",office:true,roles:["sal"],bonus:.2,cost:9000,up:320,stage:1,big:true,tone:"#f4dea4",ic:"brief",desc:"業務產出 +20%，接到的案子更大"},
   mkt:{name:"行銷部",office:true,roles:["mkt"],bonus:.2,cost:9000,up:320,stage:1,big:true,tone:"#f6cfb0",ic:"mega",desc:"行銷產出 +20%，品牌成長更快"},
   support:{name:"客服中心",office:true,roles:["sup"],bonus:.25,cost:8000,up:280,stage:1,big:true,tone:"#c3e3d3",ic:"headset",desc:"客服產出 +25%"},
   meeting:{name:"會議室",cost:6000,up:200,stage:0,tone:"#d9d0ea",ic:"meeting",desc:"接中型以上外包案的必要條件；效果 200%、300% 能接更大的案子"},
   pantry:{name:"茶水間",cost:4500,up:160,stage:0,tone:"#f3dfc1",ic:"coffee",desc:"休息時恢復疲勞，士氣 +；效果 100% 可以照顧 12 人"},
   lounge:{name:"休憩室",cost:9000,up:300,stage:1,tone:"#cfe5c4",ic:"sofa",desc:"按摩椅與桌遊，士氣 ++、離職率 −"},
-  lab:{name:"研發實驗室",cost:16000,up:600,stage:1,tone:"#d6e7f0",ic:"flask",desc:"產出研究點數，解鎖新產品類型"},
-  server:{name:"機房",cost:18000,up:700,stage:1,tone:"#d4d9e2",ic:"server",desc:"自有伺服器，線上產品不必付雲端費"},
   hr:{name:"人資室",cost:8000,up:260,stage:1,tone:"#f2d4c7",ic:"people",desc:"應徵者更多更強，新人成長 +"},
   media:{name:"攝影棚",cost:22000,up:700,stage:2,big:true,tone:"#e9d3e8",ic:"camera",desc:"行銷活動效果 +50% 起，品牌知名度 +"},
   boss:{name:"老闆辦公室",cost:0,up:0,stage:0,tone:"#e8d2a6",ic:"crown",fixed:true,desc:"你的辦公室。點這裡可以看公司升級條件"},
@@ -160,17 +155,7 @@ var STAGES=[
 ];
 
 /* ================= 外包案 ================= */
-var CONTRACT_TYPES=[
-  {id:"site",name:"形象官網",need:{tech:.55,des:.45},sizes:[0,1]},
-  {id:"brand",name:"品牌識別設計",need:{des:.9,tech:.1},sizes:[0,1]},
-  {id:"shop",name:"電商網站",need:{tech:.6,des:.4},sizes:[1,2]},
-  {id:"app",name:"手機 App",need:{tech:.62,des:.38},sizes:[0,1,2]},
-  {id:"system",name:"企業內部系統",need:{tech:.9,des:.1},sizes:[1,2,3]},
-  {id:"campaign",name:"行銷企劃",need:{mkt:1},sizes:[0,1,2]},
-  {id:"art",name:"遊戲美術外包",need:{des:1},sizes:[0,1,2]},
-  {id:"cs",name:"客服代營運",need:{sup:1},sizes:[0,1,2]},
-  {id:"platform",name:"大型平台建置",need:{tech:.7,des:.3},sizes:[2,3]}
-];
+var CONTRACT_TYPES=cfgContracts("soft");          // 內容在 cfg-soft.js
 /* pts 點數範圍、days 期限、ppp 每點報酬、lead 需要的案源點數、room 會議室效果（1 是 100%） */
 var CSIZE=[
   {name:"小型",pts:[90,170],days:[7,11],ppp:18,lead:30,room:0,stage:0,rep:1.2},
@@ -185,23 +170,12 @@ function clientName(size){return pick(CLIENT_A)+(size>=2?pick(CLIENT_L):size===1
 
 /* ================= 自家產品 =================
    base 第一年滿市占的使用者數、arpu 每位使用者每天的收入、load 伺服器負載、decay 每天新鮮度下降 */
-var CATS={
-  tool:{name:"工具 App",ic:"phone",need:{tech:.6,des:.4},pts:.8,base:9000,arpu:.06,load:0,decay:.26,aud:{stu:1.1,work:1.2,fam:.9,biz:.8},desc:"記帳、筆記、行事曆。穩定好做"},
-  game:{name:"手機遊戲",ic:"game",need:{tech:.42,des:.58},pts:1,base:14000,arpu:.05,load:1,decay:.38,aud:{stu:1.3,work:1,fam:.9,biz:.4},desc:"爆紅就賺翻，退燒也快"},
-  web:{name:"電商平台",ic:"cart",need:{tech:.58,des:.42},pts:1.05,base:6000,arpu:.1,load:.5,decay:.2,aud:{stu:.8,work:1.1,fam:1.25,biz:.9},desc:"使用者少一點，但每人賺比較多",res:"ecom"},
-  social:{name:"社群 App",ic:"chat",need:{tech:.5,des:.5},pts:1.2,base:28000,arpu:.02,load:1,decay:.3,aud:{stu:1.35,work:1,fam:.85,biz:.5},desc:"用戶量大、靠廣告，吃伺服器",res:"social"},
-  saas:{name:"企業雲端服務",ic:"cloud",need:{tech:.78,des:.22},pts:1.15,base:150,arpu:3.6,load:20,decay:.14,aud:{stu:.3,work:.9,fam:.3,biz:1.45},desc:"客戶是公司，收入穩、壽命長",res:"cloud"},
-  hw:{name:"智慧硬體",ic:"chip",need:{tech:.62,des:.38},pts:1.35,base:4500,arpu:.15,load:0,decay:.42,aud:{stu:1,work:1.05,fam:1.3,biz:.8},desc:"一次賣斷，利潤高，生命週期短",res:"hw",stage:2},
-  ai:{name:"AI 助理",ic:"spark",need:{tech:.8,des:.2},pts:1.6,base:22000,arpu:.08,load:3,decay:.22,aud:{stu:1.1,work:1.3,fam:1,biz:1.2},desc:"未來的主流，非常吃伺服器",res:"ai",stage:3}
-};
-var CAT_KEYS=Object.keys(CATS);
+var CATS={},CAT_KEYS=[];cfgProducts("soft",CATS,CAT_KEYS);          // 內容在 cfg-soft.js
 var AUDS={stu:"學生",work:"上班族",fam:"家庭",biz:"企業"};
 var AUD_KEYS=Object.keys(AUDS);
 var PSIZE=[{name:"小品",pts:320,pot:.45,score:-.3},{name:"標準",pts:1000,pot:1,score:0},{name:"大作",pts:3000,pot:2,score:.45},{name:"旗艦",pts:8000,pot:3.4,score:.9,stage:3}];
 var PNAME_A=["小","晴","喵","快","樂","星","雲","噗","嗨","好","泡泡","叮咚","暖暖","米米","阿光"];
-var PNAME_B={tool:["記帳","筆記","鬧鐘","翻譯","日曆","相機","待辦"],game:["農場","冒險","消消樂","賽車","寵物","塔防","料理"],
-  web:["商城","市集","好物","優選","購"],social:["圈","聊聊","日記","樹洞","Live"],saas:["雲","管家","會計","排班","雲端"],
-  hw:["手環","音箱","檯燈","掃地機","耳機"],ai:["助理","小幫手","大腦","AI"]};
+var PNAME_B=cfgNames("soft");
 function productName(cat){return uniqueName(pick(PNAME_A)+pick(PNAME_B[cat]));}   // 跟現有產品重名會加序號
 var SERVER_CAP=[0,30000,80000,170000];   // 機房效果 100%、200%、300% 時可承載的負載，中間照比例
 

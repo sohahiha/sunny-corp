@@ -3,7 +3,7 @@
 var MAIN={skip:false,skipDay:0,last:0,tickT:0};
 var MIN_PER_SEC=20;   // 1× 時每秒走幾分鐘遊戲時間（上班日約 27 秒）
 
-function quietTime(){var end=HOURS[G.policy.hours].end;return G.dow>=5||G.clock<WORK_START-50||G.clock>end+25;}
+function quietTime(){if(dinnerTime())return false;var end=HOURS[G.policy.hours].end;return G.dow>=5||G.clock<WORK_START-50||G.clock>end+25;}
 function advance(m){
   var dayEnded=stepTime(m);
   if(dayEnded){
@@ -30,6 +30,7 @@ function frame(ts){
   if(SETTINGS.low&&ts-MAIN.last<45)return;                                   // 低效能模式：約每秒 20 張
   var dt=Math.min(.1,(ts-(MAIN.last||ts))/1000);MAIN.last=ts;
   if(G){
+    if(G.started&&!G.paused&&seatQuiet()){G.paused=true;MAIN.skip=false;toast("先把需要的空間蓋好，按「開張」之後時間才會走");UI.hud();}      // 還在準備開張
     var running=G.started&&!G.paused&&!anyOverlay()&&!G.over;
     var gm=0;
     if(running){

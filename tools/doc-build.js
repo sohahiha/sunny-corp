@@ -47,9 +47,9 @@ function rows(ks){return ks.map(function(k){var r=RM[k];return [r.name,ST[r.stag
 function items(l){return l.map(function(x){return IT[x.id].name+(x.n>1?" ×"+x.n:"");}).join("、");}
 function needs(ks){return ks.map(function(k){var q=NEED[k];return [RM[k].name,q.min[0]+" 格，"+q.min[1]+"×"+q.min[2],k==="open"?"—":q.good+" 格",items(q.need),q.plus.length?items(q.plus):"—"];});}
 var H=["房間","開放條件","裝修費","每月維護","作用"];
-var G1=["open","dev","studio","sales","mkt","support","pmroom","opsroom","legal","finroom","datalab","seccenter","content","hwtest"],G2=["pantry","lounge","canteen","gym","clinic","nursery","garden","hr","classroom","library"],G3=["lab","uxlab","proto","innolab","server","datacenter","warehouse","solar"],G5=v("ROOM_KEYS").filter(function(k){return RM[k].biz;}),G4=["meeting","media","livestudio","showroom","press","museum","board","gops"];
-var all=G1.concat(G2,G3,G4,G5);if(all.length!==types||RK.some(function(k){return all.indexOf(k)<0;}))throw new Error("房間分類漏了："+RK.filter(function(k){return all.indexOf(k)<0;}));
-var GS=[["辦公與部門（有座位）",G1],["照顧員工",G2],["研發與設備",G3],["對外與管理",G4],["事業專用（開了對應的事業才蓋得到）",G5]];GS.forEach(function(g){w("**"+g[0]+"**","");T(H,rows(g[1]));});
+var G1=["open","dev","studio","sales","mkt","support","pmroom","opsroom","legal","finroom","datalab","seccenter","content","hwtest"],G2=["pantry","lounge","canteen","gym","clinic","nursery","garden","hr","classroom","library"],G3=["lab","uxlab","proto","innolab","server","datacenter","warehouse","solar"],G6=v("ROOM_KEYS").filter(function(k){return RM[k].ind;}),G5=v("ROOM_KEYS").filter(function(k){return RM[k].biz&&!RM[k].ind;}),G4=["meeting","media","livestudio","showroom","press","museum","board","gops"];
+var all=G1.concat(G2,G3,G4,G5,G6);if(all.length!==types||RK.some(function(k){return all.indexOf(k)<0;}))throw new Error("房間分類漏了："+RK.filter(function(k){return all.indexOf(k)<0;}));
+var GS=[["辦公與部門（有座位）",G1],["照顧員工",G2],["研發與設備",G3],["對外與管理",G4],["事業專用（開了對應的事業才蓋得到）",G5],["旅宿、餐飲、農場專屬（用這一行開公司才蓋得到）",G6]];GS.forEach(function(g){w("**"+g[0]+"**","");T(H,rows(g[1]));});
 w("### 每種用途要多大、要放什麼","","「最少」是格數和放得下的長方形。「加分家具」寫的是最多算幾件。","");GS.forEach(function(g){w("**"+g[0]+"**","");T(["房間","最少","寬敞","必要家具","加分家具"],needs(g[1]));});
 var BIG=v("BIG_ROOMS");w("**重要房間**有 "+BIG.length+" 種："+BIG.map(function(k){return RM[k].name;}).join("、")+"。裝修好、家具也擺齊就算落成，會寫進公司史；裝修費在財務裡獨立一類。","");
 

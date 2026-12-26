@@ -76,11 +76,11 @@ TUT.show=function(){
   if(!BM.on){t="打開建造模式";d="按地圖左下角的「建造」。時間會先停下來，可以慢慢蓋。";k=1;}
   else if(a.all){t="學會了";d=TUT.END[TUT.c];k=a.n;}
   else{
-    t=a.step.t;k=a.i+2;d=a.step.d;if(BM.tool!==a.step.tool)d="先在下面的工具列選「"+{wall:"拉牆",door:"裝門",desk:"家具",land:"買地"}[a.step.tool]+"」"+(a.step.tool==="desk"&&BD.ITEMS[BM.tool]?"裡的「辦公桌」":"")+"。";
+    t=a.step.t;k=a.i+2;d=typeof a.step.d==="function"?a.step.d():a.step.d;if(a.step.tool&&a.step.tn&&BM.tool!==a.step.tool)d="先在下面的工具列選「"+(BD.ITEMS[a.step.tool]?"家具」的「行業」，再點「":"")+a.step.tn+"」。";else if(a.step.tool&&BM.tool!==a.step.tool)d="先在下面的工具列選「"+{wall:"拉牆",door:"裝門",desk:"家具",land:"買地"}[a.step.tool]+"」"+(a.step.tool==="desk"&&BD.ITEMS[BM.tool]?"裡的「辦公桌」":"")+"。";
   }
-  var h='<small class="tut-n">教學 '+k+" / "+a.n+'</small><b>'+t+'</b><p>'+d+'</p><div class="btnrow">'+btn("結束教學","tutEnd","","ghost sm")+'</div>';
+  var h='<small class="tut-n">教學 '+k+" / "+a.n+'</small><b>'+t+'</b><p>'+d+'</p><div class="btnrow">'+(BM.on&&!a.all&&a.step.go?a.step.go():"")+btn("結束教學","tutEnd","","ghost sm")+'</div>';
   if(TUT.html!==h){TUT.html=h;el.innerHTML=h;}el.classList.add("tut");el.style.display="block";
-  TUT.hi(!BM.on?"#buildBtn":a.all?'#buildTop [data-act="buildOn"]':BM.tool===a.step.tool?null:a.step.tool!=="desk"?'#buildBar [data-v="'+a.step.tool+'"]':BD.ITEMS[BM.tool]&&BM.cat==="work"?'#buildBar [data-v="desk"]':BD.ITEMS[BM.tool]?'#buildBar [data-act="bmCat"][data-v="work"]':'#buildBar [data-act="bmFurn"]');
+  TUT.hi(!BM.on?"#buildBtn":a.all?'#buildTop [data-act="buildOn"]':!a.step.tool||BM.tool===a.step.tool?null:a.step.tn&&BD.ITEMS[a.step.tool]?(BD.ITEMS[BM.tool]?BM.cat==="ind"?'#buildBar [data-v="'+a.step.tool+'"]':'#buildBar [data-act="bmCat"][data-v="ind"]':'#buildBar [data-act="bmFurn"]'):a.step.tool!=="desk"?'#buildBar [data-v="'+a.step.tool+'"]':BD.ITEMS[BM.tool]&&BM.cat==="work"?'#buildBar [data-v="desk"]':BD.ITEMS[BM.tool]?'#buildBar [data-act="bmCat"][data-v="work"]':'#buildBar [data-act="bmFurn"]');
 };
 /* 讓該按的按鈕閃爍 */
 TUT.hi=function(s){
@@ -90,7 +90,7 @@ TUT.hi=function(s){
 
 /* ---------- 地圖上的記號 ---------- */
 TUT.draw=function(c,z){
-  if(!TUT.c||!BM.on||curFloor()!==1||BM.drag&&BM.drag.on)return;var a=TUT.at();if(a.all||BM.tool!==a.step.tool)return;
+  if(!TUT.c||!BM.on||curFloor()!==1||BM.drag&&BM.drag.on)return;var a=TUT.at();if(a.all||!a.step.tool||BM.tool!==a.step.tool)return;
   var key=SP.ver+"|"+a.i;if(TUT.mk!==key){TUT.mk=key;TUT.mv=a.step.mark();if(TUT.mv)setTimeout(TUT.look,0);}var m=TUT.mv;if(!m)return;
   var now=SETTINGS.calm?0:performance.now(),p=SETTINGS.calm?1:.55+.45*Math.sin(now/220),R="#d94f45";
   function dot(x,y,s){c.fillStyle="#fffaf0";c.fillRect(x-s-3,y-s-3,s*2+6,s*2+6);c.fillStyle=R;c.fillRect(x-s,y-s,s*2,s*2);}
@@ -98,6 +98,10 @@ TUT.draw=function(c,z){
     c.fillStyle=R;c.globalAlpha=.75;for(var i=1;i<m.rest.length;i++){var u=m.rest[i-1],v=m.rest[i],h=u[1]===v[1];for(var j=0;j<2;j++)c.fillRect(Math.min(u[0],v[0])*32+(h?j*16+3:-2),Math.min(u[1],v[1])*32+(h?-2:j*16+3),h?10:4,h?4:10);}
     c.globalAlpha=1;var L=m.line,n=L.length-1,s=4+3*p;dot(L[0][0]*32,L[0][1]*32,s);dot(L[n][0]*32,L[n][1]*32,s);
     if(!SETTINGS.calm&&n){var t=Math.min(1,(now%2200)/1500)*n,q=Math.min(n-1,Math.floor(t)),f=t-q,X=(L[q][0]+(L[q+1][0]-L[q][0])*f)*32,Y=(L[q][1]+(L[q+1][1]-L[q][1])*f)*32;c.fillStyle="#3b2417";c.fillRect(X-7,Y-7,14,14);c.fillStyle="#f0b840";c.fillRect(X-4,Y-4,8,8);}
+  }
+  if(m.rect){
+    var q0=m.rect,x0=q0.x*32,y0=q0.y*32,w0=q0.w*32,h0=q0.h*32,o,s0=4+3*p;c.fillStyle=R;c.globalAlpha=.75;for(o=3;o<w0;o+=16){c.fillRect(x0+o,y0-2,10,4);c.fillRect(x0+o,y0+h0-2,10,4);}for(o=3;o<h0;o+=16){c.fillRect(x0-2,y0+o,4,10);c.fillRect(x0+w0-2,y0+o,4,10);}
+    c.globalAlpha=1;dot(x0,y0,s0);dot(x0+w0,y0+h0,s0);if(!SETTINGS.calm){var t0=Math.min(1,(now%2200)/1500);c.fillStyle="#3b2417";c.fillRect(x0+w0*t0-7,y0+h0*t0-7,14,14);c.fillStyle="#f0b840";c.fillRect(x0+w0*t0-4,y0+h0*t0-4,8,8);}
   }
   c.globalAlpha=.35+.5*p;
   if(m.edge)PX.edgeBar(c,m.edge,R);
@@ -109,7 +113,7 @@ TUT.draw=function(c,z){
 /* 記號被教學框蓋住，或在畫面外：把鏡頭移到看得到的地方 */
 TUT.look=function(){
   var m=TUT.mv,el=$("tipBox"),cv=$("game");if(!TUT.c||!BM.on||!m||!el||!cv)return;
-  var P=m.rest?m.rest:m.edge?[[m.edge.x,m.edge.y],[m.edge.x+1,m.edge.y+1]]:m.item?[[m.item.x,m.item.y],[m.item.x+2,m.item.y+2]]:[[m.plot.x,m.plot.y],[m.plot.x+m.plot.w,m.plot.y+m.plot.h]];
+  var P=m.rest?m.rest:m.rect?[[m.rect.x,m.rect.y],[m.rect.x+m.rect.w,m.rect.y+m.rect.h]]:m.edge?[[m.edge.x,m.edge.y],[m.edge.x+1,m.edge.y+1]]:m.item?[[m.item.x,m.item.y],[m.item.x+2,m.item.y+2]]:[[m.plot.x,m.plot.y],[m.plot.x+m.plot.w,m.plot.y+m.plot.h]];
   var X=P.map(function(p){return p[0]*32;}),Y=P.map(function(p){return p[1]*32;}),r=cv.getBoundingClientRect(),b=el.getBoundingClientRect(),z=CAM.z;
   function sx(v){return r.left+(v-CAM.x)*z+r.width/2;}function sy(v){return r.top+(v-CAM.y)*z+r.height/2;}
   var x0=sx(Math.min.apply(null,X)),x1=sx(Math.max.apply(null,X)),y0=sy(Math.min.apply(null,Y)),y1=sy(Math.max.apply(null,Y));

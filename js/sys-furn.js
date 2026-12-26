@@ -59,7 +59,7 @@ SP.arrange=function(B,D,N,R,list){
   function run(safe){
     var X={money:1e12,land:B.land,floor:B.floor,H:B.H,V:B.V,gate:B.gate,core:B.core,nid:B.nid,items:B.items.slice()},m=BD.itemMap(B),add=[],no=[];
     L.forEach(function(q){
-      var t=q.t,T=BD.ITEMS[t],mid=T.w>1&&T.h>1&&!T.boss&&t!=="desk"||t==="toys"||t==="tea",c=[];
+      var t=q.t,T=BD.ITEMS[t],mid=T.w>1&&T.h>1&&!T.boss&&t!=="desk"&&!T.wall||t==="toys"||t==="tea",c=[];
       R.cells.forEach(function(c0){
         var x=c0%W,y=(c0-x)/W,s=0,up=true,lf=true,i,j,n;if(x+T.w>W||y+T.h>BD.H)return;
         for(j=0;j<T.h;j++)for(i=0;i<T.w;i++){n=(y+j)*W+x+i;if(!inn(n)||m[n])return;if(hold[n])s+=hold[n]*12;}

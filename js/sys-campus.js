@@ -302,3 +302,6 @@ var _cMigrate=migrate;migrate=function(o){
 };
 var _cExtDay=extDay;extDay=function(wk){campDay();_cExtDay(wk);};
 var _cMonthPre=extMonthPre;extMonthPre=function(){campMonth();_cMonthPre();};
+
+/* 共用的事件到這裡都登記完了，加上行業自己的，照設定檔排好 */
+cfgEvents("soft",EVENTS);

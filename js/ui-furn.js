@@ -17,17 +17,19 @@ function furnLock(id){var T=BD.ITEMS[id];return T.deco&&DECO[T.deco].war&&!(G.st
 
 /* ---------- 建造模式：家具盤、地板盤 ---------- */
 Object.assign(BM,{cat:"work",item:"desk",floor:2,whole:true,hold:null});
+/* 家具分類；「行業」只有新玩法的公司看得到，而且排在最前面 */
+function furnCats(){return v2co()?[["ind","行業"]].concat(FURN_CATS):FURN_CATS;}
 /* 目前選的房間，有指定用途才會多一頁「這間要的」 */
 BM.room=function(){var k=OFF.sel,r=k&&SP.reg[k]&&floorOf(k)===curFloor()&&G.rooms[k];return r&&r.type!=="open"?k:null;};
 BM.list=function(){
-  if(BM.cat!=="room")return FURN_KEYS.filter(function(id){return BD.ITEMS[id].cat===BM.cat;});
+  if(BM.cat!=="room")return FURN_KEYS.filter(function(id){return BD.ITEMS[id].cat===BM.cat&&furnOk(id);});
   var k=BM.room(),c=roomCalc(k,G.rooms[k].type),l=[];c.need.concat(c.plus).forEach(function(x){if(l.indexOf(x.id)<0)l.push(x.id);});return l;
 };
 BM.tray=function(){
   var h="",t=BM.tool,k=BM.room();
   if(BD.ITEMS[t]){
     if(BM.cat==="room"&&!k)BM.cat=BD.ITEMS[t].cat;
-    h='<div class="bb-cats" role="tablist" aria-label="家具分類">'+(k?[["room","「"+ROOMS[G.rooms[k].type].name+"」要的"]]:[]).concat(FURN_CATS).map(function(c){return '<button type="button" role="tab" data-act="bmCat" data-v="'+c[0]+'" class="'+(BM.cat===c[0]?"on":"")+'" aria-selected="'+(BM.cat===c[0])+'">'+c[1]+'</button>';}).join("")+'</div>';
+    h='<div class="bb-cats" role="tablist" aria-label="家具分類">'+(k?[["room","「"+ROOMS[G.rooms[k].type].name+"」要的"]]:[]).concat(furnCats()).map(function(c){return '<button type="button" role="tab" data-act="bmCat" data-v="'+c[0]+'" class="'+(BM.cat===c[0]?"on":"")+'" aria-selected="'+(BM.cat===c[0])+'">'+c[1]+'</button>';}).join("")+'</div>';
     var C=BM.cat==="room"?roomCalc(k,G.rooms[k].type):null;
     h+='<div class="bb-list">'+BM.list().map(function(id){
       var T=BD.ITEMS[id],x=C&&(C.need.filter(function(q){return q.id===id&&q.have<q.n;})[0]||C.plus.filter(function(q){return q.id===id;})[0]||C.need.filter(function(q){return q.id===id;})[0]),L=furnLock(id);
@@ -44,7 +46,7 @@ BM.bar=function(){
   el.hidden=$("buildTop").hidden=!BM.on;if(!BM.on)return;
   function b(v,n,s,dis,act,on){h+='<button type="button" data-act="'+(act||"bmTool")+'" data-v="'+v+'" class="'+(on||t===v?"on":"")+'" aria-pressed="'+!!(on||t===v)+'"'+(dis?" disabled":"")+'>'+n+'<small>'+s+'</small></button>';}
   b("pick","選取","看房間");h+="<i></i>";b("box","圍房間","每格 "+fmtMoney(BD.COST.wall));b("wall","拉牆","每格 "+fmtMoney(BD.COST.wall));b("door","裝門",fmtMoney(BD.COST.door));b("window","裝窗",fmtMoney(BD.COST.win));h+="<i></i>";
-  b("","家具",it?it.name:FURN_CATS.length+" 類",false,"bmFurn",!!it);b("floor","地板",BD.FLOORS[BM.floor].name);b("move","搬動","免費");b("off","拆除","退三成");h+="<i></i>";b("land","買地",G.bd.old?"老租約":yardOwn().length+"/"+yardMax()+" 塊",!!G.bd.old);h+="<i></i>";
+  b("","家具",it?it.name:furnCats().length+" 類",false,"bmFurn",!!it);b("floor","地板",BD.FLOORS[BM.floor].name);b("move","搬動","免費");b("off","拆除","退三成");h+="<i></i>";b("land","買地",G.bd.old?"老租約":yardOwn().length+"/"+yardMax()+" 塊",!!G.bd.old);h+="<i></i>";
   var tn=BM.hold?BD.ITEMS[BM.hold.t].turns:it?it.turns:1;h+='<button type="button" data-act="bmTurn"'+(tn>1?"":" disabled")+'>轉向<small>R 鍵</small></button>';
   h='<div class="bb-tray">'+BM.tray()+'</div><div class="bb-tools">'+h+'</div>';
   if(el.dataset.h!==h){
@@ -167,7 +169,7 @@ function useNeed(k,t){
 ACT.autoF=function(){UI.autoF=UI.autoF===false;sfx("click");UI.renderInspector();};
 ACT.buildRoom=function(v){
   var a=v.split(":"),k=a[0],t=a[1],e=buildRoom(k,t),m;if(e){toast(e);sfx("error");UI.render();return;}
-  m=ROOMS[t].name+(t==="boss"?"好了":"開始裝修");if(UI.autoF!==false&&roomMiss(k,t).length){e=furnishNow(k);m+=e?"。家具沒擺好："+e:"，家具也擺好了";}
+  m=ROOMS[t].name+(t==="boss"?"好了":roomFast()?"蓋好了":"開始裝修");if(UI.autoF!==false&&roomMiss(k,t).length){e=furnishNow(k);m+=e?"。家具沒擺好："+e:"，家具也擺好了";}
   toast(m);sfx("build");BM.done();
 };
 

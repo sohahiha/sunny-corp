@@ -13,27 +13,28 @@ var N4_NO=[{t:"好",fn:n4Ok}];                                // 問題過期時
 function faBig(L){return FABIG[L.lv];}
 function faField(so){return {c:"",g:0,q:70,so:so||70,rd:0,st:"idle",nx:"auto",net:0,w:0};}
 function faIn(c,m){return CROP[c].mo.indexOf(m||G.month)>=0;}
-function faCan(L,c){return !!CROP[c]&&CROP[c].lv<=L.lv&&faIn(c);}
+function faCan(L,c,f){return !!CROP[c]&&CROP[c].lv<=L.lv&&(faIn(c)||!!f&&!!f.gh);}        // f.gh：溫室裡的植床，不看季節也不怕風雨
 /* 種下去大約能賺多少（每天），用來自動選作物 */
 function faWorth(L,f,c){var C=CROP[c],n=L.f.filter(function(x){return x.c===c;}).length;return C.v*(L.px[c]||1)*(1-n*.09)+(f.so<45?C.so*2.2:0);}
-function faBest(L,f){return CROP_KEYS.filter(function(c){return faCan(L,c);}).sort(function(a,b){return faWorth(L,f,b)-faWorth(L,f,a);})[0]||"";}
-function faSeed(L,c){return Math.round(n4Cost(CROP[c].v*CROP[c].d*.17*faBig(L)*opsMul())/10)*10;}
-function faBase(L,f){var C=CROP[f.c];return C.v*C.d*faBig(L)*opsMul();}
+function faBest(L,f){return CROP_KEYS.filter(function(c){return faCan(L,c,f);}).sort(function(a,b){return faWorth(L,f,b)-faWorth(L,f,a);})[0]||"";}
+function faSize(L,f){return L.v2?fmSize(f):1;}
+function faSeed(L,c,f){return Math.round(n4Cost(CROP[c].v*CROP[c].d*.17*faBig(L)*opsMul()*faSize(L,f))/10)*10;}
+function faBase(L,f){var C=CROP[f.c];return C.v*C.d*faBig(L)*opsMul()*faSize(L,f);}
 function faPx(L,c){return L.ch===1?1.03:(L.px[c]||1)*(L.ch===2?1.2:1);}
-function faMul(L){return FAHOW[L.how].p*(L.spec==="org"?1.1:1)*(combo("farm","food")?1.12:1);}
+function faMul(L){return (L.v2?fmMul(L):FAHOW[L.how].p)*(L.spec==="org"?1.1:1)*(combo("farm","food")?1.12:1);}
 /* 現在收下來可以賣多少 */
 function faValue(L,f){var q=f.q,x=faBase(L,f)*(.45+q/143)*Math.min(1,f.g)*faMul(L)*faPx(L,f.c);return L.ch===1&&q<65?x*.8:x;}
-function faGoalQ(L,f){return 56+(covOf("gro")-.8)*32+(roleSkill("farmer")-45)*.4+FAHOW[L.how].q+(L.spec==="org"?10:0)+Math.min(9,roomLvSum("greenroom")*3)+(f.so-60)*.24+14;}
+function faGoalQ(L,f){return L.v2?fmGoalQ(L,f):56+(covOf("gro")-.8)*32+(roleSkill("farmer")-45)*.4+FAHOW[L.how].q+(L.spec==="org"?10:0)+Math.min(9,roomLvSum("greenroom")*3)+(f.so-60)*.24+14;}
 function faPlant(L,f,c){
-  if(!faCan(L,c))return "這個月不能種"+(CROP[c]?CROP[c].n:"");var s=faSeed(L,c);if(G.money<s)return "資金不足";
+  if(!faCan(L,c,f))return "這個月不能種"+(CROP[c]?CROP[c].n:"");var s=faSeed(L,c,f);if(G.money<s)return "資金不足";
   bizPay("farm",s,"種子與肥料");f.c=c;f.g=0;f.q=68;f.rd=0;f.st="grow";f.w=0;return "";
 }
 function faSell(L,f,part){
-  var C=CROP[f.c],v=Math.round(faValue(L,f)*rand(.95,1.05)*(part||1)),p=L.px[f.c]||1;bizInc("farm",v,false,L.ch===1?"契作收入":L.ch===2?"自己賣的收入":"農產銷售");
+  var C=CROP[f.c],v=Math.round(faValue(L,f)*rand(.95,1.05)*(part||1)),p=L.px[f.c]||1;bizInc("farm",v,false,L.ch===1?"契作收入":L.ch===2?"自己賣的收入":"農產銷售");if(L.v2)fmSold(L,f,v,p);
   if((p>=1.05||L.ch===2)&&f.q>=70&&f.g>=1){L.good++;G.stats.faGood=(G.stats.faGood||0)+1;}G.stats.crops=(G.stats.crops||0)+1;if(p>=1.45)G.stats.faTop=1;L.say=C.n+"賣了 "+fmtMoney(v);faClear(L,f);return v;
 }
 function faClear(L,f){f.so=clamp(f.so+CROP[f.c].so+FAHOW[L.how].so,10,100);f.last=f.c;f.c="";f.g=0;f.rd=0;f.st="idle";f.w=0;}
-function faStoreCap(L){return L.cold*3;}
+function faStoreCap(L){return L.v2?fmCold():L.cold*3;}
 function faStore(L,f){if(L.stock.length>=faStoreCap(L))return "冷藏庫放滿了";L.stock.push({c:f.c,v:Math.round(faBase(L,f)*(.45+f.q/143)*faMul(L)),q:Math.round(f.q),d:G.day});faClear(L,f);return "";}
 function faStockVal(L,s){return Math.round(s.v*(L.ch===1?1.03:L.px[s.c]||1)*(L.ch===2?1.2:1));}
 function faRipe(L){return L.f.filter(function(f){return f.st==="ripe";});}
@@ -41,24 +42,24 @@ function faAll(L){var v=0;faRipe(L).forEach(function(f){v+=faSell(L,f);});L.hold
 
 /* ---------- 每天：長大、天氣、行情 ---------- */
 function faSpeed(L,f){
-  var C=CROP[f.c],w=C.in?1:{sun:C.wet?.94:1.06,cloud:1,rain:C.wet?1.16:.95,wind:.96,cold:1-C.cold*(f.net?.4:1),storm:.7}[G.wx]||1;
-  return w*(.5+.55*covOf("gro"))*(.58+f.so*.006)*FAHOW[L.how].g*(L.spec==="mass"?1.2:1)*(faIn(f.c)?1:.8);
+  var C=CROP[f.c],w=C.in||f.gh?1:{sun:C.wet?.94:1.06,cloud:1,rain:C.wet?1.16:.95,wind:.96,cold:1-C.cold*(f.net?.4:1),storm:.7}[G.wx]||1;
+  return w*(.5+.55*covOf("gro"))*(.58+f.so*.006)*FAHOW[L.how].g*(L.spec==="mass"?1.2:1)*(faIn(f.c)||f.gh?1:.8)*(L.v2?fmSpeed(L,f):1);
 }
-function faHurt(f,m){var C=CROP[f.c],h=C.storm*(f.net?.35:1)*m*rand(.6,1.2);f.q=clamp(f.q-h*34,5,99);if(f.st==="grow")f.g=Math.max(0,f.g-h*.18);return h;}
+function faHurt(f,m){if(f.gh)return 0;var C=CROP[f.c],h=C.storm*(f.net?.35:1)*m*rand(.6,1.2);f.q=clamp(f.q-h*34,5,99);if(f.st==="grow")f.g=Math.max(0,f.g-h*.18);return h;}
 function faDay(L){
   CROP_KEYS.forEach(function(c){var p=L.px[c]||1;L.px[c]=clamp(p+(1-p)*.03+(L.dr[c]||0)+gauss()*.018,.55,1.75);});
   var hurt=0;
   L.f.forEach(function(f){
     if(f.st==="rest"){f.so=Math.min(100,f.so+1.8);f.w++;if(f.nx!=="rest"){f.st="idle";f.w=1;}return;}
-    if(f.st==="idle"){f.so=Math.min(100,f.so+1);if(++f.w>=2){if(f.nx==="rest"){f.st="rest";f.w=0;}else{var c=f.nx!=="auto"&&faCan(L,f.nx)?f.nx:f.nx==="auto"&&f.last&&f.so>50&&faCan(L,f.last)&&chance(.4)?f.last:faBest(L,f);if(c)faPlant(L,f,c);}}return;}
+    if(f.st==="idle"){f.so=Math.min(100,f.so+1);if(++f.w>=2){if(f.nx==="rest"){f.st="rest";f.w=0;}else{var c=f.nx!=="auto"&&faCan(L,f.nx,f)?f.nx:f.nx==="auto"&&f.last&&f.so>50&&faCan(L,f.last,f)&&chance(.4)?f.last:faBest(L,f);if(c)faPlant(L,f,c);}}return;}
     if(G.wx==="storm")hurt+=faHurt(f,1);
     if(f.st==="grow"){f.q=clamp(f.q+(faGoalQ(L,f)-f.q)*.05,5,99);f.g+=faSpeed(L,f)/CROP[f.c].d;if(f.g>=1){f.g=1;f.st="ripe";f.rd=0;}return;}
     f.rd++;f.q=clamp(f.q+(f.rd<=4?2.6:-3.4),5,99);if(f.rd>=12){HOOK.log(CROP[f.c].n+"放太久了，只好便宜賣掉","bad");faSell(L,f,.6);}
   });
-  if(G.wx==="storm"){CROP_KEYS.forEach(function(c){if(!CROP[c].in)L.px[c]=clamp(L.px[c]+CROP[c].storm*.32,.55,1.75);});if(hurt>.4)HOOK.log("大雨把田打壞了一些，不過菜價也漲了","bad");L.f.forEach(function(f){f.net=0;});}
+  if(G.wx==="storm"){CROP_KEYS.forEach(function(c){if(!CROP[c].in)L.px[c]=clamp(L.px[c]+CROP[c].storm*.32,.55,1.75);});if(hurt>.4)HOOK.log("大雨把田打壞了一些，不過菜價也漲了","bad");L.f.forEach(function(f){f.net=f.gh?1:0;});}
   var r=faRipe(L);if(r.length&&G.day>=L.hold){if(L.auto)faAll(L);else if(!faAsked("farip"))bizAsk("farm","farip",null,3);}
   if(G.day>=L.stD&&G.biz.fc.slice(0,2).indexOf("storm")>=0&&L.f.some(function(f){return f.c&&CROP[f.c].storm>.2&&!f.net;})){L.stD=G.day+9;bizAsk("farm","fastm",null,1);}
-  if(G.day>=L.bugD&&L.f.some(function(f){return f.st==="grow";})&&chance(.022*FAHOW[L.how].bug)){L.bugD=G.day+24;var i=pick(L.f.map(function(f,i){return f.st==="grow"&&!CROP[f.c].in?i:-1;}).filter(function(i){return i>=0;}).concat(L.f.some(function(f){return f.st==="grow"&&!CROP[f.c].in;})?[]:[-1]));if(i>=0)bizAsk("farm","fabug",{i:i,s:irand(0,FABUG.length-1)},3);}
+  if(G.day>=L.bugD&&L.f.some(function(f){return f.st==="grow";})&&chance(.022*FAHOW[L.how].bug)){L.bugD=G.day+24;var i=pick(L.f.map(function(f,i){return f.st==="grow"&&!CROP[f.c].in&&!f.gh?i:-1;}).filter(function(i){return i>=0;}).concat(L.f.some(function(f){return f.st==="grow"&&!CROP[f.c].in;})?[]:[-1]));if(i>=0)bizAsk("farm","fabug",{i:i,s:irand(0,FABUG.length-1)},3);}
 }
 function faAsked(k){return G.biz.todo.some(function(a){return a.kind===k;});}
 function faTrend(L,c){var d=L.dr[c]||0;return d>.007?1:d<-.007?-1:0;}
@@ -68,7 +69,7 @@ BZ.farm={
     if(start)[["bean",.6],["spud",.35]].forEach(function(x,i){var f=L.f[i];if(!faIn(x[0]))x=["spud",x[1]];f.c=x[0];f.g=x[1];f.st="grow";});
   },
   fix:function(L){
-    L.f=L.f.filter(function(f){return f&&typeof f==="object";}).slice(0,FACAP[5]);if(!L.f.length)L.f=[faField()];
+    L.f=L.f.filter(function(f){return f&&typeof f==="object";}).slice(0,L.v2?90:FACAP[5]);if(!L.f.length&&!L.v2)L.f=[faField()];
     L.f.forEach(function(f){var d=faField();Object.keys(d).forEach(function(k){if(typeof f[k]!==typeof d[k]||typeof d[k]==="number"&&!isFinite(f[k]))f[k]=d[k];});if(f.c&&!CROP[f.c]||!f.c&&(f.st==="grow"||f.st==="ripe")){f.c="";f.st="idle";}if(f.c&&f.st!=="grow"&&f.st!=="ripe")f.st="grow";if(["idle","grow","ripe","rest"].indexOf(f.st)<0)f.st="idle";if(f.nx!=="auto"&&f.nx!=="rest"&&!CROP[f.nx])f.nx="auto";f.so=clamp(f.so,10,100);});
     CROP_KEYS.forEach(function(c){if(!(L.px[c]>.4&&L.px[c]<2))L.px[c]=1;if(!(Math.abs(L.dr[c])<.1))L.dr[c]=0;});L.stock=L.stock.filter(function(s){return s&&CROP[s.c]&&isFinite(s.v);});if(!FAHOW[L.how])L.how=1;if(!FACH[L.ch])L.ch=0;L.cold=clamp(Math.floor(L.cold),0,4);
   },

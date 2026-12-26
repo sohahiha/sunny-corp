@@ -153,7 +153,7 @@ function evFx(k,f){
 ASK.ev={title:function(a){return BIZEV[a.ref][1];},text:function(a){return BIZEV[a.ref][2];},ch:function(a){return BIZEV[a.ref][3].map(function(c){return {t:c[0],sub:c[1],fn:function(){return evFx(a.line,c[2]);}};});}};
 function bizEvent(){
   var B=G.biz,ks=bizKeys();if(!ks.length||G.day<B.ev)return;B.ev=G.day+irand(16,30);
-  var k=pick(ks),l=[];BIZEV.forEach(function(e,i){if(e[0]===k&&B.seen.indexOf(i)<0)l.push(i);});
+  var k=pick(ks),l=[];BIZEV.forEach(function(e,i){if(e[0]===k&&(!e[4]||bizL(k).v2)&&B.seen.indexOf(i)<0)l.push(i);});
   if(!l.length){B.seen=B.seen.filter(function(i){return BIZEV[i][0]!==k;});return;}
   if(BZ[k].evOk&&!BZ[k].evOk(bizL(k)))return;var i=pick(l);B.seen.push(i);bizAsk(k,"ev",i);
 }

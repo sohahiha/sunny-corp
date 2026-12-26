@@ -67,7 +67,7 @@ var BIZ={
     lv:["小民宿","風格旅店","主題旅館","旅館集團","旅行的理由"],spec:{style:["風格旅店","房價 +12%"],group:["連鎖旅館","維護與清潔費 −25%"]}}
 };
 var BIZ_KEYS=Object.keys(BIZ),CO_KEYS=["soft"].concat(BIZ_KEYS),BIZ_EASY=["soft","build","edu"];      // 推薦給第一次玩的人
-var CO_SOFT={name:"軟體設計",ic:"code",tone:"#bcd6ea",d:"幫客戶做網站、App 和系統，再做出自己的產品。",start:"一件外包案",goal:"做出第一款產品",hard:1};
+var CO_SOFT=CFG.soft.info;
 var BIZ_HARD=["簡單","普通","難","很難"];
 var BIZ_XP=[0,15,80,400,2200],BIZ_LV_PROD=[0,0,1,3,6,8];      // 幾級、抵幾款產品（公司升級用）
 var BIZ_FEE=[8000,25000,80000,250000,600000,1500000,3000000,6000000];

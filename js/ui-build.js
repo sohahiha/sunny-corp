@@ -236,7 +236,7 @@ function landCard(){
 }
 function warnCard(){
   var h="";for(var f=1;f<=G.floors;f++)spaceWarn(f).forEach(function(w){h+=w.k?'<div class="item link" data-act="focusRoom" data-v="'+w.k+'"><span class="who"><b class="bad-t">！'+w.t+'</b><small>'+(G.floors>1?f+" 樓・":"")+'點一下看位置</small></span></div>':sub('<span class="bad-t">！'+(G.floors>1?f+" 樓：":"")+w.t+'</span>');});
-  var n=seatedStaff().filter(function(s){return !s.seat;}).length;if(n)h+=sub('<span class="bad-t">！'+n+" 位員工沒有座位</span>");
+  var n=seatedStaff().filter(function(s){return !s.seat;}).length;if(n&&!seatQuiet())h+=sub('<span class="bad-t">！'+n+" 位員工沒有座位</span>");
   return h?card("要處理的地方",h,"hot"):"";
 }
 /* 每一層的房間清單 */

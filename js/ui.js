@@ -110,8 +110,8 @@ PANELS.home=function(){
   var outs=["tech","des","sal","mkt","sup"].concat(BIZ_OUTS).map(function(o){var v=dailyOut(o);return v>0?'<span class="tag" style="background:'+mixHex(OUT_COLOR[o],"#fffdf8",.55)+'">'+OUT_NAME[o]+" "+(v>=1000?(v/1000).toFixed(1)+"K":Math.round(v))+'/天</span>':"";}).join("");
   var h=card("今天",'<p class="sub" style="margin:0 0 8px">'+status+"・"+HOURS[G.policy.hours].name+"・座位 "+G.staff.filter(function(s){return s.seat;}).length+"/"+totalSeats()+'</p><div class="chips">'+(outs||'<span class="sub">還沒有人產出</span>')+'</div>');
   var pj=G.projects.slice(0,4);
-  h+=card("進行中的專案",pj.length?pj.map(projMini).join("")+(G.projects.length>4?'<p class="sub">還有 '+(G.projects.length-4)+' 個…</p>':""):'<p class="sub">目前沒有專案。到「專案」接案或開發新產品。</p>')+
-    '<div class="btnrow">'+btn("查看專案","tab","proj","ghost sm")+btn("開發新產品","newProd","","sm")+'</div>';
+  h+=card("進行中的專案",pj.length?pj.map(projMini).join("")+(G.projects.length>4?'<p class="sub">還有 '+(G.projects.length-4)+' 個…</p>':""):'<p class="sub">目前沒有專案。到「專案」接案'+(noSoft()?"":"或開發新產品")+'。</p>')+
+    '<div class="btnrow">'+btn("查看專案","tab","proj","ghost sm")+(noSoft()?"":btn("開發新產品","newProd","","sm"))+'</div>';
   h+=adviceCard();
   h+=card("季度任務",G.objectives.map(function(o){var p=objProgress(o);var v=o.k==="score"?(p[0]||0).toFixed(1)+"/"+p[1].toFixed(1):o.k==="income"?fmtMoney(p[0])+"/"+fmtMoney(p[1]):fmtNum(p[0])+"/"+fmtNum(p[1]);
     return '<div class="item'+(o.done?" done":"")+'"><span class="who"><b>'+(o.done?"✓ ":"")+esc(o.t)+'</b><small>'+v+'</small>'+bar(o.done?1:p[0],o.done?1:p[1],o.done?"var(--bar-good)":"var(--bar-info)")+'</span><span class="price">'+fmtMoney(o.cash)+'</span></div>';}).join("")+'<p class="sub">每季（3 個月）更新一次，季末沒完成就換新任務。</p>');
@@ -122,9 +122,9 @@ function adviceList(){
   var a=[];
   if(STAGES[G.stage+1]&&!canStageUp())a.push(["good","已經符合升級條件！到「辦公室」升級為"+STAGES[G.stage+1].name+"。"]);
   if(G.money<monthlyWages()+rentNow())a.push(["bad","現金不夠下次發薪（約 "+fmtMoney(monthlyWages()+rentNow()+upkeepMonthly())+"）。多接案、或到「財務」借錢。"]);
-  ["eng","des"].forEach(function(r){if(!staffOf(r).length)a.push(["warn","公司還沒有"+ROLES[r].name+"，多數外包案和自家產品都要用到。到「員工」的應徵者裡找一位。"]);});
+  cfgCo().start.need.forEach(function(r){if(!staffOf(r).length)a.push(["warn","公司還沒有"+ROLES[r].name+"，多數外包案和自家產品都要用到。到「員工」的應徵者裡找一位。"]);});
   if(G.idleY.tech>40||G.idleY.des>40)a.push(["warn",(G.idleY.tech>40?"工程師":"設計師")+"昨天有不少時間沒事做。接個案子，或開發新產品。"]);
-  if(seatedStaff().some(function(s){return !s.seat;}))a.push(["warn","有人沒有座位，產出大減。到「建造」多放幾張辦公桌。"]);
+  if(!seatQuiet()&&seatedStaff().some(function(s){return !s.seat;}))a.push(["warn",v2co()?"有人沒有工作的位置，產出大減。按「排座位」，或再蓋一間他要用的房間。":"有人沒有座位，產出大減。到「建造」多放幾張辦公桌。"]);
   else if(totalSeats()-seatedStaff().length<=0&&G.cands.length)a.push(["","座位都滿了，想再聘人要先放辦公桌。"]);
   if(!G.stats.products&&G.day>14&&!G.projects.some(function(p){return p.kind==="product";}))a.push(["","外包案只能養活公司，試著開發第一款自家產品吧。"]);
   if(G.rep<15&&G.day>45)a.push(["warn","名聲偏低（"+repNow()+"）。準時完成外包案、推出高分產品能慢慢累積；評分太低的產品反而會扣名聲。"]);
@@ -132,7 +132,7 @@ function adviceList(){
   if(G.sat<.75&&G.ticketsY>15)a.push(["bad","客服忙不過來（處理率 "+pct(G.sat||0)+"），使用者正在流失。聘客服人員。"]);
   if(G.staff.length&&sum(G.staff,function(s){return s.fat;})/G.staff.length>55)a.push(["warn","大家都很累。減少加班、蓋茶水間或休憩室。"]);
   if(G.staff.length&&avgMorale()<50)a.push(["warn","士氣低落（"+Math.round(avgMorale())+"）。加薪、提高福利或少加班，不然會有人離職。"]);
-  var under=G.staff.filter(function(s){return s.wage<fairWage(s.skill)*.85;}).length;if(under)a.push(["","有 "+under+" 位員工的薪水低於行情，小心被挖角。"]);
+  var under=G.staff.filter(function(s){return s.wage<wageOf(s)*.85;}).length;if(under)a.push(["","有 "+under+" 位員工的薪水低於行情，小心被挖角。"]);
   if(serverLoad()>serverCap()&&serverLoad()>5000)a.push(["","伺服器負載超過機房容量，正在付雲端費。蓋或升級機房可以省錢。"]);
   if(roomsOf("lab").length&&!G.research.cur&&RES_KEYS.some(function(k){return !canResearch(k);}))a.push(["","研發實驗室沒有在研究，到「研發」選一個項目。"]);
   G.products.forEach(function(p){if(p.status==="live"&&p.fresh<45&&!G.projects.some(function(q){return q.pid===p.id;}))a.push(["","「"+p.name+"」越來越舊了，推出更新可以救回使用者。"]);});
@@ -167,7 +167,7 @@ PANELS.proj=function(){
       (p.phase==="polish"?'<p class="sub">開發完成，測試打磨中（'+p.polishLeft+' 天後上市）</p>':projBars(p)+(missRoles(p)?'<p class="advice warn">'+missWarn(p)+'</p>':"")+bizNote(p)+jobNote(p))+
       '<div class="sub'+(late||eta<0?" bad-t":"")+'">'+(p.hold?"已暫停":p.phase==="polish"?"":eta<0?missRoles(p)?"做不完":"能做的人都不在，暫時沒有進度":"預計 "+eta+" 天完成"+(late?"，會逾期！":""))+(p.qn?"・品質 "+Math.round(projQuality(p)):"")+'</div></div>';
   }).join("");
-  h+=card("進行中的專案（由上往下優先）",(list||'<p class="sub">沒有專案。接案或開發新產品吧。</p>')+'<div class="btnrow">'+btn("開發新產品","newProd","","")+'</div>'+
+  h+=card("進行中的專案（由上往下優先）",(list||'<p class="sub">'+(noSoft()?"沒有專案。到「案子」接一件吧。":"沒有專案。接案或開發新產品吧。")+'</p>')+(noSoft()?"":'<div class="btnrow">'+btn("開發新產品","newProd","","")+'</div>')+
     '<p class="sub">員工的工作點數會先給排在上面的專案，做完再往下。逾期的外包案報酬會打折，太久會被取消。</p>');
   var cap=4+G.stage,nowC=G.projects.filter(function(p){return p.kind==="contract";}).length;
   var offers=G.offers.map(function(o){
@@ -291,7 +291,7 @@ function staffChips(s){
   if(s.sick>0)o+='<span class="st-chip inj">病假 '+s.sick+'</span>';
   if(s.train>0)o+='<span class="st-chip young">上課中</span>';
   if(s.site)o+='<span class="st-chip young">'+CITIES[siteCity(s.site)].name+'</span>';else if(s.remote)o+='<span class="st-chip young">遠端</span>';else if(!s.seat)o+='<span class="st-chip sus">沒座位</span>';
-  if(s.wage<fairWage(s.skill)*.85)o+='<span class="st-chip list">薪水偏低</span>';
+  if(s.wage<wageOf(s)*.85)o+='<span class="st-chip list">薪水偏低</span>';
   if(s.mor<35)o+='<span class="st-chip inj">想離職</span>';
   return o;
 }
@@ -307,7 +307,7 @@ function hirePanel(){
   var all=totalSeats(),free=all-seatedStaff().length,has="座位 "+(all-Math.max(0,free))+"/"+all;
   var rows=G.cands.map(function(c){
     return '<div class="item cand"><span class="who"><b>'+esc(c.name)+" "+roleChip(c.role)+'</b><small>能力 <b>'+c.skill+'</b>・潛力 '+potText(c)+"・"+c.age+" 歲"+(c.traits.length?"・"+c.traits.map(function(t){return TRAITS[t].name;}).join("、"):"")+'</small>'+
-      '<small>月薪 '+fmtMoney(c.wage)+"・行情 "+fmtMoney(fairWage(c.skill))+'</small></span><span class="price">'+btn("聘用 "+fmtMoney(hireFee(c)),"hire",c.id,"sm",G.money<hireFee(c))+'</span></div>';
+      '<small>月薪 '+fmtMoney(c.wage)+"・行情 "+fmtMoney(wageOf(c))+'</small></span><span class="price">'+btn("聘用 "+fmtMoney(hireFee(c)),"hire",c.id,"sm",G.money<hireFee(c))+'</span></div>';
   }).join("");
   return card("應徵者",(free<=0?'<p class="advice warn">'+has+'，沒有空位了，新人會沒地方坐。</p>'+btn("放辦公桌","buildOn","desk","sm"):'<p class="sub">'+has+'，還能坐 '+free+' 人。</p>')+(rows||'<p class="sub">這週沒有應徵者。</p>')+
     '<p class="sub">每週一更新名單。人資室越高級，應徵者越多、潛力看得越準；公司名聲和階級越高，越能吸引高手。聘用要付半個月薪水的仲介費。</p>');
@@ -337,7 +337,7 @@ UI.renderInspector=function(){
 };
 function insHead(ic,bg,title,sub){return '<div class="insp-head"><span class="ic" style="background:'+bg+'">'+ic+'</span><span class="who"><b>'+title+'</b><small>'+sub+'</small></span>'+btn("✕","closeInsp","","ghost sm")+'</div>';}
 function staffCard(s){
-  var fw=fairWage(s.skill),seat=s.site?CITIES[siteCity(s.site)].name+"據點":s.remote?"在家遠端":s.seat?ROOMS[G.rooms[s.seat.k].type].name:"沒有座位";
+  var fw=wageOf(s),seat=s.site?CITIES[siteCity(s.site)].name+"據點":s.remote?"在家遠端":s.seat?ROOMS[G.rooms[s.seat.k].type].name:"沒有座位";
   return '<div class="card insp">'+insHead(esc(s.name.slice(-1)),ROLES[s.role].color,esc(s.name),ROLES[s.role].name+"・"+titleOf(s.skill)+"・"+s.age+" 歲")+
     '<div class="statline">'+stat2("能力",s.skill)+stat2("潛力",potText(s))+stat2("每天產出",Math.round(staffRate(s)*480)+" "+ROLES[s.role].outName)+'</div>'+
     '<div class="pline"><span>士氣</span>'+bar(s.mor,100,lvlColor(s.mor))+'<small>'+moraleText(s.mor)+'</small></div>'+
