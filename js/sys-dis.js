@@ -71,5 +71,5 @@ function disPrep(k){
 kitAch([["di_home","四點就關燈","天災來之前，讓大家先回家",function(){return (G.stats.disHome||0)>=1;}],["di_people","先去接人","一次天災裡，至少兩次先顧到人",function(){return (G.stats.disP||0)>=1;}],["di_candle","好像又是十二月","停電的時候，點上聖誕節的蠟燭",function(){return (G.stats.candle||0)>=1;}],["di_prep","都準備好了","五種準備都做好",function(){return !!G.dis&&DPREP_KEYS.every(function(k){return G.dis.prep[k];});}]]);
 kitState("dis",function(){return {md:1,last:0,cur:null,prep:{},hist:[],seen:{}};},function(S){
   S.md=numOr(S.md,1,0,2);S.last=numOr(S.last,0);if(!isObj(S.prep))S.prep={};if(!isObj(S.seen))S.seen={};if(!Array.isArray(S.hist))S.hist=[];S.hist=S.hist.filter(function(h){return isObj(h)&&DIS[h.id];});
-  var C=S.cur;if(C&&(!isObj(C)||!DIS[C.id]||!isObj(C.sc)))S.cur=null;else if(C){C.st=numOr(C.st,1,1,3);C.i=numOr(C.i,0,0,3);C.cut=numOr(C.cut,0,-1,1);C.d=numOr(C.d,0);C.till=numOr(C.till,0);C.hit=numOr(C.hit,1,0,5);}
+  var C=S.cur;if(C&&(!isObj(C)||!DIS[C.id]||!isObj(C.sc)))S.cur=null;else if(C){C.st=numOr(C.st,1,1,3);C.i=numOr(C.i,0,0,3);C.cut=numOr(C.cut,0,-1,1);C.d=numOr(C.d,0);C.till=numOr(C.till,0);C.hit=numOr(C.hit,1,0,9);}
 });

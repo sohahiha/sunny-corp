@@ -1,6 +1,6 @@
 /* 每一種公司各跑幾局，看活不活得下去、差距多大：node tools/simbiz.js [局數] [年數] [只跑哪幾種，逗號分開] [難度] */
 var L=require("./load.js"),A=process.argv.slice(2),n=+A[0]||3,y=+A[1]||3;
-var K=A[2]?A[2].split(","):["soft","build","talent","aico","event","food","shop","consult","film","cyber","edu","esport","inn"];
+var K=A[2]?A[2].split(","):["soft","build","talent","aico","event","food","shop","consult","film","cyber","edu","esport","inn","farm","ship","vet","space"];
 function med(a){a=a.slice().sort(function(x,z){return x-z;});return a.length?a[a.length>>1]:0;}
 function m(v){var s=v<0?"-":"";v=Math.abs(v);return s+(v>=1e6?(v/1e6).toFixed(1)+"M":(v/1e3).toFixed(0)+"k");}
 console.log("種類  倒閉 | 各年底 員工／估值／月收入（中位數）| 事業級 案子 目標達成日 名聲");

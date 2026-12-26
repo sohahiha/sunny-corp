@@ -1,4 +1,4 @@
-/* 規則測試：node tools/test.js [組別]　組別：rules rules2 rules3 rules4 job job2 job3 job4 jobsave saga sagasave sagasim snd save scen scen2 modes edge mods war war2 war3 war4 lay lay2 camp camp2 camp3 p0 found space furn stair grow biz biz2 biz3 biz4 bizsave bizsim real real2 realask realsave realsim perf（不寫就全部跑） */
+/* 規則測試：node tools/test.js [組別]　組別：rules rules2 rules3 rules4 job job2 job3 job4 jobsave saga sagasave sagasim snd save scen scen2 modes edge mods war war2 war3 war4 lay lay2 camp camp2 camp3 p0 found space furn stair grow biz biz2 biz3 biz4 bizsave bizsim real real2 realask realsave realsim new4 new4ask new4save perf（不寫就全部跑） */
 var L=require("./load.js"),vm=require("vm"),want=process.argv.slice(2),bad=0,ok=0,store={};
 var ctx=L.load({bot:true});ctx.console={log:function(){},error:console.error};
 ctx.localStorage={getItem:function(k){return k in store?store[k]:null;},setItem:function(k,v){store[k]=String(v);},removeItem:function(k){delete store[k];}};
@@ -358,7 +358,7 @@ group("space",function(){
 /* ---------- 家具、窗戶、房間效果、辦公室分數 ---------- */
 group("furn",function(){
   run('function go(f,k,a,c,d,e){return SP.commit(f,SP.plan(f,k,a,c,d,e));}function NR(w,h,type,st){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:21});G.stage=9;G.money=1e9;RES_KEYS.forEach(function(k){G.research.done[k]=1;});memoClear();SP.grow(function(x,y){return x>0&&x<45&&y>0&&y<31;});var e=go(1,"wall",BD.box(4,4,4+w,4+h))||go(1,"door",{o:"h",x:4+(w<4?w-1:w>>1),y:4+h});if(e)throw new Error(e);var k=SP.fl[1].key[SP.fl[1].D.id[4*46+4]];if(type)G.rooms[k]={type:type,lv:1,build:null};memoClear();return k;}');
-  t("47 種用途都有需求，家具都存在",run('ROOM_KEYS.every(function(k){return RNEED[k];})&&ROOM_KEYS.length===47&&Object.keys(RNEED).every(function(k){var q=RNEED[k];return ROOMS[k]&&q.need.concat(q.plus).every(function(x){return BD.ITEMS[x.id]&&BD.ITEMS[x.id].cat;})&&q.min[0]>=q.min[1]*q.min[2]&&q.good>q.min[0];})'),run('ROOM_KEYS.length+" "+ROOM_KEYS.filter(function(k){return !RNEED[k];}).join()'));
+  t("51 種用途都有需求，家具都存在",run('ROOM_KEYS.every(function(k){return RNEED[k];})&&ROOM_KEYS.length===51&&Object.keys(RNEED).every(function(k){var q=RNEED[k];return ROOMS[k]&&q.need.concat(q.plus).every(function(x){return BD.ITEMS[x.id]&&BD.ITEMS[x.id].cat;})&&q.min[0]>=q.min[1]*q.min[2]&&q.good>q.min[0];})'),run('ROOM_KEYS.length+" "+ROOM_KEYS.filter(function(k){return !RNEED[k];}).join()'));
   t("22 種裝飾都能自己擺",run('Object.keys(DECO).length===22&&Object.keys(DECO).every(function(k){var T=BD.ITEMS[DECO[k].it];return T&&T.deco===k&&T.cost===DECO[k].cost;})'));
   t("家具資料完整",run('FURN_KEYS.filter(function(k){var T=BD.ITEMS[k];return !(T.name&&T.cost>0&&T.w>0&&T.h>0&&T.solid&&FURN_CATS.some(function(c){return c[0]===T.cat;})&&T.solid.every(function(q){return q[0]>=0&&q[1]>=0&&q[0]+q[2]<=T.w+1e-9&&q[1]+q[3]<=T.h+1e-9;}));}).join()')==="",run('FURN_KEYS.length'));
   // 每種用途：最小的房間放得下必要家具，補齊之後剛好能用
@@ -453,6 +453,7 @@ require("./test-big.js")(group,t,run);
 require("./test-saga.js")(group,t,run);
 require("./test-tower.js")(group,t,run);
 require("./test-real.js")(group,t,run);
+require("./test-new4.js")(group,t,run);
 group("perf",function(){
   run('runBot({strat:"care",style:"design",diff:"normal",seed:314187,years:4})');var a=Date.now();run('for(var i=0;i<56;i++){var g=0;while(!stepTime(60)&&g++<50);maybeEvent();botQueue();}');var ms=(Date.now()-a)/56;t("後期每天計算少於 25 毫秒",ms<25,ms.toFixed(1)+" ms，員工 "+run('G.staff.length'));
   var kb=run('serialize().length')/1024;t("存檔小於 700 KB",kb<700,kb.toFixed(0)+" KB");console.log("  後期每天 "+ms.toFixed(1)+" ms、存檔 "+kb.toFixed(0)+" KB、員工 "+run('G.staff.length'));

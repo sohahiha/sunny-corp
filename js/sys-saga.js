@@ -22,7 +22,7 @@ function sagaEnd(L){return L.v<SAGA_T?"c":L.p[4]?"b":"a";}
 function sagaText(k,i,p){var A=SAGA[k].acts[i],s=[A.x];if(A.by)Object.keys(A.by).forEach(function(q){var a=q.split(":");if(p[+a[0]]===+a[1])s.push(A.by[q]);});return s;}
 
 /* ---------- 選項的效果 ---------- */
-var SAGA_Q={q:"餐點品質",w:"口碑",rv:"評價"};
+var SAGA_Q={q:"餐點品質",w:"口碑",rv:"評價",so:"土壤",ot:"準時率",r:"發射把握"};
 function sagaRp(f){return Math.round(f.x*4*(1+G.stage));}
 function sagaHint(f,k){
   var l=[];function n(v,t){if(v)l.push(t+" "+(v>0?"+":"−")+Math.abs(v));}

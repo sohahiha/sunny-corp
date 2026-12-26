@@ -4,7 +4,7 @@ module.exports=function(group,t,run){
   run('function NB(co,st,seed){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:seed||33,co:co});if(st)G.stage=st;G.money=1e7;G.queue=[];memoClear();return bizL(co);}function DAYS(n){for(var i=0;i<n;i++){var g=0;while(!stepTime(60)&&g++<50);G.queue=[];}}function OFR(id,size){G.offers=[];addOffer(size||0,id);return G.offers[G.offers.length-1];}function TAKE(id,size){var o=OFR(id,size);if(!o)return null;G.projects=G.projects.filter(function(p){return !p.biz;});o.bid=null;var e=acceptOffer(o.id);if(e)throw new Error(id+" "+e);G.biz.todo=[];G.queue=[];return G.projects[G.projects.length-1];}function LVL(k,n){bizL(k).lv=n;memoClear();}');
 
   group("biz",function(){                     // 開局、職位、案子、開線收線
-    t("一共 12 種事業，加上軟體設計是 13 種公司",KEYS.length===12);
+    t("一共 16 種事業，加上軟體設計是 17 種公司",KEYS.length===16);
     KEYS.forEach(function(k){
       run('var L=NB("'+k+'",0);var B=BIZ["'+k+'"];');
       t(k+" 開局團隊和資金正確",run('G.co==="'+k+'"&&G.staff.map(function(s){return s.role;}).join()===B.team.join()&&G.biz.main==="'+k+'"&&bizKeys().length===1'),run('G.staff.map(function(s){return s.role;}).join()'));

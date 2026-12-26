@@ -11,7 +11,7 @@ function bizPress(t){
 var _zHire=botHire;botHire=function(){
   if(!bizKeys().length)return _zHire();if(G.staff.length>=6&&G.dow%2)return;
   var reserve=Math.max(9000,botCosts()*1.2);if(totalSeats()<=seatedStaff().length||hireCapped())return;
-  var team={};bizKeys().forEach(function(k){BIZ[k].team.forEach(function(r){team[r]=1;});});CONTRACT_TYPES.forEach(function(c){if(c.biz&&tplOpen(c))Object.keys(c.need).forEach(function(t){ROLE_KEYS.forEach(function(r){if(ROLES[r].out===t&&!ROLES[r].support&&["wrk","agt","mle","crew","eng","des","mkt","sup","sal"].indexOf(r)>=0)team[r]=1;});});});
+  var team={};bizKeys().forEach(function(k){BIZ[k].team.forEach(function(r){team[r]=1;});});CONTRACT_TYPES.forEach(function(c){if(c.biz&&tplOpen(c))Object.keys(c.need).forEach(function(t){ROLE_KEYS.forEach(function(r){if(ROLES[r].out===t&&!ROLES[r].support&&["wrk","agt","mle","crew","farmer","drv","vetd","rkt","eng","des","mkt","sup","sal"].indexOf(r)>=0)team[r]=1;});});});
   if(G.staff.length>=5&&staffOf("sal").length<G.staff.length*.1)team={sal:1};
   var l=openRoles().filter(function(r){return team[r];}),best=null,bp=-1;l.forEach(function(r){var p=r==="sal"&&!bizL("consult")?(staffOf("sal").length<Math.max(1,G.staff.length*.12)?.95:.3):bizPress(ROLES[r].out);if(p>bp&&G.cands.some(function(c){return c.role===r;})){bp=p;best=r;}});
   if(STRAT.adv&&G.staff.length>12&&G.dow===4){var tg={};ROLE_BASE.forEach(function(r){tg[r]=0;});botSupportTarget(tg);var s=Object.keys(tg).filter(function(r){return tg[r]>0&&staffOf(r).length<tg[r]*G.staff.length&&G.cands.some(function(c){return c.role===r;});})[0];if(s){best=s;bp=1;}}
@@ -24,7 +24,7 @@ var _zBuild=botBuild;botBuild=function(){
   bizKeys().forEach(function(k){(BIZROOM[k]||[]).forEach(function(r){w.push(r);});});
   for(var i=0;i<w.length;i++){var t=w[i];if(!ROOMS[t]||botHas(t)||ROOMS[t].stage>G.stage||G.money-roomCost(t,1)<=rich)continue;var k=botSpace(t,rich);if(k&&!canBuildRoom(k,t)&&G.money-roomCost(t,1)>rich){buildRoom(k,t);botPut(k,needList(k,t),rich*.4);if(ROOMS[t].office)botDesks(k,6,rich);return;}}
 };
-var BIZROOM={build:["siteoffice","warehouse"],talent:["agency","rehearse"],aico:["modellab","server"],event:["warehouse"],food:["testkit"],shop:["warehouse"],consult:["meeting"],film:["editroom","agency"],cyber:["seccenter"],edu:["classroom"],esport:["esroom","agency"],inn:["siteoffice"]};
+var BIZROOM={build:["siteoffice","warehouse"],talent:["agency","rehearse"],aico:["modellab","server"],event:["warehouse"],food:["testkit"],shop:["warehouse"],consult:["meeting"],film:["editroom","agency"],cyber:["seccenter"],edu:["classroom"],esport:["esroom","agency"],inn:["siteoffice"],farm:["greenroom"],ship:["dispatch","warehouse"],vet:["petroom"],space:["cleanroom"]};
 var BIZACT={
   build:function(L,rich){if(L.safe<70)workSafe();Object.keys(WEQ).forEach(function(k){if(!L.eq[k]&&WEQ[k].cost<rich*.25)workEq(k);});Object.keys(WDEV).forEach(function(k){if(WDEV[k].cost<G.money*.3)devStart(k,1);});},
   talent:function(L,rich){if(L.cand.length&&L.art.length<artCap(L)&&covOf("tal")>.7){var a=L.cand.slice().sort(function(x,y){return y.gs+Math.log(y.fans+500)*8-x.gs-Math.log(x.fans+500)*8;})[0];if(signFee(a)<rich*.4)signArt(a.id,.4,2);}
@@ -40,7 +40,11 @@ var BIZACT={
   cyber:function(L){if(cyTired(L))cyRest();if(L.drD<G.day-336&&G.money>bizUnit()*20)cyDrill();var n=staffOf("eng").length;if(L.cl.length>cyCan(L)&&L.on<n*.6)cyOn(1);else if(L.cl.length<cyCan(L)-cyPer(L)-2&&L.on>1)cyOn(-1);},
   edu:function(L){if(covOf("fld")>.85&&eduRun(L)<ECAP[L.lv]){var b=Object.keys(ESUB).filter(function(s){return !eduStale(L,s);}).sort(function(x,y){return eduDemand(L,y)-eduDemand(L,x);})[0];if(b)eduOpen(b,[0,1,2].filter(function(n){return !n||eduSize(L,n)<=eduCome(L,b,1,0)*1.1;}).pop());}},
   esport:function(L,rich){if(!L.coach&&rich>esCoachPay(L)*8&&realRamp()>0)esCoach("warm");if(rich>bizUnit()*30){if(L.cand.length){var c=L.cand.slice().sort(function(a,b){return b.sk+b.pot*.4-a.sk-a.pot*.4;})[0],w=Math.min.apply(null,esTop(L).map(function(p){return p.sk;}));if(c.sk>w&&esSignCost(c)<rich*.25)esSign(c.id);}esScout();}var f=sum(L.pl,function(p){return p.fm;})/L.pl.length,w2=esWeek();esPlan(f<48?"rest":L.fans<2e4&&w2%4===0?"stream":w2%3===0?"tac":"base");},
-  inn:function(L,rich){L.grp=INS[G.month-1]<.85?1:0;if(L.occ>.6&&covOf("fld")>.7&&innCost()<rich*.3)innAdd(Math.max(1,Math.min(INCAP[L.lv]-L.rooms,Math.floor(rich*.25/innCost()))));if(L.q<INN_Q[L.lv]-6&&innUpCost()<rich*.15)innUp();innAuto(L);}
+  inn:function(L,rich){L.grp=INS[G.month-1]<.85?1:0;if(L.occ>.6&&covOf("fld")>.7&&innCost()<rich*.3)innAdd(Math.max(1,Math.min(INCAP[L.lv]-L.rooms,Math.floor(rich*.25/innCost()))));if(L.q<INN_Q[L.lv]-6&&innUpCost()<rich*.15)innUp();innAuto(L);},
+  farm:function(L,rich){if(covOf("gro")>.75&&faLandCost(L)<rich*.35)faBuy();if(rich>3e4&&L.cold<2&&faColdCost(L)<rich*.12)faCold();L.how=1;L.f.forEach(function(f,i){f.nx=f.so<38?"bean":"auto";});},
+  ship:function(L,rich){if(covOf("dlv")>.75)["trail","truck","cold","van"].some(function(t){if(lgBlock(t)||lgCost(t)>rich*.4)return false;var v=lgNew(t);L.v.push(v);var b=lgBestR(L,v);L.v.pop();return !!b&&!lgBuy(t);});lgAuto(L);if(L.v.some(function(v){return v.w>45;})&&lgFixCost(L)<rich*.3)lgService();},
+  vet:function(L,rich){if(L.wait>.92&&covOf("med")>.7&&vtRmCost(L)<rich*.4)vtRoom();if(L.inp.length>=L.bed-1&&vtBedCost(L)<rich*.2)vtBedAdd();Object.keys(VTEQ).forEach(function(k){if(vtEqCost(k)<rich*.2)vtBuyEq(k);});},
+  space:function(L,rich){if(!L.rk){var u=sum(L.od,function(o){return o.w;});["moon","x","l","m","s"].some(function(k){return (k==="moon"?L.kn>14:u>=RSZ[k].cap*.5)&&scParts(L,k)<rich*.5&&!scBuild(k);});}else{scFill(L);if(L.rk.st==="ready"&&L.rk.t.length<2)["fire","shake","all"].some(function(t){return scTestCost(L,t)<rich*.2&&!scTest(t);});}if(L.lv>=3&&rich>scOwnCost("net")*4)scOwn("net");}
 };
 var _zWar=botWar;botWar=function(){
   _zWar();if(!bizKeys().length)return;
