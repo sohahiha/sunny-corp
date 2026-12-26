@@ -606,7 +606,7 @@ UI.startScreen=function(){
   var sel={color:"sun",style:"tech",diff:"normal"};
   $("colorRow").innerHTML=BRAND_COLORS.map(function(k){return '<button type="button" data-color="'+k.id+'" aria-label="'+k.name+'" title="'+k.name+'" style="background:'+k.c+'"'+(k.id===sel.color?' class="on"':'')+'></button>';}).join("");
   var tones=["#bcd6ea","#f3cdd9","#f4dea4","#f6cfb0","#c3e3d3","#cfe0f2","#e6e0c8","#f3dfa6","#d9d0ea","#f6c9d2"];
-  $("styleGrid").innerHTML=Object.keys(START_STYLES).map(function(k,i){var s=START_STYLES[k];return '<button type="button" class="spec-card'+(k===sel.style?" on":"")+'" data-style="'+k+'"><span class="ic" style="background:'+tones[i]+'">'+icon(s.ic)+'</span><b>'+s.name+'</b><small>'+(s.tag||s.pro)+'</small></button>';}).join("");
+  $("styleGrid").innerHTML=Object.keys(START_STYLES).map(function(k,i){var s=START_STYLES[k];return '<button type="button" class="spec-card'+(k===sel.style?" on":"")+'" data-style="'+k+'"><span class="ic" style="background:'+tones[i%tones.length]+'">'+icon(s.ic)+'</span><b>'+s.name+'</b><small>'+(s.tag||s.pro)+'</small></button>';}).join("");
   function detail(){var s=START_STYLES[sel.style];$("styleDetail").innerHTML="<b>"+s.name+"</b>："+s.d+"開局團隊："+s.team.map(function(r){return ROLES[r].name;}).join("、")+'<br><span class="pro">優點：'+s.pro+'</span>'+(s.tag?"<br>":"　")+'<span class="con">缺點：'+s.con+'</span>';}
   detail();
   $("colorRow").onclick=function(e){var b=e.target.closest("[data-color]");if(!b)return;sel.color=b.dataset.color;$("colorRow").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});};

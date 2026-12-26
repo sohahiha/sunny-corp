@@ -55,7 +55,7 @@ var _home=PANELS.home;
 PANELS.home=function(){
   var E=ECON[G.econ.k],h="",wk=WX[G.wx]||"晴",S=scenOf();
   var top='<div class="chips world-chips"><button class="tag" data-act="sv" data-v="market:wind">'+icon("wind","s")+' '+E.name+'</button><button class="tag" data-act="sv" data-v="market:wind">'+icon("bulb","s")+' '+eraNow().name+'</button><span class="tag">'+wk+'</span>'+(G.gev?'<span class="tag bad-tag">'+GEV[G.gev.id].name+(G.gev.st==="warn"?"（預警）":"")+'</span>':"")+'</div>';
-  if(S)h+=card("劇本："+S.name,sub(S.goal)+(G.scen.st==="on"?sub("期限：第 "+S.limit+" 年結束"):'<p class="advice '+(G.scen.st==="win"?"good":"bad")+'">'+(G.scen.st==="win"?"已完成！":"沒有達成，仍可繼續經營")+'</p>'));
+  if(S)h+=card("劇本："+S.name,sub(S.goal)+(G.scen.st==="on"?sub("期限：第 "+S.limit+" 年"+(S.until?" "+S.until+" 月":"")+"結束"):'<p class="advice '+(G.scen.st==="win"?"good":"bad")+'">'+(G.scen.st==="win"?"已完成！":"沒有達成，仍可繼續經營")+'</p>'));
   if(G.week){var wi=weekInfo(G.week.t);h+=card("本週挑戰",sub("目標："+wi.goal.n+"，第 "+wi.years+" 年結束時結算。目前 "+fmtNum(wi.goal.f())+" 分"));}
   if(G.pin.length)h+=card("釘選",G.pin.map(pinRow).join(""));
   var ad=advisors().slice(0,4);

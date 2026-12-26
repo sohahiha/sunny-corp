@@ -4,7 +4,7 @@ module.exports=function(group,t,run){
   run('function NB(co,st,seed){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:seed||33,co:co});if(st)G.stage=st;G.money=1e7;G.queue=[];memoClear();return bizL(co);}function DAYS(n){for(var i=0;i<n;i++){var g=0;while(!stepTime(60)&&g++<50);G.queue=[];}}function OFR(id,size){G.offers=[];addOffer(size||0,id);return G.offers[G.offers.length-1];}function TAKE(id,size){var o=OFR(id,size);if(!o)return null;G.projects=G.projects.filter(function(p){return !p.biz;});o.bid=null;var e=acceptOffer(o.id);if(e)throw new Error(id+" "+e);G.biz.todo=[];G.queue=[];return G.projects[G.projects.length-1];}function LVL(k,n){bizL(k).lv=n;memoClear();}');
 
   group("biz",function(){                     // 開局、職位、案子、開線收線
-    t("一共 16 種事業，加上軟體設計是 17 種公司",KEYS.length===16);
+    t("一共 20 種事業，加上軟體設計是 21 種公司",KEYS.length===20);
     KEYS.forEach(function(k){
       run('var L=NB("'+k+'",0);var B=BIZ["'+k+'"];');
       t(k+" 開局團隊和資金正確",run('G.co==="'+k+'"&&G.staff.map(function(s){return s.role;}).join()===B.team.join()&&G.biz.main==="'+k+'"&&bizKeys().length===1'),run('G.staff.map(function(s){return s.role;}).join()'));
@@ -20,7 +20,7 @@ module.exports=function(group,t,run){
     KEYS.forEach(function(k){
       run('NB("'+k+'",6);RES_KEYS.forEach(function(x){G.research.done[x]=1;});function GET(lv){LVL("'+k+'",lv);var c={};for(var i=0;i<900;i++){G.offers=[];addOffer(i%5);var o=G.offers[0];if(o&&o.biz)c[o.tpl]=1;}return c;}var c1=GET(1),c5=GET(5);');
       t(k+" 1 級不會來高級案",run('Object.keys(c1).every(function(x){return (TPL[x].lv||1)<=1;})'),run('Object.keys(c1).join()'));
-      t(k+" 5 級全部案子都抽得到",run('CONTRACT_TYPES.filter(function(x){return x.biz==="'+k+'"&&!x.xm&&!c5[x.id];}).map(function(x){return x.name;}).join()')==="",run('CONTRACT_TYPES.filter(function(x){return x.biz==="'+k+'"&&!x.xm&&!c5[x.id];}).map(function(x){return x.name;}).join()'));
+      t(k+" 5 級全部案子都抽得到",run('CONTRACT_TYPES.filter(function(x){return x.biz==="'+k+'"&&!x.xm&&!x.relief&&!c5[x.id];}).map(function(x){return x.name;}).join()')==="",run('CONTRACT_TYPES.filter(function(x){return x.biz==="'+k+'"&&!x.xm&&!x.relief&&!c5[x.id];}).map(function(x){return x.name;}).join()'));
     });
     // 加開、收掉、換主業、專精
     run('NB("build",0);');t("階級不夠不能加開第二條線",run('lineBlock("talent")!==""'),run('lineBlock("talent")'));

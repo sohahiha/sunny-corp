@@ -80,7 +80,7 @@ ACT.bzGo=function(k){UI.bz=k;ACT.sv("proj:biz");};
 var _bzKind=projKind;projKind=function(p){return p.biz&&BIZ[p.biz]?'<span class="tag k-c">'+BIZ[p.biz].name+'</span>':_bzKind(p);};
 
 /* ================= 建造 ================= */
-function wxRow(){var f=G.biz.fc;return '<div class="bz-wx">'+[["今天",G.wx]].concat([["明天",f[0]],["後天",f[1]],["大後天",f[2]]]).filter(function(x){return x[1];}).map(function(x){return '<div class="wx-'+x[1]+'"><small>'+x[0]+'</small><b>'+WX[x[1]]+'</b></div>';}).join("")+'</div>';}
+function wxRow(){var f=G.biz.fc;return '<div class="bz-wx">'+[["今天",G.wx]].concat([["明天",f[0]],["後天",f[1]],["大後天",f[2]]],f.slice(3,3+sty("wxn",0)).map(function(w,i){return [(i+4)+" 天後",w];})).filter(function(x){return x[1];}).map(function(x){return '<div class="wx-'+x[1]+'"><small>'+x[0]+'</small><b>'+WX[x[1]]+'</b></div>';}).join("")+'</div>';}
 UIB.build=function(L){
   var S=bizProj("build"),h=card("建造工地",wxRow()+pline("安全",L.safe)+'<div class="btnrow">'+btn("安全訓練 "+fmtMoney(1500*bizScale()),"wkSafe","","ghost sm",L.safe>=95)+'</div>'+
     (S.length?S.map(function(p){

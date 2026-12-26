@@ -29,3 +29,42 @@
 .ac-l{display:grid;grid-template-columns:96px 1fr 76px;align-items:center;gap:8px;min-height:26px;font-size:13.5px} .ac-l b{text-align:right} .ac-l i{display:block;height:9px;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .ac-l i.in{background:#8fc79a} .ac-l i.out{background:#e9a08f}
 .ac-sum{border-top:2px solid var(--ui-edge,#3b2417);margin-top:4px;padding-top:2px} .ac-sum i{box-shadow:none;visibility:hidden}
 #eventBody>p{white-space:pre-line}
+/* 玩法說明 */
+.gu-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin:4px 0 14px}
+.gu-pick button{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 8px 4px 5px;border:1px solid var(--line);border-radius:10px;background:var(--card,#fffdf8);font:inherit;font-size:13px;font-weight:700;color:inherit;text-align:left;cursor:pointer}
+.gu-pick button.on{outline:2px solid var(--ink);outline-offset:-1px}
+.gu-pick .ic{width:28px;height:28px;flex:none;border-radius:8px;display:grid;place-items:center}
+.gu-head{margin-top:4px}
+.n8-tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.n8-tag{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;line-height:1.5;font-weight:600}
+.n8-tag.g{background:#e0f1d8;border-color:#b9d8ab;color:#2d5a2a}
+.n8-tag.r{background:#fbe0da;border-color:#ecb9ae;color:#8a2f22}
+.pk-steps{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.pk-steps li{display:flex;align-items:center;gap:8px;opacity:.72}
+.pk-steps li.now,.pk-steps li.done{opacity:1}
+.pk-steps li.now b{text-decoration:underline;text-underline-offset:3px}
+.pk-steps .ic{width:28px;height:28px;flex:none;border-radius:8px;display:grid;place-items:center}
+.pk-steps b{display:block;font-size:14px}
+.pk-steps small,.pk-net small{font-size:12px}
+.pk-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin:6px 0 10px}
+.pk-wall button{height:44px;border:3px solid #9c6838;border-radius:4px;display:grid;place-items:center;cursor:pointer;padding:0}
+.pk-wall button.pack{border-color:#c5872a}
+.pk-wall button.pub{border-color:#c65b4c}
+.pk-net{display:flex;gap:8px;align-items:baseline;padding:4px 0}
+/* 圖紙模式 */
+.dw{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:760px){.dw{grid-template-columns:minmax(0,1fr)}}
+.dw-cv{display:block;width:100%;height:auto;margin:0 auto;image-rendering:pixelated;touch-action:none;cursor:crosshair;box-shadow:0 0 0 3px var(--ui-edge,#3b2417)}
+.dw-t i,.dw-need i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)}
+.dw-f{margin-top:6px}
+.dw-score{display:flex;gap:12px;align-items:center;margin:8px 0}
+.dw-score>b{font-size:34px;line-height:1;min-width:84px} .dw-score>b small{font-size:13px}
+.dw-score>div{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:4px 10px} .dw-score span small{display:block;font-size:12px}
+.dw-score>.dw-ty{display:block} .dw-ty strong,.dw-ty small{display:block}
+.dw-need{display:grid;gap:6px;margin:6px 0} .dw-need>div{padding:6px 8px;border:1px solid var(--line);border-radius:6px} .dw-need>div.ok{background:#e6f2dc} .dw-need b,.dw-need small{display:block} .dw-need small{font-size:12px;line-height:1.5}
+/* 海報、比賽畫面 */
+.tm-posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px} .tm-posters button{padding:0;border:0;background:none;cursor:pointer} .tm-posters img,.tm-big img{display:block;width:100%;image-rendering:auto} .tm-big{max-width:220px;margin:0 auto 10px}
+.tm-es{display:block;width:100%;height:auto;image-rendering:pixelated;box-shadow:0 0 0 3px var(--ui-edge,#3b2417);margin-bottom:10px}
+.tm-line{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+/* 小螢幕：視窗下面有一排按鈕時，「關閉」自己佔一行，不要被擠成直的 */
+@media (max-width:640px){#productFoot .btnrow{flex:1 1 100%} #productFoot:has(.btnrow){flex-wrap:wrap} #productFoot .btnrow+.big-btn{flex:1 1 100%}}

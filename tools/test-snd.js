@@ -18,8 +18,8 @@ module.exports=function(group,t){
     run('var ALL={};Object.keys(SFX).forEach(function(k){ALL[k]=SFX[k];});Object.keys(SND_AMB).forEach(function(k){ALL["amb_"+k]=SND_AMB[k];});Object.keys(SND_CO).forEach(function(k){SND_CO[k].a.forEach(function(l,i){ALL["a_"+k+i]=l;});});'+
       'var bad=[];Object.keys(ALL).forEach(function(k){ALL[k].forEach(function(n){if(!(n[0]>=40&&n[0]<=16000)||!(n[1]>=0&&n[1]<2)||!(n[2]>0&&n[2]<=2)||["sine","triangle","square","sawtooth","noise"].indexOf(n[3])<0||!(n[4]>0&&n[4]<1)||n[5]!==undefined&&!(n[5]>=40&&n[5]<=16000))bad.push(k+":"+n);});});');
     t("每個音的頻率、長度、音量都在範圍內",run("bad.length")===0,run("bad.slice(0,4).join(' / ')"));
-    t("17 種公司都有招牌聲、短音效和上班聲",run('CO_KEYS.every(function(k){var C=SND_CO[k];return C&&C.s.length&&C.h.length&&C.a.length>=2&&SFX["co_"+k]&&SFX["do_"+k];})&&Object.keys(SND_CO).length===CO_KEYS.length'));
-    t("17 種公司的聲音沒有重複",run('(function(){var s={};return Object.keys(SND_CO).every(function(k){return [SND_CO[k].s,SND_CO[k].h].every(function(l){var j=JSON.stringify(l);if(s[j])return false;s[j]=1;return true;});});})()'));
+    t("21 種公司都有招牌聲、短音效和上班聲",run('CO_KEYS.every(function(k){var C=SND_CO[k];return C&&C.s.length&&C.h.length&&C.a.length>=2&&SFX["co_"+k]&&SFX["do_"+k];})&&Object.keys(SND_CO).length===CO_KEYS.length'));
+    t("21 種公司的聲音沒有重複",run('(function(){var s={};return Object.keys(SND_CO).every(function(k){return [SND_CO[k].s,SND_CO[k].h].every(function(l){var j=JSON.stringify(l);if(s[j])return false;s[j]=1;return true;});});})()'));
     t("音效都不會太長",run('Object.keys(SFX).every(function(k){return sndLen(SFX[k])<=(/^co_|serend|victory|fanfare|xm_clock|stk_open|era_open/.test(k)?2.3:1.2);})'),run('Object.keys(SFX).map(function(k){return k+sndLen(SFX[k]).toFixed(1);}).join()'));
     t("接案和公司的音效都有文字提示",run('Object.keys(SND_JOB).concat(Object.keys(SND_CO).map(function(k){return "co_"+k;}),Object.keys(SND_CO).map(function(k){return "do_"+k;})).every(function(k){return k==="job_new"||CUE[k]&&!/undefined/.test(CUE[k]);})'));
     // 什麼時候響

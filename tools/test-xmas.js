@@ -1,4 +1,4 @@
-/* 聖誕節的測試，由 test.js 載入。組別：xmas 內容和規則、xmasjob 17 件限定案子、xmassim 17 種公司各玩一個十二月 */
+/* 聖誕節的測試，由 test.js 載入。組別：xmas 內容和規則、xmasjob 21 件限定案子、xmassim 21 種公司各玩一個十二月 */
 module.exports=function(group,t,run){
   var CO=run("CO_KEYS");
   run('function XN(co,st,seed){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:seed||77,co:co||"soft"});G.money=1e7;G.stage=st===undefined?3:st;G.rev3=[2e5,2e5,2e5];G.year=1;G.month=12;G.dom=1;G.day=11*28+1;G.queue=[];G.offers=[];while(G.staff.length<8)G.staff.push(fillStaff(newStaff(["eng","des","sal","sup"][G.staff.length%4],50+G.staff.length,{age:30}))||G.staff[0]);G.staff=G.staff.filter(function(s,i,a){return s&&a.indexOf(s)===i;});Object.assign(G.xm,xmNew(1));memoClear();}'+
@@ -10,7 +10,7 @@ module.exports=function(group,t,run){
   group("xmas",function(){
     t("月曆 24 格都有名字、圖示、內容或做法",run('XCAL.length===25&&XCAL.slice(1).every(function(c){return c.n&&c.ic&&(c.k?XOP[c.k]:c.x);})'));
     t("八種攤位、六個主題、十個節目、十六種禮物、八種衣服",run('[XSTALL_KEYS.length,Object.keys(XTHEMES).length,Object.keys(XPROGS).length,XGIFT.length,XHATS.length].join()')==="8,6,10,16,8");
-    t("攤位和限定案子配到的行業都存在，17 種行業都有",run('XSTALL_KEYS.every(function(k){return XSTALL[k].biz.every(function(b){return CO_KEYS.indexOf(b)>=0;});})&&CO_KEYS.every(function(k){return XJOB[k]&&XEVE[k]&&["a","b","c"].every(function(e){return XEVE[k][e];})&&XEVE[k].card;})'));
+    t("攤位和限定案子配到的行業都存在，21 種行業都有",run('XSTALL_KEYS.every(function(k){return XSTALL[k].biz.every(function(b){return CO_KEYS.indexOf(b)>=0;});})&&CO_KEYS.every(function(k){return XJOB[k]&&XEVE[k]&&["a","b","c"].every(function(e){return XEVE[k][e];})&&XEVE[k].card;})'));
     t("16 件聖誕家具都買得到",run('Object.keys(BD.ITEMS).filter(function(k){return BD.ITEMS[k].xm;}).length')===16);
     // 月曆
     run('XN("soft",3);G.dom=5;');t("還沒到的格子打不開",run('xmOpen(6)').indexOf("還沒到")>=0&&run("G.xm.op.length")===0);

@@ -1,7 +1,7 @@
 "use strict";
 /* ================= 接案玩法：規則 =================
    比稿 o.pitch、急件 o.rush／p.ot、需求變更 p.chg、沒說出口的需求 p.hid、連載客戶 G.job.ser。
-   17 種公司都用得到。文字在 data-job.js，畫面在 ui-job.js。
+   21 種公司都用得到。文字在 data-job.js，畫面在 ui-job.js。
    會跳出來問玩家的事，每週最多 jobCap() 件，其他的留在「專案」頁或直接跳過，免得一直打斷。 */
 var JASK={};
 function jobCap(){return bizKeys().length||G.stage>=3?1:2;}      // 事業線自己也會問問題，公司大了案子又多，所以少問一點

@@ -1,4 +1,4 @@
-/* 行業故事的測試，由 test.js 載入。組別：saga 內容和規則、sagasave 存檔、sagasim 17 種公司各跑兩年 */
+/* 行業故事的測試，由 test.js 載入。組別：saga 內容和規則、sagasave 存檔、sagasim 21 種公司各跑兩年 */
 module.exports=function(group,t,run){
   var CO=run("CO_KEYS");
   run('function SN(co,seed){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:seed||77,co:co||"soft"});G.money=1e7;G.queue=[];G.offers=[];G.day=30;G.saga={l:{},day:-99};memoClear();}'+
@@ -8,7 +8,7 @@ module.exports=function(group,t,run){
     'if(i<5){var A=SAGA[k].acts[i],c=e.choices.filter(function(c){return c.t===A.c[picks[i]][0];})[0];c.fn();var r=G.queue[0].ev;seen.push(r);r.choices[0].fn();}else e.choices[0].fn();}SR.seen=seen;return L.end;}');
 
   group("saga",function(){
-    t("17 種公司都有故事",run('CO_KEYS.every(function(k){return !!SAGA[k];})&&Object.keys(SAGA).length===CO_KEYS.length'));
+    t("21 種公司都有故事",run('CO_KEYS.every(function(k){return !!SAGA[k];})&&Object.keys(SAGA).length===CO_KEYS.length'));
     t("主角和故事的名字都不重複",run('(function(){var s={};return Object.keys(SAGA).every(function(k){return [SAGA[k].name,SAGA[k].who].every(function(n){if(!n||s[n])return false;s[n]=1;return true;});});})()'));
     t("每條五幕三個結局，每一句都寫好了",run('Object.keys(SAGA).every(function(k){var S=SAGA[k];return S.acts.length===5&&["a","b","c"].every(function(e){var E=S.ends[e];return E.t&&E.x.length>20&&Object.keys(E.pk).length&&Object.keys(E.pk).every(function(p){return SAGA_PK[p]&&E.pk[p]>0;})&&(!E.join||ROLES[E.join.r]);})&&S.acts.every(function(A,i){return A.t&&A.x.length>20&&A.c.length===(i<4?3:2)&&A.c.every(function(c){return c.length===4&&c[0]&&c[1]>=0&&c[1]<=2&&c[3];});});})'));
     t("前四幕的三個選項，信任剛好是 2、1、0",run('Object.keys(SAGA).every(function(k){return SAGA[k].acts.slice(0,4).every(function(A){return A.c.map(function(c){return c[1];}).join()==="2,1,0";});})'));
