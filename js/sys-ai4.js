@@ -189,8 +189,8 @@ function aiBatchV(L){return Math.round(aiBatchU(L)*CLOUD_FEE*.7);}
 /* ================= 收入分類 ================= */
 /* 用上個月的帳（還沒有就用這個月的）。回傳 {l:[[名字,層,金額,固定嗎]], t 總收入, r 固定收入佔幾成, j 案款佔幾成} */
 function aiInc(L){
-  var a=L.acl&&Object.keys(L.acl).length?L.acl:L.ac||{},l=AIINC.map(function(x){return [x[0],x[1],Math.max(0,a[x[0]]||0),x[2]];}).filter(function(x){return x[2]>0;}),o=sum(Object.keys(a),function(k){return a[k]>0&&!AIINC.some(function(x){return x[0]===k;})?a[k]:0;}),t;
-  if(o>0)l.push(["其他","其他",o,0]);l.sort(function(x,y){return y[2]-x[2];});t=sum(l,function(x){return x[2];});
+  var a=L.acl&&Object.keys(L.acl).length?L.acl:L.ac||{},l=AIINC.map(function(x){return [x[0],x[1],Math.max(0,a[x[0]]||0),x[2]];}).filter(function(x){return x[2]>0;}),t;
+  Object.keys(a).forEach(function(k){if(a[k]>0&&!AIINC.some(function(x){return x[0]===k;}))l.push([k,"其他",a[k],0]);});l.sort(function(x,y){return y[2]-x[2];});t=sum(l,function(x){return x[2];});
   return {l:l,t:t,r:t?sum(l,function(x){return x[3]?x[2]:0;})/t:0,j:t?sum(l,function(x){return x[0]==="案子"?x[2]:0;})/t:0,pw:t?Math.max(0,-(a["電費與雲端"]||0))/t:0,last:a===L.acl};
 }
 /* 固定收入這半年每個月平均長多少 */

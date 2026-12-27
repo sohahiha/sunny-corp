@@ -31,7 +31,7 @@ function sagaHint(f,k){
 }
 function sagaFx(k,f){
   if(k==="soft"){if(f.m)addMoney(f.m*bizUnit(),f.m>0?"contract":"event");if(f.x)G.research.rp+=sagaRp(f);}
-  else{if(f.m>0)bizInc(k,f.m*bizUnit(),true);else if(f.m)bizPay(k,-f.m*bizUnit());if(f.x)bizXp(k,f.x*4);if(f.q&&BZ[k].fx)BZ[k].fx(bizL(k),f.q,f);}
+  else{if(f.m>0)bizInc(k,f.m*bizUnit(),true,k==="aico"?"故事收入":undefined);else if(f.m)bizPay(k,-f.m*bizUnit(),k==="aico"?"故事支出":undefined);if(f.x)bizXp(k,f.x*4);if(f.q&&BZ[k].fx)BZ[k].fx(bizL(k),f.q,f);}
   if(f.rep)G.rep=clamp(G.rep+f.rep,0,100);if(f.bra)G.brand=clamp(G.brand+f.bra,0,100);if(f.soc)G.bdim.soc=clamp(G.bdim.soc+f.soc,0,100);if(f.mor)mor(f.mor);
   if(f.grow)staffOf(f.grow).forEach(function(s){s.skill=Math.min(99,s.skill+2);s.pot=Math.max(s.pot,s.skill);});
 }

@@ -100,7 +100,7 @@ function makeYearGoals(){
 function yearProgress(o){
   switch(o.k){case "yinc":return [lastIncome(),o.n];case "yscore":return [G.ybest||0,o.n];case "ymor":return [Math.round(avgMorale()),o.n];case "yclient":return [G.clients.filter(function(c){return c.trust>=60;}).length,o.n];case "yres":return [Object.keys(G.research.done).length-(G.yres0||0),o.n];case "ypat":return [ownPatents(),o.n];case "yorg":return [orgScore(),o.n];case "yover":return [Math.round(overseasShare()*100),o.n];}return [0,1];
 }
-function checkYearGoals(end){G.yearGoals.forEach(function(o){if(o.done||o.end&&!end)return;var p=yearProgress(o);if(p[0]>=p[1]){o.done=true;addMoney(o.cash,"event");G.rep=clamp(G.rep+3,0,100);HOOK.log("年度目標達成：「"+o.t+"」，獎金 "+fmtMoney(o.cash),"good");HOOK.sfx("fanfare");G.stats.ygoal=(G.stats.ygoal||0)+1;}});}
+function checkYearGoals(end){G.yearGoals.forEach(function(o){if(o.done||o.end&&!end)return;var p=yearProgress(o);if(p[0]>=p[1]){o.done=true;evSrc("年度目標獎金",function(){addMoney(o.cash,"event");});G.rep=clamp(G.rep+3,0,100);HOOK.log("年度目標達成：「"+o.t+"」，獎金 "+fmtMoney(o.cash),"good");HOOK.sfx("fanfare");G.stats.ygoal=(G.stats.ygoal||0)+1;}});}
 
 /* ================= 成就（共 110 個以上，部分隱藏） ================= */
 var ACH2=[

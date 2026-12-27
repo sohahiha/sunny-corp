@@ -52,20 +52,24 @@ var AISLOT={aihall:4,modellab:4,server:8,datacenter:36,aiinst:8};
   COV_NEED.labl=function(n){return 60+n*.8;};COV_NEED.infe=function(n){return 70+n;};
   COV_NEED.sal=function(n){return 60+n;};COV_NEED.sup=function(n){return 50+n*1.2;};COV_NEED.mkt=function(n){return 60+n;};   // 會員、座位、客戶滿意度會看這三種人夠不夠
   function F(cat,id,name,cost,w,o){var T=BD.ITEMS[id]={name:name,cost:cost,w:w,h:1,cat:cat,solid:[[0,0,w,1]],turns:1,pw:cost<300?3:cost<800?5:cost<1600?8:cost<3200?12:16,aico:1};for(var k in o||{})T[k]=o[k];FURN_KEYS.push(id);FURN_BIZ.push(id);}
-  F("tech","monw","監控牆",2600,3,{solid:[[0,.3,3,.5]],pt:.8});
   F("tech","demos","展示螢幕",1500,2,{pt:1});
   F("work","labeld","標註台",900,2);
   F("tech","chipb","晶片測試台",3400,2);
   function P(s,d){return s.split(" ").map(function(x){var a=x.split(/[:*]/);return {id:a[0],n:+a[1]||d};});}
   function R(k,o,min,good,need,plus){o.biz=["aico"];o.aico=1;ROOMS[k]=o;ROOM_KEYS.push(k);RNEED[k]={min:min,good:good,need:P(need,1),plus:P(plus,4)};}
-  R("aihall",{name:"小型機房",cost:7000,up:260,stage:0,tone:"#c3d2e6",ic:"bolt",desc:"可以放 4 櫃 GPU，效果越高放越多"},[8,2,4],30,"gpu","gpu*3 srv*3 ac*2 monw*1 ups*1");
+  R("aihall",{name:"小型機房",cost:7000,up:260,stage:0,tone:"#c3d2e6",ic:"bolt",desc:"可以放 4 櫃 GPU，效果越高放越多"},[8,2,4],30,"srv","srv*6 ac*2 screens*1 ups*1");
   R("labelr",{name:"資料標註室",office:true,roles:["labl","data"],bonus:.2,cost:9000,up:300,stage:0,tone:"#d5e6dc",ic:"file",desc:"自行標註的時間減半、品質 +4，可以接標註案"},[12,3,4],48,"desk:2 labeld","labeld*3 cabinet shelf whiteb*1 cooler*1 d_plant");
-  R("evalab",{name:"評測實驗室",cost:12000,up:380,stage:0,tone:"#d3ddf0",ic:"target",desc:"新版本出問題的機會減半，可以接評測案"},[12,3,4],48,"monw labeld","monw*2 labeld*2 whiteb*2 srv*2 cooler*1 d_plant");
+  R("evalab",{name:"評測實驗室",cost:12000,up:380,stage:0,tone:"#d3ddf0",ic:"target",desc:"新版本出問題的機會減半，可以接評測案"},[12,3,4],48,"screens labeld","screens*2 labeld*2 whiteb*2 srv*2 cooler*1 d_plant");
   R("demor",{name:"客戶會議室",cost:9000,up:300,stage:0,tone:"#cfe4ee",ic:"people",desc:"試用的客戶比較願意付月費，也比較多人想當會員"},[12,3,4],54,"demos meet","demos*2 meet*1 sofa*2 coffee*1 d_plant d_poster");
-  R("dutyr",{name:"值班室",cost:8000,up:260,stage:1,tone:"#c9d3e4",ic:"moon",desc:"機器壞得少，修得快，尖峰比較不會塞車"},[9,3,3],36,"monw sofa","monw*1 sofa*2 cooler*1 bed*1 coffee*1");
+  R("dutyr",{name:"值班室",cost:8000,up:260,stage:1,tone:"#c9d3e4",ic:"moon",desc:"機器壞得少，修得快，尖峰比較不會塞車"},[9,3,3],36,"screens sofa","screens*1 sofa*2 cooler*1 bed*1 coffee*1");
   R("chiplab",{name:"晶片合作實驗室",cost:180000,up:5200,stage:4,tone:"#c7cfe8",ic:"chip",desc:"所有機櫃的算力 +12%，電費 −10%"},[24,4,6],72,"chipb:2 bench","chipb*3 srv*3 whiteb*2 ac*2 screens*1");
-  R("aiinst",{name:"AI 研究院",cost:320000,up:9000,stage:5,tone:"#c4d6ee",ic:"flask",desc:"之後訓練的模型能力 +3，研究點數 +，可以多放 8 櫃"},[48,6,6],110,"gpu:3 bench:2 screens","gpu*4 bench*2 screens*2 whiteb*3 shelf*3 monw*2");
+  R("aiinst",{name:"AI 研究院",cost:320000,up:9000,stage:5,tone:"#c4d6ee",ic:"flask",desc:"之後訓練的模型能力 +3，研究點數 +，可以多放 8 櫃"},[48,6,6],110,"srv:3 bench:2 screens","srv*4 bench*2 screens*4 whiteb*3 shelf*3");
   LAY_OFFICE.push("labelr");LAY_OF.labelr=LAY_OF.lab;
+  /* 小型機房也算機房：隔壁的搭配和大的機房一樣 */
+  ["rack","gpu","power"].forEach(function(id){LAYS[id].b.push("aihall");LAYS[id].a.forEach(function(a){[a+"|aihall","aihall|"+a].forEach(function(p){(LAY_PAIR[p]=LAY_PAIR[p]||[]).push(id);});});});
+  /* AI 公司的「機櫃」只有「算力」頁買的那一種。家具裡的是放機櫃的「機架」；監控牆也只有一種，價錢用便宜的 */
+  function alt(id,k,v){var o=BD.ITEMS[id][k];Object.defineProperty(BD.ITEMS[id],k,{enumerable:true,configurable:true,get:function(){return typeof aiCo==="function"&&aiCo()?v:o;}});}
+  alt("srv","name","機架");alt("screens","cost",2600);
 })();
 /* AI 公司的建造清單只列用得到的，招募也是 */
 var AIROOMS=["open","aihall","modellab","labelr","evalab","demor","dutyr","dev","studio","sales","support","mkt","meeting","pantry","lounge","lab","server","hr","pmroom","opsroom","datalab","seccenter","legal","finroom","canteen","gym","library","classroom","clinic","nursery","garden","solar","press","innolab","museum","datacenter","board","gops","boss","media","content","uxlab","showroom","chiplab","aiinst"];

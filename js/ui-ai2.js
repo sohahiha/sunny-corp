@@ -54,7 +54,9 @@ function aiCliCard(L,r,U,n){
       (L.wait.length?bzHead("試用中")+L.wait.map(function(w){return item(esc(w.c)+"・"+esc(w.n),"API key "+aiKeyOf(w)+"・還要 "+Math.max(1,w.d-G.day)+" 天試用完<br>願意留下來付月費的機會 "+pct(w.p===undefined?1:w.p),"每月約 "+fmtMoney(w.v));}).join(""):""));
 }
 function aiBillRow(x){
-  var l=[];if(x.f)l.push("固定月費 "+fmtMoney(x.f));if(x.p0)l.push("套餐固定費 "+fmtMoney(x.p0));if(x.u)l.push(fmtNum(x.q)+" 千次 × $"+x.p+" ＝ "+fmtMoney(x.u));if(x.fr)l.push("免費額度 −"+fmtMoney(x.fr));if(x.s)l.push("保底 "+fmtMoney(x.s));if(x.o)l.push("超過保底的用量 "+fmtMoney(x.o));if(x.k)l.push('<span class="bad-t">滿意度低於 60，少收 '+fmtMoney(x.k)+'</span>');
+  /* 用量直接從金額算回來，乘起來一定對得上；月中換過收費方式，前面固定月費的用量另外寫 */
+  var l=[],q=function(v,p){return p>0?Math.round(v/p*10)/10:0;},n=function(v){return v<100?v:fmtNum(Math.round(v));},qu=q(x.u,x.p),qo=q(x.o,x.p*.75);
+  if(x.f)l.push("固定月費 "+(x.nf?x.nf+" 天 ":"")+fmtMoney(x.f));if(x.p0)l.push("套餐固定費 "+fmtMoney(x.p0));if(x.u)l.push("照用量 "+n(qu)+" 千次 × $"+x.p+" ＝ "+fmtMoney(x.u));if(x.fr)l.push("免費額度 −"+fmtMoney(x.fr));if(x.s)l.push("保底 "+(x.ns?x.ns+" 天 ":"")+fmtMoney(x.s));if(x.o)l.push("超過保底 "+n(qo)+" 千次 × $"+x.p+" × 75% ＝ "+fmtMoney(x.o));if(x.q&&(x.f||x.s))l.push("這個月一共用了 "+n(x.q)+" 千次"+(x.f?"，固定月費的日子不另外算錢":""));if(x.k)l.push('<span class="bad-t">滿意度低於 60，少收 '+fmtMoney(x.k)+'</span>');
   return item(esc(x.c)+"・"+esc(x.n),l.join("・")||"剛上線",fmtMoney(x.a));
 }
 function aiBillCard(L){
@@ -75,7 +77,7 @@ var _a3Money=PANELS.money;PANELS.money=function(){var h=_a3Money();return aiOn()
 TABX.aico.lab.fn=function(old){
   var v=views("lab",[["tree","研發項目"],["pat","專利"]]);if(UI.view.lab==="pat"){var o=old();return v+o.slice(o.indexOf("</div>")+6);}
   var has=roomsOf("lab").length,cur=G.research.cur,L=bizL("aico"),b=AIBR[UI.aibr]?UI.aibr:"data";
-  var h=card("模型研究室",'<div class="statline">'+stat2("研究點數",fmtNum(Math.floor(G.research.rp)))+stat2("每天約",(labRP()+aiUnits(L)*L.split[2]/1000*(L.spec==="open"?1.6:1)).toFixed(1))+stat2("已完成",aiResN()+"/"+AIRES_KEYS.length)+'</div>'+(!has?sub("還沒有研究室。公司升級為小型公司後，就能在空房間蓋一間。把算力分一點給「做研究」也會有研究點數。"):cur?sub("正在研究「"+(AIRES[cur]?AIRES[cur].n:RESEARCH[cur].name)+"」")+bar(G.research.rp,RESEARCH[cur].cost,"var(--bar-info)"):'<p class="advice warn">選一個項目開始研究。</p>'));
+  var h=card("研究室",'<div class="statline">'+stat2("研究點數",fmtNum(Math.floor(G.research.rp)))+stat2("每天約",(labRP()+aiUnits(L)*L.split[2]/1000*(L.spec==="open"?1.6:1)).toFixed(1))+stat2("已完成",aiResN()+"/"+AIRES_KEYS.length)+'</div>'+(!has?sub("還沒有研究室。公司升級為小型公司後，就能在空房間蓋一間。"+(roomsOf("modellab").length?"模型訓練室是練模型用的，不能做研究。":"")+"把算力分一點給「做研究」也會有研究點數。"):cur?sub("正在研究「"+(AIRES[cur]?AIRES[cur].n:RESEARCH[cur].name)+"」")+bar(G.research.rp,RESEARCH[cur].cost,"var(--bar-info)"):'<p class="advice warn">選一個項目開始研究。</p>'));
   return v+h+card("研發項目",'<div class="chip-row">'+Object.keys(AIBR).map(function(k){var l=AIRES_KEYS.filter(function(x){return AIRES[x].b===k;});return '<button class="'+(b===k?"on":"")+'" data-act="aiBr" data-v="'+k+'">'+AIBR[k]+" "+l.filter(done).length+"/"+l.length+'</button>';}).join("")+'</div>'+
     AIRES_KEYS.filter(function(k){return AIRES[k].b===b;}).sort(function(x,y){return (done(x)?1:0)-(done(y)?1:0)||RESEARCH[x].cost-RESEARCH[y].cost;}).map(function(k){var A=AIRES[k],d=done(k),e=canResearch(k),n=A.need.filter(function(x){return !done(x);});
       return item((d?"✓ ":"")+A.n+(RESEARCH[k].spec?'<span class="tag k-p">專精</span>':""),A.d+(n.length&&!d?'<br><span class="warn-t">先研究：'+n.map(function(x){return AIRES[x].n;}).join("、")+'</span>':""),fmtNum(RESEARCH[k].cost)+" 點<br>"+(d?"":cur===k?"<small>研究中</small>":btn("研究","research",k,"sm",!!e,e)),"",d?"done":"");}).join("")+sub("專精整局最多選 "+SPEC_MAX+" 項，已選 "+specCount()+" 項。"));

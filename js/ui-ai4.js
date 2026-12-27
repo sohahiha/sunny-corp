@@ -66,7 +66,13 @@ function aiPowCard(L){
     (L.train?sub("正在訓練，沒有人用的算力會先拿去練模型，所以使用率會比較高。"):"")+sub("誰在用：企業客戶 "+Math.round(cli)+"・會員 "+Math.round(mb*10)/10+(et?"・企業合約 "+et:"")+(ot>=1?"・座位和平台 "+Math.round(ot):""))+
     ["服務客戶","訓練模型","做研究"].map(function(t,i){return bzStep(t,["會員和客戶都用這一份","越多越快練好","每 10 單位每天 +1 研究點"][i]+"・"+Math.round(U*L.split[i]/100)+" 單位","aiSplit",i+":-10",i+":10",L.split[i]+"%",L.split[i]<=0,L.split[i]>=100);}).join("")+
     bzHead("買機櫃（"+n+"/"+cap+" 櫃）")+AIGPU.map(function(K,i){var c=aiGpuC(i),e=L.lv<K.lv?"AI 事業 "+K.lv+" 級":n>=cap?"放不下了":G.money<c?"資金不足":"";return item(K.n+"・有 "+(L[K.k]||0)+" 櫃",K.u+" 單位・每月電費 "+fmtMoney(RACK.fee*(K.f||1))+"・約 "+Math.ceil(c/(K.u*CLOUD_FEE-RACK.fee*(K.f||1)))+" 個月比租的便宜"+(e?'<br><span class="warn-t">'+e+"</span>":"")+(L[K.k]?"<br>"+btn("賣掉 1 櫃","aiSellQ",i,"ghost sm"):""),btn(fmtMoney(c),"aiRack","1:"+i,"sm",!!e,e)+(cap-n>=10?"<br>"+btn("買 10 櫃","aiRack","10:"+i,"ghost sm",!!e||G.money<c*10):""));}).join("")+
-    bzStep("雲端算力","每單位每月 $"+CLOUD_FEE+"，最短租 28 天・一次 "+st+" 單位","aiCloud",-1,1,L.cloud,!L.cloud,false)+sub("蓋小型機房、模型實驗室、機房和資料中心，可以放更多機櫃。"));
+    bzStep("雲端算力","每單位每月 $"+CLOUD_FEE+"，最短租 28 天・一次 "+st+" 單位","aiCloud",-1,1,L.cloud,!L.cloud,false)+sub("蓋小型機房、模型訓練室、機房和資料中心，可以放更多機櫃。"))+aiPlaceCard(L,n,cap);
+}
+/* 買的機櫃裝在哪一間 */
+function aiPlaceCard(L,n,cap){
+  return card("機櫃放在哪裡",(n>cap?'<p class="advice bad">有 '+(n-cap)+" 櫃沒有地方放，先停著，不算算力，也不收電費。多蓋一間機房就會再動。</p>":"")+
+    aiRackAt(L).filter(function(x){return x.cap>0;}).map(function(x){return item(x.k?ROOMS[G.rooms[x.k].type].name+(G.floors>1?"（"+floorOf(x.k)+" 樓）":""):"辦公區角落",x.k?"效果 "+pct0(roomPow(x.k))+"，效果越高放越多":"沒有機房也放得下",x.c+" / "+x.cap+" 櫃");}).join("")+
+    sub("機房裡的機架就是放這些機櫃的地方。多擺機架、空調，或把房間擴大，效果會變高。"));
 }
 ACT.aiSellQ=function(i){var K=AIGPU[+i];confirmBox("賣掉一櫃"+K.n+"機櫃？","拿回 "+fmtMoney(aiGpuC(+i)*.3)+"，空出來的位置可以放更快的。",function(){var e=aiSell(+i);memoClear();if(e)toast(e);UI.render();});};
 function aiPowMore(L){
@@ -97,7 +103,7 @@ function aiMoneyPage(L){
     card("免費版廣告",aiSw(L.ads,"aiFlag","ads",["在免費版放廣告","每月約 "+fmtMoney(L.mb.free*.35)+"。付費會員變少兩成，名聲慢慢下降",""]));
   /* 副業 */
   h+=card("標註和評測的案子",Object.keys(AISIDE).map(function(k){var S=AISIDE[k],b=aiSideBlock(L,k),on=L.sd&&L.sd.k===k;return item(S.n,S.w+"・"+S.d+" 天"+(b&&!on?'<br><span class="warn-t">'+b+"</span>":""),on?"還要 "+Math.max(1,L.sd.d-G.day)+" 天<br>"+fmtMoney(L.sd.v):btn("接 "+fmtMoney(aiSideV(k)),"aiSide",k,"sm",!!b,b));}).join("")+sub("要有資料標註室或評測實驗室。做的時候，AI 工程師會忙一點。"));
-  if(P)h+=card("公司估值怎麼算",item("現金 − 貸款","",fmtMoney(P.cash))+item("固定收入一年份 × "+P.x.toFixed(1),"成長越快，倍數越高",fmtMoney(P.rec))+item("一次性收入一年份 × 1.8","案子、標註這些",fmtMoney(P.one))+item("品牌和名聲","公司越大越值錢",fmtMoney(P.br))+sub("還會加上專利、子公司這些資產。現在的公司估值是 "+fmtMoney(valuation())+"。"));
+  if(P)h+=card("公司估值怎麼算",item("現金 − 貸款","",fmtMoney(P.cash))+item("固定收入一年份 × "+P.x.toFixed(1),"再乘上留得住的比例 "+pct(P.h)+"。成長越快倍數越高，要滿六個月才算完整；客戶越滿意，留得住的越多",fmtMoney(P.rec))+item("一次性收入一年份 × "+AIVAL.one,"案子、標註這些",fmtMoney(P.one))+item("品牌和名聲","公司越大越值錢",fmtMoney(P.br))+sub("還會加上專利、子公司這些資產。現在的公司估值是 "+fmtMoney(valuation())+"。"));
   return h+aiBillPage(L);
 }
 act("aiSeatP",aiSeatPr);act("aiLic",aiLicGo,"簽好了，合約一年","deal");act("aiCut",aiCutSet);act("aiSide",aiSide,"開始做了","good");
@@ -137,3 +143,38 @@ var _a6Load=UI.afterLoad;UI.afterLoad=function(){UI.atHide=0;UI.atHtml="";_a6Loa
 var _a6Toast=startToast;startToast=function(){return atT()?"歡迎來到「"+G.name+"」！照著左下角的接手教學，一步一步來":_a6Toast();};
 TIPS.unshift(["ai_slow","算力不夠，客戶會離開","客戶覺得回應太慢。到「模型與服務」的「算力」買機櫃、租雲端，或把「服務客戶」調高。連續兩個月沒有改善，他們就不續約了。",function(){return aiOnly()&&bizL("aico").live.some(aiStarve);}],["ai_roll","新模型可以換給現在的客戶","到「模型與服務」的「部署」，先給一成的客戶試用，沒問題再全部換過去。",function(){return aiOnly()&&bizL("aico").models.length>=2&&!bizL("aico").roll&&bizL("aico").live.length>=3;}],
   ["ai_seat","可以賣企業座位了","到「模型與服務」的「收入」，設定每個座位的月費。業務人員越多，來買的公司越多。",function(){return aiOnly()&&bizL("aico").lv>=2;}]);
+
+/* ================= 月結和客戶數 ================= */
+/* 事業收入、事業支出下面列出每一種收入（只有 AI 一條事業線時，帳才剛好對得起來） */
+var _a7Sub=finSub;finSub=function(k,f,why,last){
+  if(k!=="biz"&&k!=="bizx"||!aiCo()||bizKeys().length>1)return _a7Sub(k,f,why,last);
+  var L=bizL("aico"),a=(last?L.acl:L.ac)||{};return Object.keys(a).filter(function(x){return Math.round(a[x])&&(a[x]>0)===(k==="biz");}).map(function(x){return [x,a[x]];});
+};
+/* 月結時記下付費客戶和會員有幾位；改版前的月結沒有記，就不寫 */
+var _a7Month=endMonth;endMonth=function(){_a7Month();if(aiCo()&&G.lastReport){var L=bizL("aico");G.lastReport.cli=L.live.length;G.lastReport.mb=Math.round(L.mb.paid+L.mb.pro);}};
+var _a7Who=repWho;repWho=function(R){return !aiCo()?_a7Who(R):R.cli===undefined?"會員和客戶請看「收入」":"付費客戶 "+R.cli+" 位・付費會員 "+fmtNum(R.mb)+" 人"+(R.users>0?"・"+_a7Who(R):"");};
+/* 專案裡的「客戶」是發過案子的公司，跟每個月付費的客戶不一樣 */
+var _a7Client=clientPanel;clientPanel=function(){
+  var h=_a7Client();if(!aiOn())return h;var n=bizL("aico").live.length;
+  return card("每個月付費的客戶 "+n+" 位",sub("用量、月費和滿意度，在「模型與服務」的「客戶」。下面是發過案子的公司，不一定每個月付費。")+'<div class="btnrow">'+btn("看付費客戶","sv","prod:fee","sm")+'</div>')+h.replace(stat2("客戶",G.clients.length),stat2("合作過的公司",G.clients.length));
+};
+
+/* ================= 建造和家具：只列 AI 公司用得到的 ================= */
+/* 用得到的家具：現在蓋得了的房間，或已經有的房間，需要的東西 */
+function aiFurnSet(){
+  var o={desk:1};ROOM_KEYS.filter(function(t){return RNEED[t]&&(roomBiz(t)||PLOT_KEYS.some(function(k){return G.rooms[k]&&G.rooms[k].type===t;}));}).forEach(function(t){RNEED[t].need.concat(RNEED[t].plus).forEach(function(x){o[x.id]=1;});});return o;
+}
+/* 休息、餐飲、植物、裝飾照舊；其他分類和別的行業的家具，房間用得到才列。聖誕的東西 11、12 月才列，手上有免費的隨時都在 */
+function aiFurnOk(id,S){
+  var T=BD.ITEMS[id];if(S[id])return true;if(T.cat==="xmas"||id==="d_xmas")return G.month>=11||!!(G.xm&&G.xm.free&&G.xm.free[id]>0)||!!(T.deco&&G.store[T.deco]>0);
+  return FURN_BIZ.indexOf(id)<0&&["work","tech","care","show"].indexOf(T.cat)<0;
+}
+var _a8List=BM.list;BM.list=function(){var l=_a8List();if(!aiCo()||BM.cat==="room")return l;var S=aiFurnSet();return l.filter(function(id){return aiFurnOk(id,S);});};
+var _a8Cats=furnCats;furnCats=function(){var c=_a8Cats();if(!aiCo())return c;var S=aiFurnSet();return c.filter(function(q){return FURN_KEYS.some(function(id){return BD.ITEMS[id].cat===q[0]&&furnOk(id)&&aiFurnOk(id,S);});});};
+var _a8Spec=furnSpec;furnSpec=function(id){return _a8Spec(id)+(id==="srv"&&aiCo()?"・放機櫃用，機櫃在「算力」買":"");};
+/* 點機房時，寫出放了幾櫃 */
+function aiRackIn(k){return aiCo()&&G.rooms[k]&&AISLOT[G.rooms[k].type]?aiRackAt(bizL("aico")).filter(function(x){return x.k===k;})[0]:null;}
+var _a8Pow=powCard;powCard=function(k){
+  var h=_a8Pow(k),x=h&&aiRackIn(k);if(!x)return h;
+  return '<div class="card insp"><h2>這間的機櫃</h2><div class="statline">'+stat2("放了",x.c+" 櫃")+stat2("最多",x.cap+" 櫃")+'</div>'+sub("機架是空的架子，機櫃在「算力」買，買了會自動裝進來。")+'<div class="btnrow">'+btn("去買機櫃","sv","prod:pow","sm")+'</div></div>'+h;
+};

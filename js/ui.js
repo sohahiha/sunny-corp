@@ -424,8 +424,8 @@ ACT.research=function(k){G.research.cur=k;toast("開始研究「"+RESEARCH[k].na
 PANELS.money=function(){
   var h=card("每月收支",G.hist.length>1?finChart(G.hist.slice(-12)):'<p class="sub">過一兩個月就會有圖表。</p>');
   var f=G.fin.last,keys=Object.keys(f);
-  if(G.lastReport)h+=card("上個月帳目（"+G.lastReport.m+" 月）",finTable(f));
-  h+=card("這個月到目前",finTable(G.fin.cur)+'<p class="sub">月底還要付：薪水 '+fmtMoney(monthlyWages())+"、房租 "+fmtMoney(rentNow())+"、維護 "+fmtMoney(upkeepMonthly())+(perksMonthly()?"、福利 "+fmtMoney(perksMonthly()):"")+(G.loan?"、利息約 "+fmtMoney(G.loan*loanRate()):"")+'</p>');
+  if(G.lastReport)h+=card("上個月帳目（"+G.lastReport.m+" 月）",finTable(f,G.lastReport.why,1));
+  h+=card("這個月到目前",finTable(G.fin.cur,G.fin.why)+'<p class="sub">月底還要付：薪水 '+fmtMoney(monthlyWages())+"、房租 "+fmtMoney(rentNow())+"、維護 "+fmtMoney(upkeepMonthly())+(perksMonthly()?"、福利 "+fmtMoney(perksMonthly()):"")+(G.loan?"、利息約 "+fmtMoney(G.loan*loanRate()):"")+'</p>');
   h+=capexCard();
   h+=card("銀行貸款",'<p class="sub">目前借款 '+fmtMoney(G.loan)+" / 額度 "+fmtMoney(G.loanMax)+"・信用評等 "+creditOf()+"・月利率 "+(loanRate()*100).toFixed(2)+"%</p>"+
     '<div class="btnrow">'+[10000,50000,200000,1000000,5000000].filter(function(v){return v>=G.loanMax/60;}).filter(function(v){return v<=G.loanMax;}).map(function(v){return btn("借 "+fmtMoney(v),"loan",v,"ghost sm",G.loan+v>G.loanMax);}).join("")+
@@ -441,11 +441,21 @@ function capexCard(){
   return card("擴建花費（累計）",'<table class="settle">'+ks.map(function(k){return '<tr><td>'+FIN_NAMES[k]+'</td><td>'+fmtMoney(c[k])+'</td></tr>';}).join("")+'<tr class="total"><td>總共</td><td>'+fmtMoney(sum(ks,function(k){return c[k];}))+'</td></tr></table><p class="sub">'+
     [[own?own+" 塊地":"",G.floors>1?G.floors+" 層樓":"",n?n+" 種重要房間落成":""].filter(Boolean).join("、"),"這些錢變成了公司的空間，不算在要繳稅的獲利裡"].filter(Boolean).join("。")+'。</p>');
 }
-function finTable(f){
+/* 投資款、股利、併購不算在營運裡，另外列在最下面 */
+var FIN_OUT=["invest","div","ma"];
+function finOp(f){var r={i:0,e:0};Object.keys(f).forEach(function(k){if(FIN_OUT.indexOf(k)>=0)return;if(f[k]>0)r.i+=f[k];else r.e-=f[k];});return r;}
+/* 一個帳目下面的細項：[[名字, 金額]]。why 是 core.js 的 finWhy 記的；ui-ai4.js 會再加上 AI 事業的 */
+function finSub(k,f,why,last){return Object.keys(why||{}).filter(function(x){return x.indexOf(k+"|")===0&&Math.round(why[x]);}).map(function(x){return [x.slice(k.length+1),why[x]];});}
+function finTable(f,why,last){
   var keys=Object.keys(f).filter(function(k){return Math.round(f[k]);}).sort(function(a,b){return f[b]-f[a];});
   if(!keys.length)return '<p class="sub">還沒有收支。</p>';
-  var tot=sum(keys,function(k){return k==="invest"||k==="div"||k==="ma"?0:f[k];});
-  return '<table class="settle">'+keys.map(function(k){return '<tr><td>'+(FIN_NAMES[k]||"其他")+'</td><td class="'+(f[k]<0?"neg":"pos")+'">'+(f[k]>0?"+":"")+fmtMoney(f[k])+'</td></tr>';}).join("")+'<tr class="total"><td>營運淨額</td><td>'+money(tot)+'</td></tr></table>';
+  var O=finOp(f),tot=O.i-O.e,out=keys.filter(function(k){return FIN_OUT.indexOf(k)>=0;});keys=keys.filter(function(k){return FIN_OUT.indexOf(k)<0;});
+  function row(n,v,c){return '<tr'+(c?' class="fin-sub"':"")+'><td>'+n+'</td><td class="'+(v<0?"neg":"pos")+'">'+(v>0?"+":"")+fmtMoney(v)+'</td></tr>';}
+  function rows(k){
+    var l=finSub(k,f,why,last).sort(function(a,b){return Math.abs(b[1])-Math.abs(a[1]);}),d=f[k]-sum(l,function(x){return x[1];});
+    if(l.length&&Math.abs(d)>=1)l.push(["沒有記到名稱的",d]);return row(FIN_NAMES[k]||"其他",f[k])+l.map(function(x){return row(esc(x[0]),x[1],1);}).join("");
+  }
+  return '<table class="settle">'+keys.map(rows).join("")+'<tr class="total"><td>營運淨額</td><td>'+money(tot)+'</td></tr>'+(out.length?out.map(function(k){return row((FIN_NAMES[k]||"其他")+"（不算在營運裡）",f[k]);}).join("")+'<tr class="total"><td>手上的錢增減</td><td>'+money(tot+sum(out,function(k){return f[k];}))+'</td></tr>':"")+'</table>';
 }
 function finChart(hist){
   var W=300,H=120,pl=34,pr=6,pt=8,pb=18;
@@ -500,7 +510,7 @@ UI.showEvent=function(ev){
 };
 ACT.evChoice=function(v){
   var ev=UI.curEvent;if(!ev)return;
-  var msg=ev.choices[+v].fn();UI.curEvent=null;
+  var msg=evSrc(ev.title,function(){return ev.choices[+v].fn();});UI.curEvent=null;
   closeOverlay("eventOverlay");if(msg){toast(msg);HOOK.log(ev.title+"："+msg,"");}
   UI.render();
 };
@@ -519,12 +529,14 @@ UI.showLaunch=function(q){
   openOverlay("reportOverlay");sfx(p.score>=6?"launch":"sad");
   return true;
 };
+/* 月結寫的客戶數，AI 公司在 ui-ai4.js 換成付費客戶 */
+function repWho(R){return "使用者 "+fmtNum(R.users);}
 UI.showMonth=function(){
   var R=G.lastReport;if(!R)return false;
-  var net=R.inc-R.exp;
+  var O=finOp(R.fin),net=O.i-O.e;
   $("reportBody").innerHTML='<div class="kicker">月結報告</div><h1 id="reportTitle">第 '+R.y+" 年 "+R.m+' 月</h1>'+
-    '<div class="statline">'+stat2("收入",fmtMoney(R.inc))+stat2("支出",fmtMoney(R.exp))+stat2("淨額",money(net))+'</div>'+finTable(R.fin)+
-    '<p class="sub">員工 '+R.staff+" 人・使用者 "+fmtNum(R.users)+"・估值 "+fmtMoney(R.val)+"・帳上 "+fmtMoney(R.money)+'</p>'+
+    '<div class="statline">'+stat2("收入",fmtMoney(O.i))+stat2("支出",fmtMoney(O.e))+stat2("淨額",money(net))+'</div>'+finTable(R.fin,R.why,1)+
+    '<p class="sub">員工 '+R.staff+" 人・"+repWho(R)+"・估值 "+fmtMoney(R.val)+"・帳上 "+fmtMoney(R.money)+'</p>'+
     (R.warn?'<div class="alert-item">'+esc(R.warn)+'</div>':"")+(G.month===1?'<p class="sub">新的一年開始了，市場期待更高、對手也變強了。</p>':"")+
     '<button class="big-btn" data-act="repOk">繼續</button>';
   openOverlay("reportOverlay");sfx(net>=0?"cash":"sad");

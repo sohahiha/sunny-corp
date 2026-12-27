@@ -536,7 +536,7 @@ function revTasks(f){
 function comeOk(){var w=W();return (w.lose>=3||G.money<monthlyWages()*.6&&w.lose>=1)&&!(w.come&&w.come.d>G.day-168);}
 function comeGo(k){
   if(!comeOk())return "現在還用不到";var w=G.war;w.come={k:k,d:G.day,until:G.day+84};w.lose=0;
-  if(k==="prod")G.research.rp+=60;if(k==="friend"){w.ally.forEach(function(a){a.tr=clamp(a.tr+12,0,100);});var v=Math.round(monthlyWages()*1.2/100)*100;addMoney(v,"event");}
+  if(k==="prod")G.research.rp+=60;if(k==="friend"){w.ally.forEach(function(a){a.tr=clamp(a.tr+12,0,100);});var v=Math.round(monthlyWages()*1.2/100)*100;evSrc("朋友幫忙",function(){addMoney(v,"event");});}
   if(k==="team"){mor(8);G.staff.forEach(function(s){if(s.skill<s.pot)s.skill=Math.min(s.pot,s.skill+1);});}if(k==="job")G.leads+=160;
   chron("選擇「"+WCOME[k].name+"」，重新出發","stage");memoClear();return "";
 }

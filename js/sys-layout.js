@@ -170,7 +170,7 @@ function layDay(){
   if(o.brand)G.brand=clamp(G.brand+o.brand/28,0,100);
   if(G.lift.down>0&&--G.lift.down===0)HOOK.log("電梯修好了","good");
   if(Y.wish){
-    if(wishDone(Y.wish)){mor(5);addMoney(Y.wish.cash,"event");G.stats.wish=(G.stats.wish||0)+1;HOOK.log(Y.wish.who+" 的心願實現了，大家都很開心。士氣 +5，獎金 "+fmtMoney(Y.wish.cash),"good");HOOK.sfx("fanfare");Y.wish=null;Y.next=G.day+irand(25,45);}
+    if(wishDone(Y.wish)){mor(5);evSrc("員工心願獎金",function(){addMoney(Y.wish.cash,"event");});G.stats.wish=(G.stats.wish||0)+1;HOOK.log(Y.wish.who+" 的心願實現了，大家都很開心。士氣 +5，獎金 "+fmtMoney(Y.wish.cash),"good");HOOK.sfx("fanfare");Y.wish=null;Y.next=G.day+irand(25,45);}
     else if(--Y.wish.left<=0){Y.wish=null;Y.next=G.day+irand(20,40);}
   }else if(G.day>=Y.next&&Object.keys(G.rooms).length>=4){wishNew();if(!Y.wish)Y.next=G.day+15;}
   checkAchLay();

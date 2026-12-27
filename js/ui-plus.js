@@ -290,7 +290,7 @@ function useCard(k){
   if(r&&!l.length)return "";
   return '<div class="card insp">'+(r?"<h2>改成專屬部門</h2>":insHead("+","#f6efe2","空房間",R.n+" 格・"+(shut?"員工進不去":"選一個用途"))+'<div class="seg">'+roomGrps().map(function(x){return '<button class="'+(g===x[0]?"on":"")+'" data-act="rgrp" data-v="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>')+
     (r?"":wayOut(k))+(g==="work"&&!r&&!shut&&!noDesk()?sub("放進辦公桌就會變成開放辦公區，什麼職位都能坐。"):"")+(l.length?'<label class="chk"><input type="checkbox" data-act="autoF"'+(UI.autoF===false?"":" checked")+'><span>選用途時，順便買齊並擺好必要的家具</span></label>':"")+
-    l.map(function(t){var T=ROOMS[t],e=canBuildRoom(k,t),c=roomCost(t,1);return item(T.name,T.desc+"<br>"+useNeed(k,t)+(e&&e!=="資金不足"&&e!==shut?'<br><span class="bad-t">'+e+'</span>':"")+layHint(k,t),(c?fmtMoney(c):"免費")+"<br>"+btn("選用","buildRoom",k+":"+t,"sm",!!e),icBox(T.ic,T.tone));}).join("")+(small.length?sub("這間太小："+small.join("、")):"")+(lock.length?sub("之後可以選："+lock.join("、")):"")+'</div>';
+    l.map(function(t){var T=ROOMS[t],e=canBuildRoom(k,t),c=roomCost(t,1),nf=UI.autoF===false?0:needCost(k,t);return item(T.name,T.desc+"<br>"+useNeed(k,t)+(e&&e!=="資金不足"&&e!==shut?'<br><span class="bad-t">'+e+'</span>':"")+layHint(k,t),(c?fmtMoney(c):"免費")+(nf?"<br><small>連家具 "+fmtMoney(c+nf)+"</small>":"")+"<br>"+btn("選用","buildRoom",k+":"+t,"sm",!!e),icBox(T.ic,T.tone));}).join("")+(small.length?sub("這間太小："+small.join("、")):"")+(lock.length?sub("之後可以選："+lock.join("、")):"")+'</div>';
 }
 ACT.rgrp=function(v){UI.rg=v;UI.renderInspector();};ACT.swapFrom=function(k){UI.swap=k;ACT.sv("office:floor");};
 /* 地圖左上角的樓層按鈕 */

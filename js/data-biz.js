@@ -265,12 +265,11 @@ var FURN_BASE=FURN_KEYS.length,ROOM_BASE=ROOM_KEYS.length,FURN_BIZ=[];
   F("rest","speaker","音響",900,1,{pt:.3});
   F("rest","piano","鋼琴",3600,2,{pt:1.2});
   F("food","stove","爐台",2400,2);
-  F("tech","gpu","GPU 機櫃",3800,1);
   F("tech","esdesk","電競桌",1600,2);
   function R(k,o,min,good,need,plus){ROOMS[k]=o;ROOM_KEYS.push(k);function P(s,d){return s.split(" ").map(function(x){var a=x.split(/[:*]/);return {id:a[0],n:+a[1]||d};});}RNEED[k]={min:min,good:good,need:P(need,1),plus:P(plus,4)};}
   R("siteoffice",{name:"工務所",office:true,roles:["wrk"],bonus:.2,cost:11000,up:360,stage:0,biz:["build","inn"],tone:"#f6dcb8",ic:"hammer",desc:"工務人員產出 +20%"},[12,3,4],54,"desk:2 draft","draft*2 helmet*2 cabinet printer*2 whiteb*2 tool*1 shelf d_plant");
   R("agency",{name:"經紀部",office:true,roles:["agt"],bonus:.2,cost:10000,up:320,stage:0,biz:["talent","esport","film"],tone:"#f6cfdb",ic:"star",desc:"經紀人產出 +20%"},[12,3,4],48,"desk:2 cardw","cardw*2 standee*3 sofa*2 printer*2 armchair whiteb*1 d_poster d_trophy*2 d_plant");
-  R("modellab",{name:"模型實驗室",office:true,roles:["mle"],bonus:.2,cost:18000,up:600,stage:0,biz:["aico"],tone:"#cfdcf6",ic:"spark",desc:"AI 工程師產出 +20%，可以多放 8 台機櫃，訓練更快"},[15,3,4],60,"desk:2 gpu","gpu*4 screens*2 ac*2 srv*3 whiteb*2 cabinet shelf d_plant");
+  R("modellab",{name:"模型訓練室",office:true,roles:["mle"],bonus:.2,cost:18000,up:600,stage:0,biz:["aico"],tone:"#cfdcf6",ic:"spark",desc:"AI 工程師產出 +20%，練模型更快，可以多放 4 櫃"},[15,3,4],60,"desk:2 srv","srv*7 screens*2 ac*2 whiteb*2 cabinet shelf d_plant");
   R("rehearse",{name:"排練室",cost:14000,up:420,stage:1,biz:["talent"],tone:"#ead9f4",ic:"mega",desc:"藝人進修的效果 ×1.5"},[20,4,4],64,"mirror speaker","mirror*2 speaker*3 piano*1 light*3 sofa*2 cooler*1 d_neon*2 armchair d_plant");
   R("testkit",{name:"試吃廚房",cost:14000,up:420,stage:0,biz:["food"],tone:"#fce0c0",ic:"dish",desc:"餐點品質 +4，效果越高加越多，最多 +12"},[15,3,4],54,"stove kitchen","stove*3 kitchen*2 fridge*2 dine*2 coffee*1 cabinet cooler*1 d_plant");
   R("editroom",{name:"剪輯室",cost:13000,up:400,stage:0,biz:["film"],tone:"#e8d3ea",ic:"clap",desc:"作品品質 +3，效果越高加越多，最多 +9"},[12,3,4],48,"editd","editd*3 speaker*2 screens*1 sofa*2 standee*2 divider d_lamp d_poster");

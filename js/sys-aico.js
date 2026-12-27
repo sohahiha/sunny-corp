@@ -33,7 +33,7 @@ function aiMeter(L){
 function aiBillOf(c){
   if(!c.b)return {f:aiFee(c),p0:0,u:0,fr:0,s:0,o:0,k:0,q:0,a:aiFee(c)};
   var L=bizL("aico"),z=L?L.pp/100:1,fq=L?AIFREE[L.fq].q:0,b=c.b,p=aiUnitP(c),f=c.fee*z*b[0]/MONTH_DAYS,u=b[1]*p,s=.8*c.fee*z*b[2]/MONTH_DAYS,o=Math.max(0,b[3]-s/p-(b[2]?fq:0))*p*.75,
-    n=clamp(L?Math.min(MONTH_DAYS,G.dom-1||MONTH_DAYS,numOr(G.day-c.d,MONTH_DAYS)):MONTH_DAYS,1,MONTH_DAYS),x={f:Math.round(f),p0:Math.round(c.fee*z*AIPLAN[c.pl||0].fee*n/MONTH_DAYS),u:Math.round(u),fr:Math.round(Math.min(b[1],fq)*p),s:Math.round(s),o:Math.round(o),q:b[4]};
+    n=clamp(L?Math.min(MONTH_DAYS,G.dom-1||MONTH_DAYS,numOr(G.day-c.d,MONTH_DAYS)):MONTH_DAYS,1,MONTH_DAYS),x={f:Math.round(f),p0:Math.round(c.fee*z*AIPLAN[c.pl||0].fee*n/MONTH_DAYS),u:Math.round(u),fr:Math.round(Math.min(b[1],fq)*p),s:Math.round(s),o:Math.round(o),q:b[4],nf:b[0]&&b[0]<MONTH_DAYS?b[0]:0,ns:b[2]&&b[2]<MONTH_DAYS?b[2]:0};
   x.k=c.sat>=60?0:Math.round((x.f+x.p0+x.u-x.fr+x.s+x.o)*(1-c.sat/60));x.a=x.f+x.p0+x.u-x.fr+x.s+x.o-x.k;return x;
 }
 /* 月結：逐位客戶列出來，加總就是真的入帳的錢。存檔只留金額最高的 40 位，其他的合成一行 */
@@ -75,7 +75,7 @@ BZ.aico={
     aiMonthBill(L);if(L.live.length)L.okm++;
     var e=aiOwnFee(L)*(gevOn("energy")?1.5:1)*(roomLvSum("datacenter")?.8:1)*(aiR("green")?.85:1)*(aiR("energy")?.85:1)+L.cloud*CLOUD_FEE+(L.tmp?L.tmp[2]||0:0);L.tmp=null;if(e)bizPay("aico",e,"電費與雲端");
     if(L.api){var b=aiBest(L),m=b?b.cap-aiMarket()+10:0;if(m>0){L.dev=clamp((L.dev<0?1:L.dev)+(AICUT[L.cut].g-(L.dev<0?1:L.dev))*.2,0,1.3);bizInc("aico",aiApiV(L),false,"平台分潤");}else{L.api=0;HOOK.log((b?"「"+b.n+"」":"自家模型")+"被市場追過太多，沒有人要租了","bad");}}
-    if(L.law&&chance(L.law)){L.law=0;bizPay("aico",bizUnit()*12);G.rep=clamp(G.rep-3,0,100);HOOK.log("訓練資料的原作者提告，付了和解金","bad");}
+    if(L.law&&chance(L.law)){L.law=0;bizPay("aico",bizUnit()*12,"訓練資料和解金");G.rep=clamp(G.rep-3,0,100);HOOK.log("訓練資料的原作者提告，付了和解金","bad");}
   },
   quarter:function(L){
     if(realRamp()>0)L.live.forEach(function(c){if(c.sat>=60&&c.g<2)c.g=Math.min(2,c.g*rand(1.02,1.1));});
@@ -90,7 +90,7 @@ ASK.atest={safe:3,rush:1,title:"交付之前，要測試多久？",text:function
   ch:function(a){return ATEST.map(function(T){return {t:T.name,sub:"留下來付月費的機會 "+pct(aiStayP(bizL("aico"),a.ref,T))+"・每季出狀況 "+aiPct(aiErrOf(T,TPL[a.ref.t]||{},aiModel(a.ref.m)))+(T.d&&aiR("ci")?"・自動部署，只要 "+aiTestD(T.d)+" 天":""),fn:function(){var L=bizL("aico"),r=a.ref,t=TPL[r.t]||{};L.wait.push({c:r.c,n:r.n,v:aiFeeOf(r.v,r.m),u:r.u,m:r.m,t:r.t,e:aiErrOf(T,t,aiModel(r.m)),d:G.day+aiTestD(T.d),p:aiStayP(L,r,T)});return T.d?"開始測試，"+aiTestD(T.d)+" 天後上線":"直接上線了";}};});}};
 ASK.alic={title:"資料的授權到期了",text:function(a){var m=aiModel(a.ref.id);return "當初買來訓練「"+(m?m.n:"模型")+"」的資料，一年的授權用完了。對方的信寫得很客氣，帳單沒有。";},ch:function(a){var L=bizL("aico"),m=aiModel(a.ref.id);if(!m)return [{t:"好",fn:function(){return "";}}];return [{t:"再續一年",sub:"花 "+fmtMoney(a.ref.c),fn:function(){bizPay("aico",a.ref.c,"資料授權");return "簽好了";}},{t:"不續，把那些資料拿掉",sub:"這個模型的能力 −4",fn:function(){m.cap-=4;m.lic=0;return "它忘記了一些事，但看起來沒有很在意";}}];}};
 ASK.aerr={safe:0,rush:1,title:function(a){return "「"+a.ref.c+"」的 AI 出了狀況";},text:function(a){var m=aiModel(a.ref.m),n=m?"「"+m.n+"」":"租來的模型";return ({ai_menu:n+"把「螞蟻上樹」翻成「樹上有一百隻螞蟻」，客人笑到拍照上傳。",ai_bot:"客人問營業時間，"+n+"回答：「我也想下班。」",ai_med:n+"把一張正常的片子標成紅色，還好醫生有再看一次。"})[a.ref.t]||n+"很有自信地給了一個完全錯誤的答案。";},
-  ch:function(a){var L=bizL("aico"),v=Math.max(300,a.ref.v*3),c=L.live.filter(function(x){return x.c===a.ref.c&&x.n===a.ref.n;})[0];return [{t:"馬上修，公開說明",sub:"花 "+fmtMoney(v),fn:function(){bizPay("aico",v);if(c){c.e*=.5;c.sat=clamp(c.sat+4,0,100);}return "客戶說：「你們至少有承認。」";}},{t:"悄悄修掉",sub:"三成機率被發現",fn:function(){if(chance(.3)){G.rep=clamp(G.rep-3,0,100);if(c)c.sat-=25;return "被客戶發現了，很生氣";}return "沒有人注意到";}},{t:"免費一個月賠罪",sub:"滿意度 +12",fn:function(){bizPay("aico",a.ref.v);if(c)c.sat=clamp(c.sat+12,0,100);trustAdd(a.ref.c,4);return "客戶接受了";}}];}};
+  ch:function(a){var L=bizL("aico"),v=Math.max(300,a.ref.v*3),c=L.live.filter(function(x){return x.c===a.ref.c&&x.n===a.ref.n;})[0];return [{t:"馬上修，公開說明",sub:"花 "+fmtMoney(v),fn:function(){bizPay("aico",v,"修正 AI 出錯");if(c){c.e*=.5;c.sat=clamp(c.sat+4,0,100);}return "客戶說：「你們至少有承認。」";}},{t:"悄悄修掉",sub:"三成機率被發現",fn:function(){if(chance(.3)){G.rep=clamp(G.rep-3,0,100);if(c)c.sat-=25;return "被客戶發現了，很生氣";}return "沒有人注意到";}},{t:"免費一個月賠罪",sub:"滿意度 +12",fn:function(){bizPay("aico",a.ref.v,"AI 出錯賠給客戶");if(c)c.sat=clamp(c.sat+12,0,100);trustAdd(a.ref.c,4);return "客戶接受了";}}];}};
 
 /* ---------- 案款和月費：畫面、接案、交件都用同一條算式 ---------- */
 function aiCut(pay,m){return m?0:pay-Math.round(pay*.8/10)*10;}                                   // 用租來的模型，兩成案款要付給模型公司
@@ -108,7 +108,7 @@ function aiR(k){return aiCo()&&!!done(k);}
 /* i：0 入門、1 專業、2 旗艦（data-ai5.js 的 AIGPU） */
 function buyRack(n,i){
   var L=bizL("aico"),K=AIGPU[i||0];n=n||1;if(!K)return "";if(L.lv<K.lv)return "事業 "+K.lv+" 級才買得到"+K.n+"機櫃";
-  if(aiRackN(L)+n>rackCap())return "放不下了，蓋小型機房、模型實驗室或資料中心才能多放（最多 "+rackCap()+" 櫃）";
+  if(aiRackN(L)+n>rackCap())return "放不下了，蓋小型機房、模型訓練室或資料中心才能多放（最多 "+rackCap()+" 櫃）";
   if(G.money<aiGpuC(i||0)*n)return "資金不足";bizPay("aico",aiGpuC(i||0)*n,"買機櫃");L[K.k]+=n;return "";
 }
 function setCloud(d){var L=bizL("aico"),st=Math.round(10*Math.max(1,bizScale()));if(d>0){L.cloud+=st;L.cloudD=G.day+28;return "";}if(!L.cloud)return "";if(G.day<L.cloudD)return "雲端最短租 28 天，還有 "+(L.cloudD-G.day)+" 天";L.cloud=Math.max(0,L.cloud-st);return "";}
@@ -116,6 +116,6 @@ function setSplit(i,d){var L=bizL("aico"),s=L.split,v=clamp(s[i]+d,0,100),r=100-
 /* 訓練、換主力模型在 sys-ai3.js */
 function setApi(){var L=bizL("aico"),b=aiBest(L);if(L.api){L.api=0;return "";}if(L.lv<4)return "事業 4 級才能開放";if(!b||b.cap<aiMarket()-10)return "模型能力要接近市場水準";L.api=1;return "";}
 /* 內部助手：1 全面導入、2 先上課、3 志願者 */
-function aiHelp(k){var L=bizL("aico"),c=bizUnit()*3;if(L.auto)return "已經導入了";if(!L.models.length)return "要先有自家模型";if(k===2){if(G.money<c)return "資金不足";bizPay("aico",c);mor(-1);L.autoD=G.day+28;G.staff.forEach(function(s){s.skill=Math.min(99,s.skill+1);s.pot=Math.max(s.pot,s.skill);});}else{mor(k===1?-8:2);L.autoD=G.day;}L.auto=k;memoClear();return "";}
+function aiHelp(k){var L=bizL("aico"),c=bizUnit()*3;if(L.auto)return "已經導入了";if(!L.models.length)return "要先有自家模型";if(k===2){if(G.money<c)return "資金不足";bizPay("aico",c,"內部助手上課");mor(-1);L.autoD=G.day+28;G.staff.forEach(function(s){s.skill=Math.min(99,s.skill+1);s.pot=Math.max(s.pot,s.skill);});}else{mor(k===1?-8:2);L.autoD=G.day;}L.auto=k;memoClear();return "";}
 function aiBoost(){var L=G.biz&&G.biz.lines.aico;return !L||!L.auto||G.day<(L.autoD||0)?1:L.auto===3?1.03:1.06;}
 var _aRate=staffRate;staffRate=function(s){var r=_aRate(s);return G.biz&&G.biz.lines.aico?r*aiBoost():r;};

@@ -115,3 +115,5 @@
 /* 模型工坊：評測報告、模型列表的按鈕 */
 .lt.ai-rp tr>*:first-child{text-align:left} .lt.ai-rp tr>*:nth-child(n+2){text-align:right} .lt.ai-rp th{white-space:normal;word-break:break-all}
 .ai-mb{display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:center}
+/* 帳目的細項：縮排、字小一點 */
+:is(.px,.sheet) .settle tr.fin-sub td{padding:1px 2px 5px;font-size:13px;opacity:.85} :is(.px,.sheet) .settle tr.fin-sub td:first-child{padding-left:16px} :is(.px,.sheet) .settle tr.fin-sub td:last-child{font-size:13px;font-weight:500}

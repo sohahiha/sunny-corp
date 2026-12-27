@@ -123,7 +123,8 @@ var _a2Adv=advisors;advisors=function(){
   if(m&&m.cap<aiMarket()-8)add("模型長","「"+m.n+"」落後了","能力 "+m.cap.toFixed(1)+"，市場已經到 "+aiMarket().toFixed(1),"訓練新的，或先改用租來的模型","prod",2);
   if((G.stats.contracts||0)>=2&&!L.models.length&&!L.train)add("模型長","可以做自己的模型了","現在租模型，案款少兩成，月費也只有一半","到「工坊」用開源微調，幾天就好","prod",1);
   if(!L.fm&&n>=3&&L.live.some(function(c){return c.g>1.25;}))add("財務長","有客戶越用越多","固定月費不會跟著變多，算力卻一直增加","改成照用量，或保底加用量","prod",1);
-  if(aiRackN(L)>=rackCap()&&r<1.1)add("算力長","機櫃放滿了","已經有 "+aiRackN(L)+" 櫃","蓋小型機房、模型實驗室、機房或資料中心","office",1);
+  if(aiRackN(L)>rackCap())add("算力長","有 "+(aiRackN(L)-rackCap())+" 櫃沒有地方放","先停著，不算算力","蓋小型機房、模型訓練室、機房或資料中心","office",3);
+  else if(aiRackN(L)>=rackCap()&&r<1.1)add("算力長","機櫃放滿了","已經有 "+aiRackN(L)+" 櫃","蓋小型機房、模型訓練室、機房或資料中心","office",1);
   return l.sort(function(a,b){return b.lv-a.lv;});
 };
 

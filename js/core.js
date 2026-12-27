@@ -136,7 +136,11 @@ var INCOME_KEYS=["contract","product","overseas","license"];
 function incomeOf(f){return sum(INCOME_KEYS,function(k){return Math.max(0,f[k]||0);});}
 var CAPEX_KEYS=["land","floor","big","build"];      // 擴建類的支出：不算進課稅的獲利，另外累計在 G.stats.capex
 function capexAdd(v,cat){var c=G.stats.capex;if(!c||typeof c!=="object")c=G.stats.capex={};c[cat]=(c[cat]||0)+v;}
-function addMoney(v,cat){G.money+=v;G.fin.cur[cat]=(G.fin.cur[cat]||0)+v;if(CAPEX_KEYS.indexOf(cat)>=0)capexAdd(-v,cat);}
+/* 「其他」和「活動收入」這兩種帳，記下錢是從哪件事來的，月結才說得清楚。EVSRC 是現在正在處理的事件名稱 */
+var EVSRC="";
+function finWhy(v,cat,t){if(!v)return;var W=G.fin.why=G.fin.why||{},k=cat+"|"+(t||EVSRC||(v>0?"零星收入":"零星支出"));if(W[k]===undefined&&Object.keys(W).length>=40)k=cat+"|"+(v>0?"零星收入":"零星支出");W[k]=(W[k]||0)+v;}
+function evSrc(t,fn){var o=EVSRC;EVSRC=t;try{return fn();}finally{EVSRC=o;}}
+function addMoney(v,cat){if(cat==="event"||cat==="fest")finWhy(v,cat);G.money+=v;G.fin.cur[cat]=(G.fin.cur[cat]||0)+v;if(CAPEX_KEYS.indexOf(cat)>=0)capexAdd(-v,cat);}
 function upkeepMonthly(){return upkeepAt(G.stage);}   // 房間保養＋水電清潔（sys-space.js）
 function rentNow(){return rentAt(G.stage);}          // 照土地大小算（sys-space.js）
 function perksMonthly(){return Math.round(PERKS[G.policy.perks].cost*G.staff.length*(G.posi==="care"?1.15:1)*sty("fix",1));}
@@ -614,7 +618,7 @@ function endMonth(){
   else G.debtMonths=0;
   var rep={y:G.year,m:G.month,fin:JSON.parse(JSON.stringify(f)),inc:inc,exp:exp,income:income,money:G.money,staff:G.staff.length,
     users:sum(G.products,function(p){return p.status==="live"?p.users:0;}),val:valuation(),warn:warn};
-  G.fin.last=f;G.fin.cur={};
+  rep.why=G.fin.why||{};G.fin.why={};G.fin.last=f;G.fin.cur={};
   G.lastReport=rep;
   if(G.debtMonths>=debtMax()){G.over="bankrupt";G.queue.push({type:"over"});return;}
   // 季、年
@@ -697,7 +701,7 @@ function checkObjectives(quarterEnd){
     if(o.done)return;
     if(o.k==="morale"&&!quarterEnd)return;
     var p=objProgress(o);
-    if(p[0]>=p[1]){o.done=true;addMoney(o.cash,"event");G.rep=clamp(G.rep+1.5,0,100);HOOK.log("季度任務完成：「"+o.t+"」，獎金 "+fmtMoney(o.cash),"good");HOOK.sfx("good");}
+    if(p[0]>=p[1]){o.done=true;evSrc("季度任務獎金",function(){addMoney(o.cash,"event");});G.rep=clamp(G.rep+1.5,0,100);HOOK.log("季度任務完成：「"+o.t+"」，獎金 "+fmtMoney(o.cash),"good");HOOK.sfx("good");}
   });
   if(quarterEnd)makeObjectives();
 }

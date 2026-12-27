@@ -66,7 +66,7 @@ function closeLine(k){
   G.biz.todo=G.biz.todo.filter(function(a){return a.line!==k;});G.offers=G.offers.filter(function(o){return o.biz!==k;});if(G.biz.main===k)G.biz.main=bizKeys()[0]||null;
   memoClear();HOOK.log("收掉「"+BIZ[k].name+"」，累積的經驗保留一半","");return "";
 }
-function setMain(k){if(!bizL(k)||G.biz.main===k)return "";if(G.biz.mainY===G.year)return "一年只能換一次主業";if(G.money<lineFee())return "要付一次開辦費 "+fmtMoney(lineFee());bizPay(k,lineFee());G.biz.main=k;G.biz.mainY=G.year;return "";}
+function setMain(k){if(!bizL(k)||G.biz.main===k)return "";if(G.biz.mainY===G.year)return "一年只能換一次主業";if(G.money<lineFee())return "要付一次開辦費 "+fmtMoney(lineFee());bizPay(k,lineFee(),k==="aico"?"換主業開辦費":undefined);G.biz.main=k;G.biz.mainY=G.year;return "";}
 function setSpec(k,v){var L=bizL(k);if(!L||!BIZ[k].spec[v])return "";if(L.lv<5)return "5 級才能選專精";if(L.spec)return "已經選過專精了";L.spec=v;memoClear();chron(BIZ[k].name+"走向「"+BIZ[k].spec[v][0]+"」","stage");return "";}
 function setLead(k,id,sty){var L=bizL(k);if(!L)return "";if(sty&&LEAD_STY[sty])L.sty=sty;if(id!==undefined){var s=id?findStaff(+id):null;if(id&&!s)return "";if(s&&bizKeys().some(function(q){return q!==k&&bizL(q).lead===s.id;}))return s.name+" 已經在顧別條事業線";L.lead=s?s.id:null;}memoClear();return "";}
 function specOf(k){var L=bizL(k);return L?L.spec:null;}
@@ -137,7 +137,7 @@ function askDo(id,i){
 /* 小事件：效果寫在 BIZEV */
 function evFx(k,f){
   var u=bizUnit(),L=bizL(k),m=[];
-  if(f.m){if(f.m>0)bizInc(k,f.m*u,true);else bizPay(k,-f.m*u);m.push((f.m>0?"+":"−")+fmtMoney(Math.abs(f.m*u)));}
+  if(f.m){if(f.m>0)bizInc(k,f.m*u,true,k==="aico"?"事件收入":undefined);else bizPay(k,-f.m*u,k==="aico"?"事件支出":undefined);m.push((f.m>0?"+":"−")+fmtMoney(Math.abs(f.m*u)));}
   if(f.risk&&!chance(f.risk))return "幸好沒事";
   if(f.rep){G.rep=clamp(G.rep+f.rep,0,100);m.push("名聲 "+(f.rep>0?"+":"−")+Math.abs(f.rep));}
   if(f.bra){G.brand=clamp(G.brand+f.bra,0,100);m.push("知名度 +"+f.bra);}
@@ -173,7 +173,7 @@ function bizDay(wk){
   if(G.dow===6){B.pop={};B.popN=0;}
   B.todo.slice().forEach(function(a){if(a.until<=G.day)askDo(a.id,0);});
   mkStorm();bizEvent();
-  ks.forEach(function(k){if(!B.goal[k]&&bizL(k)&&BZ[k].goal(bizL(k))){B.goal[k]=G.day+1;var r=bizUnit()*4;bizInc(k,r,true);G.rep=clamp(G.rep+2,0,100);HOOK.log("達成"+BIZ[k].name+"的第一個目標：「"+BIZ[k].goal+"」，獎金 "+fmtMoney(r),"good");HOOK.sfx("good");}});
+  ks.forEach(function(k){if(!B.goal[k]&&bizL(k)&&BZ[k].goal(bizL(k))){B.goal[k]=G.day+1;var r=bizUnit()*4;bizInc(k,r,true,k==="aico"?"第一個目標獎金":undefined);G.rep=clamp(G.rep+2,0,100);HOOK.log("達成"+BIZ[k].name+"的第一個目標：「"+BIZ[k].goal+"」，獎金 "+fmtMoney(r),"good");HOOK.sfx("good");}});
   bizDuty();
 }
 var _bExtDay=extDay;extDay=function(wk){if(bizKeys().length){memoClear();bizDay(wk);}_bExtDay(wk);};

@@ -5,7 +5,7 @@
 /* ---------- 家具說明 ---------- */
 /* 這件家具在哪些房間有用，最多列幾種 */
 function furnFor(id,max){
-  var a=[],b=[];ROOM_KEYS.forEach(function(t){if(t==="open")return;var q=RNEED[t];if(q.need.some(function(x){return x.id===id;}))a.push(t);else if(q.plus.some(function(x){return x.id===id;}))b.push(t);});
+  var a=[],b=[];ROOM_KEYS.forEach(function(t){if(t==="open"||aiCo()&&!roomBiz(t))return;var q=RNEED[t];if(q.need.some(function(x){return x.id===id;}))a.push(t);else if(q.plus.some(function(x){return x.id===id;}))b.push(t);});
   function n(l){return l.slice(0,max).map(function(t){return ROOMS[t].name;}).join("、")+(l.length>max?"等 "+l.length+" 種":"");}
   return (a.length?"必要："+n(a):"")+(a.length&&b.length?"；":"")+(b.length?"加分："+n(b):"");
 }

@@ -21,7 +21,18 @@ Object.assign(PX.FI,{
     p(5,42,4,10,N[5]);p(53,42,4,10,N[5]);PX.block(p,1,22,60,16,5,PX.WHITE);p(19,24,22,12,B.green[3]||B.green[2]);p(19,24,22,1,B.green[1]);p(24,26,12,8,N[6]);p(24,26,12,1,N[4]);p(27,28,6,4,B.purple[1]);p(28,29,2,1,N[0]);
     for(var i=0;i<5;i++){p(21+i*4,23,1,2,B.gold[2]);p(21+i*4,35,1,2,B.gold[2]);}p(47,4,3,19,N[4]);p(33,3,16,3,N[4]);p(27,3,9,7,N[5]);p(28,8,7,3,B.blue[1]);p(4,14,11,12,N[5]);p(5,15,9,7,B.leaf[1]);p(6,18,2,1,N[0]);p(8,17,2,1,N[0]);p(10,19,3,1,N[0]);}]
 });
-["monw","demos","labeld","chipb"].forEach(function(k){PX.ONE[k]="fi:"+k;});
+["demos","labeld","chipb"].forEach(function(k){PX.ONE[k]="fi:"+k;});
+/* 機架：rack0 是空的，rack5 裝滿，從下面往上裝 */
+[0,1,2,3,4,5].forEach(function(n){PX.FI["rack"+n]=[30,60,function(p,N,B,W){PX.FI.gpu[2](p,N,B,W);for(var i=0;i<5-n;i++){var y=12+i*9;p(3,y-1,24,9,N[7]);p(3,y-1,24,1,N[5]);p(3,y,2,8,N[5]);p(25,y,2,8,N[5]);}}];});
+/* AI 公司的機架和監控牆用自己的圖。不在機房裡的機架，畫成一般的伺服器 */
+var AIROWS={s:"",o:{},t:-9},_paSrv=PX.SETS.srv;
+PX.SETS.srv=function(it,T){var n=aiCo()?AIROWS.o[it.id]:undefined;return n===undefined?_paSrv(it,T):[[PX.fi("rack"+n),16,30]];};
+PX.SETS.screens=function(){return [[PX.fi(aiCo()?"monw":"screens"),48,30]];};
+PX.SETS.ai_srv=function(){return [[PX.fi("rack0"),16,30]];};PX.SETS.ai_screens=function(){return [[PX.fi("monw"),48,30]];};
+var _paImg=PX.furnImg;PX.furnImg=function(id,w,h){return _paImg(aiCo()&&(id==="srv"||id==="screens")?"ai_"+id:id,w,h);};
+/* 裝了幾櫃有變，就重畫一次這一層 */
+function aiRowsNow(L){var f=curFloor(),o=aiRackRows(L,f),s=f+JSON.stringify(o);if(s!==AIROWS.s){AIROWS.s=s;AIROWS.o=o;return true;}return false;}
+var _paBefore=PX.beforeStatic;PX.beforeStatic=function(){if(aiCo())aiRowsNow(bizL("aico"));return _paBefore.apply(this,arguments);};
 
 /* ---------- 機房會動的燈、晚上的藍光 ----------
    燈的顏色看這家公司現在的情形：平常綠、很滿橘、有機櫃壞了紅、訓練中紫 */
@@ -32,10 +43,11 @@ PX.fxHigh.push(function(c,z){
   if(night&&aiCo())floorKeys(curFloor()).forEach(function(k){
     var r=G.rooms[k];if(!r||r.build||AIGLOW.indexOf(r.type)<0)return;var R=PX.roomRect(k);c.fillStyle="rgba(96,150,255,"+(.13+.03*Math.sin(t*1.3)).toFixed(3)+")";c.globalAlpha=night;c.fillRect(R.x,R.y,R.w,R.h);c.globalAlpha=1;
   });
+  if(aiCo()&&(t-AIROWS.t>.5||t<AIROWS.t)){AIROWS.t=t;if(aiRowsNow(L))VS.key="";}
   if(z<.45)return;
   F.B.items.forEach(function(it){
     var x=it.x*32,y=it.y*32,i;
-    if(it.t==="gpu"&&aiRackN(L)>0)for(i=0;i<5;i++){var b=Math.floor(t*(L.train?6:3)+it.id*1.7+i*2.3)%3;if(!b)continue;c.fillStyle=L.train&&!bad&&b===2?B.purple[1]:on;c.fillRect(x+23,y-16+i*9,3,1);}      // 一層一層閃
-    if(it.t==="monw"&&!(it.r%2))for(i=0;i<5;i++){var h=2+Math.round((Math.sin(t*1.5+i*1.1+it.id)+1)*4);c.fillStyle=B.blue[3];c.fillRect(x+36+i*5,y-22,3,12);c.fillStyle=bad?B.red[0]:B.gold[2];c.fillRect(x+36+i*5,y-10-h,3,h);}
+    if(it.t==="srv"&&aiCo())for(i=5-(AIROWS.o[it.id]||0);i<5;i++){var b=Math.floor(t*(L.train?6:3)+it.id*1.7+i*2.3)%3;if(!b)continue;c.fillStyle=L.train&&!bad&&b===2?B.purple[1]:on;c.fillRect(x+23,y-16+i*9,3,1);}      // 一層一層閃
+    if(it.t==="screens"&&aiCo()&&!(it.r%2))for(i=0;i<5;i++){var h=2+Math.round((Math.sin(t*1.5+i*1.1+it.id)+1)*4);c.fillStyle=B.blue[3];c.fillRect(x+36+i*5,y-22,3,12);c.fillStyle=bad?B.red[0]:B.gold[2];c.fillRect(x+36+i*5,y-10-h,3,h);}
   });
 });
