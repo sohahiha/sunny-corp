@@ -4,7 +4,7 @@ var _ndDay=botDay;botDay=function(){
   var k=v2co();if(!k)return _ndDay();var L=v2L(k);
   if(!L.open){indSteps(k).forEach(function(x){for(var i=x.have;i<x.n;i++)if(x.s.i)autoItem(x.s.i,1);else{var e=autoRoom(x.s.r);if(e)BOTERR.push(x.s.r+" "+e);}});var e=indOpen(k);if(e)BOTERR.push("開張 "+e);}
   if(!canStageUp()&&G.money>indBotRes()+STAGES[G.stage+1].fee)stageUp();botOffers();botMoney();botOrder();if(G.stage>=1&&!BIZBOT.plain){botAdv();if(G.stage>=1)botResearch();}
-  if(G.dow<5){indBotHire(k,L);indBotBuild(k,L);if(k==="inn"&&!BIZBOT.plain&&!BIZBOT.noih)ihBot(L);}
+  if(G.dow<5){indBotHire(k,L);indBotBuild(k,L);if(k==="inn"&&!BIZBOT.plain&&!BIZBOT.noih)ihBot(L);if(L.ff&&!BIZBOT.plain&&!BIZBOT.noff)ffBot(L);}
   if(L.lv>=5&&!L.spec)setSpec(k,Object.keys(BIZ[k].spec)[0]);
 };
 function indBotRes(){return Math.max(3500,botCosts()*(G.stage?1:.55));}
@@ -51,9 +51,28 @@ function indBotBuild(k,L){
 function ihBot(L){
   var ok=function(c){return G.money-c>indBotRes()*1.2;};if(roomsOf("bfroom").length&&!L.lic.food)licGo("food");if(roomsOf("spa").length&&!L.lic.spring)licGo("spring");
   if(G.dow===1){IHTYPE.forEach(function(g){if(ihCount(g))L.tp[g].p=ihBest(L,g);});IHSU_KEYS.forEach(function(k){ihNeg(k);});}
-  G.biz.todo.filter(function(a){return a.kind==="ihtrial";}).forEach(function(a){askDo(a.id,0);});
+  ihcBot(L,ok);G.biz.todo.filter(function(a){return a.kind==="ihtrial";}).forEach(function(a){askDo(a.id,0);});
   var id=IHIN_KEYS.filter(function(x){return !ihInBlock(L,x)&&ok(ihInCost(x));}).sort(function(a,b){return IHIN[a].pt-IHIN[b].pt;})[0];if(id&&!ihInGo(id))return;
   Object.keys(IHCT).some(function(k){return ok(ihU(IHCT[k].c))&&!ihCtGo(k);});if(ihLow()&&!(L.rk.sale>G.day)&&ok(ihU(IHRK.sale.c)))ihRkGo("sale");
   var S=ihShare(L,false),s=IHSV_KEYS.filter(function(k){return !ihSvBlock(L,k,1)&&ok(ihSvCost(k,1));}).sort(function(a,b){function v(k){return sum(IHSV[k].like,function(q){return S[q];})*IHSV[k].p;}return v(b)-v(a);})[0];if(s&&!ihSvGo(s,1))return;
   IHTYPE.some(function(g){return ihCount(g)&&IHAM_KEYS.slice().sort(function(a,b){function v(k){return sum(IHAM[k].like,function(q){return S[q]*IHSEG[q].like[g];})/IHAM[k].c;}return v(b)-v(a);}).some(function(a){return !ihAmBlock(L,g,a)&&ok(ihAmCost(L,g,a))&&!ihAmGo(g,a);});});
+}
+/* 旅宿的競爭和班表。BIZBOT.nocp 是完全不用 */
+function ihcBot(L,ok){
+  var B=G.biz.todo.filter(function(a){return a.kind==="ihbid";})[0];if(BIZBOT.nocp){if(B)askDo(B.id,IHBP.length);return;}
+  if(B)askDo(B.id,1);if(!L.sh.on)ihsToggle();else if(G.dow===0)ihsAuto(L);ihcReSet(2);ihcAdSet(L.ota&&ok(ihcAdCost(L,1)*8)?1:0);
+  IHMV_KEYS.some(function(m){return m!=="cut"&&(m!=="kol"||L.rv>=60)&&!ihcMvBlock(L,m)&&ok(ihcMvCost(m)*2)&&!ihcMvGo(m);});
+  if(L.cp.du){if(ok(ihU(IHDU.push)*3))ihcPush();}else if(ok(ihcDuCost()*3)){var b=L.nb.map(function(x,i){return [i,ihcLead(L,x),x];}).filter(function(x){return x[1]>=3&&!ihcDuBlock(L,x[2]);}).sort(function(x,y){return y[2].rv-x[2].rv;})[0];if(b)ihcDuGo(b[0]);}
+}
+/* 餐飲和農場：升級、招牌菜或加工品、商標、認證、定位、競爭手段、通路客戶、契作農家。一天最多花一筆 */
+function ffBot(L){
+  var k=ffK(),D=FF[k],X=L.ff,ok=function(c){return G.money-c>indBotRes()*(G.stage?1.2:3);};
+  G.biz.todo.filter(function(a){return a.kind==="fftrial";}).forEach(function(a){askDo(a.id,0);});if(G.dow===1){Object.keys(D.su).forEach(function(s){ffNeg(s);});X.gd.forEach(function(g){if(g.q<58&&ok(ffGdUpCost(g)))ffGdUp(g.k);});}
+  var t=Object.keys(D.tree).filter(function(x){return !ffTreeBlock(L,x)&&ok(ffTreeCost(x));}).sort(function(a,b){return D.tree[a].pt-D.tree[b].pt;})[0];if(t&&!ffTreeGo(t))return;
+  if(X.tag==="none"&&ok(ffU(900)*2)&&!ffTagGo(k==="food"?"home":L.how>=1?"eco":"fresh"))return;
+  var g=(k==="food"?L.menu:Object.keys(D.gd)).filter(function(x){return !ffGdBlock(L,x,1)&&ok(ffGdCost(x,1));})[0];if(g&&(k==="food"||X.raw>30)&&!ffGdGo(g,1))return;
+  if(Object.keys(D.ct).some(function(c){return ok(ffU(D.ct[c].c))&&!ffCtGo(c);}))return;if(Object.keys(D.mk).some(function(m){return ok(ffMkCost(m)*2)&&!ffMkGo(m);}))return;
+  if(k==="farm"){if(Object.keys(D.ac).some(function(a){return ffAcFill(L)>.95&&sum(L.f,function(f){return f.c?1:0;})>=4&&!ffAcBlock(L,a)&&ok(ffAcCost(a))&&ffAcP(L,a)>.4&&!ffAcGo(a);}))return;if(X.pf<ffPfSpan()&&ok(ffPfCost())&&!ffPfGo())return;}
+  X.nb.some(function(b,i){return G.dow===3&&b.rel>=30&&!ffNaBlock(L,b,"pact")&&!ffNaGo(i,"pact")||G.dow===3&&b.rel<30&&!ffNaBlock(L,b,"eat")&&ok(ffNaCost(L,b,"eat")*4)&&!ffNaGo(i,"eat");});
+  if(L.t&&L.t.neck==="guest")["fest","plat"].some(function(m){return !ffMvBlock(L,m)&&ok(ffMvCost(m)*2)&&!ffMvGo(m);});
 }

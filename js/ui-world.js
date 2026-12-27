@@ -95,12 +95,12 @@ function ctryInfo(k){
 act("loc",localize,"在地化進度 +20","good");act("enter",function(v){var a=v.split(":");return enterMarket(a[0],a[1]);},"開始籌備了","deal");
 ACT.exitC=function(k){confirmBox("退出"+COUNTRIES[k].name+"？","要付一些收尾費用，之後要重新進軍。",function(){exitMarket(k);UI.render();if(UI.dlgR)UI.dlgR();});};
 /* 這個城市擅長的職位；旅宿只列自己請得到的 */
-function cityGood(C){var l=C.clus.roles.filter(function(r){return !ihOn()||openRoles().indexOf(r)>=0;});return l.length?"・擅長"+l.map(function(r){return ROLES[r].name;}).join("、"):"";}
+function cityGood(C){var l=C.clus.roles.filter(function(r){return !wdKey()||openRoles().indexOf(r)>=0;});return l.length?"・擅長"+l.map(function(r){return ROLES[r].name;}).join("、"):"";}
 function cityRow(k){
   var C=CITIES[k],e=siteBlock(k);
   return '<div class="item"><span class="who"><b>'+C.name+' <span class="tag">'+C.type+'</span></b><small>人才 '+(C.talent>=0?"+":"")+C.talent+"・薪資 ×"+C.wage+"・租金 ×"+C.rent+cityGood(C)+"・"+C.fest+(e?'<br><span class="bad-t">'+e+'</span>':"")+'</small></span><span class="price">'+(k==="taipei"?"<small>總部</small>":btn("開據點 "+fmtMoney(siteCost(k)),"siteDlg",k,"sm",!!e))+'</span></div>';
 }
-ACT.siteDlg=function(k){UI.mapOn=false;UI.dlg("城市據點","在"+CITIES[k].name+"開哪種辦公室？",function(){var e=siteBlock(k);return '<img class="sky" alt="" src="'+skyline(k)+'">'+(e?sub(e,"bad-t"):sub("費用 "+fmtMoney(siteCost(k))+"，21 天後啟用。"))+Object.keys(SITE_TYPES).filter(function(t){return !ihOn()||IHSITE.indexOf(t)>=0;}).map(function(t){return item(SITE_TYPES[t].name,SITE_TYPES[t].desc,btn("選這個","openSite",k+":"+t,"sm",!!e));}).join("");});};
+ACT.siteDlg=function(k){UI.mapOn=false;UI.dlg("城市據點","在"+CITIES[k].name+"開哪種辦公室？",function(){var e=siteBlock(k);return '<img class="sky" alt="" src="'+skyline(k)+'">'+(e?sub(e,"bad-t"):sub("費用 "+fmtMoney(siteCost(k))+"，21 天後啟用。"))+Object.keys(SITE_TYPES).filter(function(t){return !wdKey()||IHSITE.indexOf(t)>=0;}).map(function(t){return item(SITE_TYPES[t].name,SITE_TYPES[t].desc,btn("選這個","openSite",k+":"+t,"sm",!!e));}).join("");});};
 act("openSite",function(v){var a=v.split(":"),e=openSite(a[0],a[1]);if(!e){ACT.dlgX();UI.view.world="site";}return e;},"據點開始籌備","build");
 function sitePanel(){
   return card("據點 "+G.sites.length+"/9",G.sites.length?G.sites.map(function(t){

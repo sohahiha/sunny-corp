@@ -19,7 +19,7 @@ function growBig(){
 
 /* ---------- 成就 ---------- */
 function growOwn(){return G.bd&&!G.bd.old?yardOwn().length:0;}
-var ACH_GROW=[["gr1","第一次擴建","買下旁邊的第一塊空地",function(){return (G.stats.yard||0)>=1;}],["gr0","自己蓋的房間","用牆圍出第二間房間",function(){return !G.bd.old&&rentedPlots().filter(function(k){return SP.reg[k].f===1;}).length>=2;}],["gr7","越蓋越大","擁有 7 塊地",function(){return growOwn()>=7;}],["gr20","整片街區","買下全部 20 塊地",function(){return growOwn()>=YARD.length;}],
+var ACH_GROW=[["gr1","第一次擴建","買下旁邊的第一塊空地",function(){return (G.stats.yard||0)>=1;}],["gr0","自己蓋的房間","用牆自己圍出一間新房間",function(){return !G.bd.old&&rentedPlots().filter(function(k){return SP.reg[k].f===1;}).length>=Math.max(2,(G.flags.shop?G.flags.shop.n:0)+1);}],["gr7","越蓋越大","擁有 7 塊地",function(){return growOwn()>=7;}],["gr20","整片街區","買下全部 20 塊地",function(){return growOwn()>=YARD.length;}],
   ["gf1","往上加蓋","在自己的地上加蓋第 2 層樓",function(){return !G.bd.old&&G.floors>=2;}],["gf20","樓上也很熱鬧","有 20 位員工在 2 樓以上工作",function(){return G.staff.filter(function(s){return s.seat&&PLOTS[s.seat.k]&&floorOf(s.seat.k)>1;}).length>=20;}],
   ["gb1","剪綵","第一間重要房間落成",function(){return bigCount()>=1;}],["gb6","什麼都有","6 種重要房間落成",function(){return bigCount()>=6;}],["gball","夢想藍圖","每一種重要房間都落成過",function(){return bigCount()>=BIG_ROOMS.length;}]];
 ACH_GROW.forEach(function(a){ACH.push([a[0],a[1],a[2],0]);});

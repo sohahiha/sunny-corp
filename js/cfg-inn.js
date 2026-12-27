@@ -7,7 +7,21 @@
      tutorial.build  開張前要蓋的東西，照順序 */
 CFG.inn={
   info:{name:"旅宿",ic:"bed",tone:"#d5e4f5",d:"自己蓋客房和接待大廳，把房間打掃乾淨、訂好價錢，讓客人願意再來。",start:"兩塊空地和一筆開辦費，客房、大廳都要自己蓋",goal:"撐過第一個淡季",hard:2},
-  start:{log:"先把接待大廳和客房蓋好，再開張吧",need:["recep","maid"],first:"in2_tour",team:["recep","maid","resv"],skill:[46,45,42],land:["33"]},
+  start:{log:"先把接待大廳和客房蓋好，再開張吧",need:["recep","maid"],first:"in2_tour",team:["recep","maid","resv"],skill:[46,45,42],land:["33"],
+    shop:{cash:22000,d:"接手一間小旅宿，把房間打掃乾淨、訂好價錢，讓客人願意再來。",flow:"店已經能營業。先定房價，等第一組客人上門",start:"一間能營業的小旅宿：接待大廳、兩間雙人房、一間家庭房、布草清潔間、員工休息室，還有停車格",log:"前一位老闆把鑰匙交給你，三間客房都打掃好了",
+      rooms:[
+        {t:"guest",at:[0,0,3,3],door:[["h",2,3]],win:[["h",0,3]],put:"dbed gbath"},
+        {t:"guest",at:[3,0,3,3],door:[["h",5,3]],win:[["h",3,3]],put:"dbed gbath"},
+        {t:"guest",at:[7,0,4,3],door:[["h",10,3]],win:[["h",7,3]],put:"dbed sbed gbath"},
+        {t:"linen",at:[11,0,3,3],door:[["h",13,3]],put:"mcart linensh"},
+        {t:"staffrm",at:[10,4,4,3],door:[["h",13,7]],win:[["h",11,7]],put:"locker dine cooler"},
+        {t:"ihall",at:[3,4,5,3],door:[["h",7,7]],win:[["h",4,7],["h",5,7]],put:"recdesk:2 armchair"}],
+      items:[["parkc",15,4]],
+      take:[
+        {t:"定今晚的房價",x:"房價太高沒人來，太低賺不到錢。到「專案 → 事業」看平日、週末、旺季各賣多少。",go:"proj:biz",keep:"用現在的房價",now:function(L){return [L.price,Object.keys(L.tp||{}).map(function(g){return L.tp[g].p;})];}},
+        {t:"迎接第一組客人",x:"時間開始走了。今天晚上客人會到大廳辦入住，不用你操作。",run:1,go:"proj:biz",ok:function(L){return L.m.s>0||!!L.tn&&L.tn.sold>0;}},
+        {t:"退房後，打掃房間",x:"客人退房之後，房務人員會去打掃。還沒打掃的房間不能再賣。",go:"proj:biz",ok:function(L,T){return G.day>T.d&&L.dk.length<Math.max(1,L.rooms);}},
+        {t:"看看團體訂單",x:"到「專案 → 案子」。接了訂單會先收訂金，那幾天的房間要留給他們。",go:"proj:offer",keep:"知道了"}]}},
   roles:[
     {id:"recep",layer:"core",w:2.4,pay:.85,wear:"vest",hue:"blue",skills:{desk:"櫃台",lang:"外語",calm:"應變",sell:"加購"},name:"櫃台接待",short:"櫃台",color:"#6f9fd0",out:"rec",outName:"接待",ic:"bell",desc:"辦入住、退房，客人有問題都找他。人手夠，評價才會高"},
     {id:"maid",layer:"core",w:2.4,pay:.72,wear:"maid",hue:"green",skills:{bed:"鋪床",bath:"清潔",fast:"速度",eye:"細心"},name:"房務人員",short:"房務",color:"#7cc0a2",out:"hkp",outName:"房務",ic:"bed",desc:"打掃客房、換床單。沒打掃的房間不能賣"},

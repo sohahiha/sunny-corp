@@ -76,9 +76,11 @@ function seatPass(f,k,A){
 /* 圍一間、裝門（先試下面那道牆，再試旁邊）、放桌子。門走不到就整個復原 */
 function seatShell(y){
   SP.undo=SP.undo.slice(-40);                    // 步驟滿了就退不回來，先空出位置
+  /* 旅宿、餐飲、農場：新房間不能堵住原本走得到的房間 */
+  var was=v2co()?PLOT_KEYS.filter(function(z){return !roomShut(z);}):[];
   var R=y.R,n=SP.undo.length,e=SP.commit(y.f,SP.plan(y.f,"wall",BD.box(R[0],R[1],R[0]+R[2],R[1]+R[3])));if(e)return e;
   var F=SP.fl[y.f],k=F.key[F.D.id[R[1]*BD.W+R[0]]],l=[],i,q;function done_(){while(SP.undo.length>n)if(SP.back("undo","redo"))break;SEAT.bad[seatSig(y)]=1;return "那個位置走不到，換別的地方試試";}
-  function put(){q=seatDesks(k,y.n);return q.ok?SP.commit(y.f,q):q.why;}
+  function put(){if(was.some(function(z){return roomShut(z);}))return done_();q=seatDesks(k,y.n);return q.ok?SP.commit(y.f,q):q.why;}
   for(i=0;i<R[2];i++)l.push([Math.abs(i-R[2]+1),{o:"h",x:R[0]+i,y:R[1]+R[3]}],[20+i,{o:"h",x:R[0]+i,y:R[1]}]);for(i=0;i<R[3];i++)l.push([10+i,{o:"v",x:R[0],y:R[1]+i}],[10+i,{o:"v",x:R[0]+R[2],y:R[1]+i}]);
   l.sort(function(a,b){return a[0]-b[0];});
   /* 每一片戶外只試一次：直接走得到最好，走不到就從隔壁的房間開門過來 */

@@ -108,7 +108,7 @@ lineWrap("talent","duty",function(L,b,c,d,r){if(!L.gp.length&&!L.ov.length&&!L.g
 /* ================= AI：檢查點可以停下來，退回一半的算力 ================= */
 lineMore("aico",function(L){L.bk=0;},function(L){L.bk=numOr(L.bk,0,0,1e7);});
 var _tmChk=ASK.achk.ch;ASK.achk.ch=function(a){var l=_tmChk(a),L=bizL("aico");l[2]={t:"停下來，換個方向",sub:"用掉的算力可以退回一半，下一次訓練直接用",fn:function(){if(L.train){L.bk+=L.train.d*.5;L.train=null;}return "工程師把那張圖表印出來，貼在牆上提醒自己";}};return l;};
-var _tmTrain=trainStart;trainStart=function(k,sp,d){var e=_tmTrain(k,sp,d),L=bizL("aico"),v;if(!e&&L.train&&L.bk>0){v=Math.min(L.bk,L.train.n*.45);L.train.d+=v;L.bk=Math.round((L.bk-v)*100)/100;}return e;};
+var _tmTrain=trainStart;trainStart=function(k,sp,d,o){var e=_tmTrain(k,sp,d,o),L=bizL("aico"),v;if(!e&&L.train&&L.bk>0){v=Math.min(L.bk,L.train.n*.45);L.train.d+=v;L.bk=Math.round((L.bk-v)*100)/100;}return e;};
 
 /* ================= 餐飲：流行的菜變多、菜單的種類、聯名商品 ================= */
 lineMore("food",function(L){L.cl=null;L.clo=[];L.clh=[];},function(L){L.hot=arrOf(L.hot).filter(function(k){return DISH[k];});if(!(isObj(L.cl)&&FCOL[L.cl.i]&&L.cl.w>=0&&L.cl.v>=0&&isFinite(L.cl.v)&&isFinite(L.cl.g)&&isFinite(L.cl.c)))L.cl=null;L.clo=arrOf(L.clo).filter(function(i){return !!FCOL[i];});L.clh=arrOf(L.clh).filter(function(h){return isObj(h)&&FCOL[h.i]&&isFinite(h.v);}).slice(0,6);});

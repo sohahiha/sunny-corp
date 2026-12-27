@@ -21,16 +21,17 @@ PX.HEAD.unshift([/^房型・/,"ihbed"],[/^服務方案/,"bell"],[/^住客數據|
 var TABX={inn:{prod:{n:"房型與服務",ic:"ihbed"},lab:{n:"服務創新",ic:"ihbulb"},market:{n:"在地市場",ic:"ihmap"}}},TABX_OLD={};
 TABS.forEach(function(t){TABX_OLD[t[0]]=t;});
 UI.ihSw={};
+function tabCo(){return v2co()||(aiCo()&&G.started?"aico":"");}
 /* 左邊列表的名字和圖示跟著行業換 */
 function tabNames(){
-  var k=typeof G!=="undefined"&&G&&G.started?v2co():"",key=TABX[k]?k:"",sw=!!key&&swOn();if(UI.tabKey===key+sw)return;UI.tabKey=key+sw;
+  var k=typeof G!=="undefined"&&G&&G.started?tabCo():"",key=TABX[k]?k:"",sw=!!key&&swOn();if(UI.tabKey===key+sw)return;UI.tabKey=key+sw;
   Object.keys(TABX_OLD).forEach(function(t){var o=TABX_OLD[t],x=key&&TABX[key][t];if(x&&!x.fn&&sw)x=null;var n=x?x.n:o[1],b=document.querySelector('#toolbar button[data-tab="'+t+'"]');if(!b||b.getAttribute("aria-label")===n)return;b.innerHTML=icon(x?x.ic:o[2])+"<span>"+n+"</span>";b.setAttribute("aria-label",n);b.classList.toggle("ih-long",n.length>4);});
 }
 var _ihRender=UI.render;UI.render=function(){if(G)tabNames();_ihRender();};
 Object.keys(TABX.inn).forEach(function(t){
   var old=PANELS[t];PANELS[t]=function(){
-    var x=TABX[v2co()];x=x&&x[t];if(!x||!x.fn)return old();if(!swOn())return x.fn(old);
-    var s=UI.ihSw[t]?1:0;return '<div class="seg ih-sw">'+[CFG[v2co()].info.name,"軟體設計"].map(function(n,i){return '<button class="'+(s===i?"on":"")+'" data-act="ihSw" data-v="'+t+":"+i+'">'+n+'</button>';}).join("")+'</div>'+(s?old():x.fn(old));
+    var x=TABX[tabCo()];x=x&&x[t];if(!x||!x.fn)return old();if(!swOn())return x.fn(old);
+    var s=UI.ihSw[t]?1:0;return '<div class="seg ih-sw">'+[BIZ[tabCo()].name,"軟體設計"].map(function(n,i){return '<button class="'+(s===i?"on":"")+'" data-act="ihSw" data-v="'+t+":"+i+'">'+n+'</button>';}).join("")+'</div>'+(s?old():x.fn(old));
   };
 });
 ACT.ihSw=function(v){var a=v.split(":");UI.ihSw[a[0]]=+a[1];UI.view[a[0]]=null;sfx("click");UI.render();};
@@ -141,10 +142,12 @@ function ihBrandPage(L){
   var d=innDirect(L);return ihDimCard(L)+card("品牌",pline("知名度",G.brand)+pline("公司名聲",repNow())+pline("直接訂房",L.ota?d*100:100,pct(L.ota?d:1),"var(--bar-info)")+sub("評價和知名度越高，越多人直接找你訂，不用付抽成。會員系統和登記名字也有幫助。"))+
     card("公司給人的印象",[["like","好感"],["trust","信任"],["soc","社會形象"]].map(function(x){return pline(x[1],G.bdim[x[0]]);}).join("")+sub("粉絲 "+fmtNum(G.fans)+" 人。"));
 }
+function ihRegMore(){
+  var r=REG_KEYS.filter(function(k){return ["labor","green","finance","trade"].indexOf(k)>=0&&regOf(k).lv&&regHot(k)>0;});
+  return (r.length?card("其他規定",r.map(function(k){var q=regOf(k),R=REGS[k],n={labor:"加班越多，被罰的機會越高",green:"用電和垃圾",finance:"上市公司要公開帳目",trade:"海外的據點"}[k];return '<div class="item"><span class="who"><b>'+R.name+' <span class="tag'+(q.lv>=2?" bad-tag":"")+'">'+["沒有規定","寬鬆","一般","嚴格"][q.lv]+'</span></b><small>'+n+(q.due?"・"+q.due+" 個月後變嚴":"")+'</small>'+pline("做到多少",q.comp)+'</span><span class="price">'+btn("改善 "+fmtMoney(regCost(k)),"comply",k,"sm",q.comp>=100||G.money<regCost(k))+(G.stage>=3?btn("遊說","lobby",k,"ghost sm",G.money<regCost(k)*2):"")+'</span></div>';}).join("")+sub("做得越少、規定越嚴，越可能被罰。")):"");
+}
 function ihRegPage(L){
-  var p=inspP("inn",L),r=REG_KEYS.filter(function(k){return ["labor","green","finance","trade"].indexOf(k)>=0&&regOf(k).lv&&regHot(k)>0;});
-  return licCard("inn",L)+card("稽查",'<div class="statline">'+stat2("現在來查，會過的機會",pct(p))+'</div>'+sub("消防和衛生單位大約每一季來一次。房務人手夠、有維修技師、房間不要太舊，就比較容易過。")+(L.wr>30?'<div class="btnrow">'+btn("整修客房 "+fmtMoney(innFixCost(L)),"innFix","","sm",G.money<innFixCost(L))+'</div>':""))+
-    (r.length?card("其他規定",r.map(function(k){var q=regOf(k),R=REGS[k],n={labor:"加班越多，被罰的機會越高",green:"用電和垃圾",finance:"上市公司要公開帳目",trade:"海外的據點"}[k];return '<div class="item"><span class="who"><b>'+R.name+' <span class="tag'+(q.lv>=2?" bad-tag":"")+'">'+["沒有規定","寬鬆","一般","嚴格"][q.lv]+'</span></b><small>'+n+(q.due?"・"+q.due+" 個月後變嚴":"")+'</small>'+pline("做到多少",q.comp)+'</span><span class="price">'+btn("改善 "+fmtMoney(regCost(k)),"comply",k,"sm",q.comp>=100||G.money<regCost(k))+(G.stage>=3?btn("遊說","lobby",k,"ghost sm",G.money<regCost(k)*2):"")+'</span></div>';}).join("")+sub("做得越少、規定越嚴，越可能被罰。")):"");
+  var p=inspP("inn",L);return licCard("inn",L)+card("稽查",'<div class="statline">'+stat2("現在來查，會過的機會",pct(p))+'</div>'+sub("消防和衛生單位大約每一季來一次。房務人手夠、有維修技師、房間不要太舊，就比較容易過。")+(L.wr>30?'<div class="btnrow">'+btn("整修客房 "+fmtMoney(innFixCost(L)),"innFix","","sm",G.money<innFixCost(L))+'</div>':""))+ihRegMore();
 }
 function ihSupPage(L){
   return IHSU_KEYS.map(function(k){

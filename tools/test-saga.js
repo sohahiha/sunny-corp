@@ -52,7 +52,7 @@ module.exports=function(group,t,run){
     t("讀檔後，還沒回答的那一幕會再出現",run('G.queue=[];sagaDay();SQ("inn").length')===1);t("不會重複跳出來",run('sagaDay();sagaDay();SQ("inn").length')===1);
     run('var o=JSON.parse(s),d=o.d||o.g||o;function OLD(f){var x=JSON.parse(s),g=x.G||x.g||x.d||x;f(g);return x;}');
     [["沒有故事的舊存檔","delete g.saga;g.v=6;",'Object.keys(G.saga.l).length===0'],["故事整包壞掉",'g.saga="x";','Object.keys(G.saga.l).length===0'],["清單壞掉",'g.saga.l=[1];','Object.keys(G.saga.l).length===0'],["不認識的行業",'g.saga.l.zzz={p:[]};','!G.saga.l.zzz&&!!G.saga.l.inn'],["選了不存在的選項",'g.saga.l.inn.p=[7];','!G.saga.l.inn'],["數字壞掉",'g.saga.l.inn.v="a";g.saga.l.inn.due=null;g.saga.day=null;','G.saga.l.inn.v===0&&isFinite(G.saga.l.inn.due)&&G.saga.day===-99'],["結局對不起來",'g.saga.l.inn.end="q";','G.saga.l.inn.end===""']].forEach(function(x){
-      run('var g=migrate((function(){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:77,co:"inn"});G.day=60;G.saga={l:{inn:{st:1,p:[1],v:1,ask:0,day:50,due:78,n:0,did:[],end:"",y:0}},day:50};var g=JSON.parse(JSON.stringify(G));'+x[1]+'return g;})());G=g;memoClear();');
+      run('var g=migrate((function(){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:77,co:"inn",bare:true});G.day=60;G.saga={l:{inn:{st:1,p:[1],v:1,ask:0,day:50,due:78,n:0,did:[],end:"",y:0}},day:50};var g=JSON.parse(JSON.stringify(G));'+x[1]+'return g;})());G=g;memoClear();');
       t("讀得回來："+x[0],run(x[2]),run("JSON.stringify(G.saga)"));t("之後還能繼續玩："+x[0],run('(function(){for(var i=0;i<200;i++){G.day++;sagaDay();SQ().forEach(function(q){q.ev.choices[0].fn();});G.queue=[];}return sagaOf("inn").p.length>=1;})()'));
     });
   });

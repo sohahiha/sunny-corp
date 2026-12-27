@@ -116,28 +116,17 @@ act("taAuto",autoSlot);act("taScout",scout,"有人來應徵了","good");act("taS
 
 /* ================= AI 公司 ================= */
 UIB.aico=function(L){
-  var U=aiUnits(L),n=aiNeed(L),r=aiServe(L),mk=aiMarket(),T=L.train,st=Math.round(10*Math.max(1,bizScale()));
+  var U=aiUnits(L),n=aiNeed(L),r=aiServe(L),st=Math.round(10*Math.max(1,bizScale()));
   var h=card("AI 公司的客戶",'<div class="statline">'+stat2("上線客戶",L.live.length)+stat2("每月月費",bzM(sum(L.live,aiFee)))+stat2("測試中",L.wait.length)+'</div>'+
     (r<1?'<p class="advice bad">算力不夠，客戶會覺得變慢。把更多算力分給服務，或買機櫃。</p>':"")+
-    (L.live.length?longList("ai",L.live,function(c){return '<div class="item"><span class="who"><b>'+esc(c.c)+"・"+esc(c.n)+'</b><small>每月 '+fmtMoney(aiFee(c))+"・"+(c.m?"佔 "+c.u+" 單位":"用租來的模型")+"・每季出狀況 "+pct(c.e)+'・'+AFEE[c.fm||0].name+(c.g>1.05?"・用量 ×"+c.g.toFixed(1):"")+'</small>'+pline("滿意",c.sat)+'</span></div>';},8):sub("案子做完、測試過後，客戶會每個月付費。"))+aiFmRow(L));
+    (L.live.length?longList("ai",L.live,function(c){return '<div class="item"><span class="who"><b>'+esc(c.c)+"・"+esc(c.n)+'</b><small>每月 '+fmtMoney(aiFee(c))+"・"+(c.m?"用「"+aiCliM(c)+"」・佔 "+aiCliU(c)+" 單位":"用租來的模型")+"・每季出狀況 "+aiPct(c.e)+'・'+AFEE[c.fm||0].name+(c.g>1.05?"・用量 ×"+c.g.toFixed(1):"")+'</small>'+pline("滿意",c.sat)+'</span></div>';},8):sub("案子做完、測試過後，客戶會每個月付費。"))+aiFmRow(L));
   h+=card("AI 公司的算力",'<div class="statline">'+stat2("全部算力",Math.round(U))+stat2("客戶要用",Math.round(n))+stat2("機櫃",L.racks+"/"+rackCap())+'</div>'+(L.heat>0?'<p class="advice warn">機房太熱，算力只剩七成（'+L.heat+' 天）</p>':"")+
     ["服務客戶","訓練模型","做研究"].map(function(t,i){return bzStep(t,["分太少客戶會抱怨","越多越快練好","每 10 單位每天 +1 研究點"][i]+"・"+Math.round(U*L.split[i]/100)+" 單位","aiSplit",i+":-10",i+":10",L.split[i]+"%",L.split[i]<=0,L.split[i]>=100);}).join("")+
     '<div class="btnrow">'+btn("買 1 櫃 "+fmtMoney(RACK.cost),"aiRack",1,"sm",L.racks>=rackCap()||G.money<RACK.cost)+(rackCap()-L.racks>=10?btn("買 10 櫃","aiRack",10,"ghost sm",G.money<RACK.cost*10):"")+'</div>'+bzStep("雲端算力","每單位每月 $"+CLOUD_FEE+"，最短租 28 天","aiCloud",-1,1,L.cloud,!L.cloud,false)+sub("一櫃 "+RACK.u+" 單位，每月電費 "+fmtMoney(RACK.fee)+"。蓋模型實驗室、機房和資料中心可以放更多。加租一次 "+st+" 單位。"));
-  h+=card("AI 公司的模型",'<div class="statline">'+stat2("市場水準",mk.toFixed(1))+stat2("租來的模型",(mk-5).toFixed(1))+stat2("自家模型",L.models.length)+'</div>'+
-    item("租來的模型","不用算力，但是報酬 −20%、月費只拿一半",L.use?btn("改用","aiUse",0,"ghost sm"):"使用中")+
-    L.models.slice().reverse().map(function(m){return item(esc(m.n)+"・"+ASIZE[m.k].name+"・擅長"+ASP[m.sp],"能力 "+m.cap.toFixed(1)+(m.cap>mk?'<span class="good-t">　超過市場</span>':"")+"・擅長的案子 +10，其他 −10",L.use===m.id?"使用中":btn("改用","aiUse",m.id,"ghost sm"));}).join("")+
-    (T?bzHead("正在訓練"+ASIZE[T.k].name+"模型（"+ASP[T.sp]+"）")+bar(T.d,T.n,"var(--bar-info)")+sub("進度 "+pct(T.d/T.n)):L.lv<2?sub("事業 2 級以後，可以訓練自己的模型。"):'<div class="btnrow">'+btn("訓練新模型","aiDlg","","sm")+'</div>')+
-    (L.models.length&&!L.auto?bzHead("公司自己用 AI 助手")+sub("全公司都能用自家模型幫忙，但是大家會擔心被取代。")+'<button class="choice" data-act="aiHelp" data-v="2">先上課再用<small>花 '+fmtMoney(bizUnit()*3)+"，一個月後產出 +6%，能力 +1"+'</small></button><button class="choice" data-act="aiHelp" data-v="3">想用的人先用<small>士氣 +2，產出 +3%</small></button><button class="choice" data-act="aiHelp" data-v="1">全公司馬上用<small>產出 +6%，士氣 −8</small></button>':L.auto?sub("公司正在用 AI 助手，全公司產出 "+["","+6%","+6%","+3%"][L.auto]+"。"):"")+
-    (L.lv>=4?'<div class="btnrow">'+btn(L.api?"停止開放模型":"開放別人付費使用","aiApi","","ghost sm")+'</div>':"")+(L.odd?sub("展示櫃裡有 "+L.odd+" 個練壞的怪模型。"):""));
+  h+=aiModelCard(L)+aiShopCards(L);          // 模型工坊在 ui-ai3.js
   return h;
 };
 act("aiSplit",function(v){var a=v.split(":");return setSplit(+a[0],+a[1]);});act("aiRack",function(v){return buyRack(+v);},"機櫃裝好了","good");act("aiCloud",function(v){return setCloud(+v);});act("aiUse",useModel);act("aiApi",setApi);act("aiHelp",function(v){return aiHelp(+v);},"大家開始用了","good");
-ACT.aiDlg=function(){UI.dlg("AI 公司","訓練新模型",function(){var L=bizL("aico"),k=bf("aik","s"),d=bf("aid","buy"),s=bf("ais","lang"),e=trainBlock(k,d),tr=aiUnits(L)*L.split[1]/100;
-  return bzHead("規模")+bzPick("bfs","aik:",Object.keys(ASIZE).map(function(q){return [q,ASIZE[q].name,"市場 "+(ASIZE[q].cap>0?"+":"")+ASIZE[q].cap,L.lv<ASIZE[q].lv];}),k)+bzHead("專長")+bzPick("bfs","ais:",Object.keys(ASP).map(function(q){return [q,ASP[q],""];}),s)+
-    bzHead("資料來源")+Object.keys(ADATA).map(function(q){var D=ADATA[q];return '<button class="choice'+(q===d?" on":"")+'" data-act="bfs" data-v="aid:'+q+'"'+(D.min&&L.live.length<D.min?" disabled":"")+'>'+D.name+"　"+(D.c?fmtMoney(dataCost(k,q)):"免費")+'<small>'+D.desc+"・能力 "+(D.q>0?"+":"")+D.q+'</small></button>';}).join("")+
-    '<div class="spec-detail">預估能力約 <b>'+(aiMarket()+ASIZE[k].cap+clamp((roleSkill("mle")-50)*.3,-6,9)+ADATA[d].q+AI_RES.filter(done).length*2).toFixed(0)+"</b>（市場 "+aiMarket().toFixed(0)+"）。"+(tr>0?"照現在的算力大約 "+Math.ceil(ASIZE[k].ud/tr)+" 天。":"現在沒有分算力給訓練。")+(e?'<br><span class="con">'+e+'</span>':"")+'</div>';
-  },function(){return '<button class="big-btn" data-act="aiGo"'+(trainBlock(bf("aik","s"),bf("aid","buy"))?" disabled":"")+'>開始訓練</button>';});};
-ACT.aiGo=function(){var e=trainStart(bf("aik","s"),bf("ais","lang"),bf("aid","buy"));if(e){toast(e);sfx("error");return;}ACT.dlgX();toast("開始訓練了");sfx("good");};
 
 /* ================= 活動展演 ================= */
 UIB.event=function(L){

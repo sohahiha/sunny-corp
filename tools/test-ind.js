@@ -4,7 +4,7 @@ function boot(o){
   var c=L.load(Object.assign({bot:true},o)),s={};c.console={log:function(){},error:console.error};c.toast=function(){};c.window=c;c.document={createElement:function(){return {};}};c.SETTINGS={};
   c.localStorage={getItem:function(k){return k in s?s[k]:null;},setItem:function(k,v){s[k]=String(v);},removeItem:function(k){delete s[k];}};
   vm.runInContext(require("fs").readFileSync(__dirname+"/../js/save.js","utf8"),c,{filename:"save.js"});
-  vm.runInContext('function NG(co,seed){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:seed||5,co:co});G.started=true;}'+
+  vm.runInContext('function NG(co,seed){newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:seed||5,co:co,bare:true});G.started=true;}'+
     'function BUILD(k){var e="";indSteps(k).forEach(function(x){for(var i=x.have;i<x.n;i++){var q=x.s.i?autoItem(x.s.i,1):autoRoom(x.s.r);if(q&&!x.s.skip)e+=x.s.r+q;}});return e;}'+
     'function DAYS(n){var d=G.day+n,g=0;while(G.day<d&&g++<n*40){stepTime(60);maybeEvent();G.queue.length=0;}}'+
     'function BADNUM(){var o=[];(function f(x,p,d){if(d>7||o.length>4)return;if(typeof x==="number"){if(!isFinite(x))o.push(p);return;}if(x&&typeof x==="object")Object.keys(x).forEach(function(k){if(k!=="queue")f(x[k],p+"."+k,d+1);});})(G,"G",0);return o.join();}',c);
@@ -12,6 +12,8 @@ function boot(o){
 }
 module.exports=function(group,t){
   require("./test-inn.js")(group,t,boot);
+  require("./test-ff.js")(group,t,boot);
+  require("./test-ai.js")(group,t,boot);
   var ONLY={inn:["ihall","guest","linen"],food:["kitch","dining"],farm:["nursr"]};
   group("ind",function(){
     var A=boot(),q=A.q;
@@ -51,6 +53,23 @@ module.exports=function(group,t){
       var s=B.q('runBot({strat:"adv",style:"tech",diff:"normal",seed:9,years:.4,co:"'+k+'"});serialize()'),z=B.q('DAYS(20);G.money+"|"+G.rep');q('0');A.c.__s=s;
       t(k+" 舊存檔讀進來，玩法和結果都跟以前一樣",q('applySave(__s);!v2L("'+k+'")&&v2co()===""||!v2co()')&&q('DAYS(20);G.money+"|"+G.rep')===z,q('G.money+"|"+G.rep')+" / "+z);
     });
+  });
+  group("shop",function(){                    // 開局小店
+    var A=boot(),q=A.q;q('function NS(co,diff,x){newGame(Object.assign({name:"a",color:"sun",style:"tech",diff:diff||"normal",seed:5,co:co},x||{}));}');
+    ["inn","food","farm"].forEach(function(k){
+      q('var K="'+k+'",S=CFG[K].start.shop;NS(K);');
+      t(k+" 小店：一開局就在營業，每個人都有位置",q('TKERR===""&&!!v2L(K).open&&!indShut(K)&&seatNeed().length===0&&PLOT_KEYS.every(function(z){return !G.rooms[z]||!G.rooms[z].build&&!roomShut(z)&&!roomMiss(z,G.rooms[z].type).length;})'),q('TKERR+indShut(K)+seatNeed().length'));
+      t(k+" 小店：房間跟設定檔一樣",q('PLOT_KEYS.filter(function(z){return G.rooms[z];}).map(function(z){return G.rooms[z].type;}).sort().join()===S.rooms.map(function(r){return r.t;}).sort().join()'));
+      t(k+" 小店：蓋店的錢不算在帳上，也不能復原換錢",q('G.money===S.cash&&Object.keys(G.fin.cur).length===0&&!SP.undo.length'),q('G.money+JSON.stringify(G.fin.cur)'));
+      t(k+" 小店：難度和創辦人會影響周轉金",q('NS(K,"hard");var a=G.money;NS(K,"easy");var b=G.money;NS(K,"normal",{legacy:{n:1}});a===Math.round(S.cash*.7/100)*100&&b===S.cash*1.5&&G.money===S.cash+8000'),q('a+" "+b+" "+G.money'));
+      t(k+" 小店：買了北邊的地，走得過去、蓋得了房間",q('NS(K);G.money=1e7;G.stage=1;memoClear();var e1=buyYard("22"),c1=CFG[K].start.shop.rooms[0].t,F1=SP.fl[1],y1=yardOf("22"),e2=e1||SP.commit(1,SP.plan(1,"wall",BD.box(y1.x+1,y1.y,y1.x+6,y1.y+4)));if(!e2)e2=SP.commit(1,SP.plan(1,"door",{o:"h",x:y1.x+3,y:y1.y+4}));var z1=SP.fl[1].key[SP.fl[1].D.id[y1.y*BD.W+y1.x+2]];!e2&&!!z1&&!roomShut(z1)'),q('e2+" "+(z1&&roomShut(z1))'));
+      t(k+" 空地開局照舊",q('NS(K,"normal",{bare:true});!v2L(K).open&&!G.flags.shop&&PLOT_KEYS.every(function(z){return !G.rooms[z];})&&G.money===60000+BIZ[K].money'));
+      t(k+" 接手教學做得完",q('NS(K);var n=0;while(tkStep()&&n++<20){if(tkStep().keep)tkNext();else{if(K==="farm"&&faRipe(v2L(K)).length)faAll(v2L(K));else DAYS(1);tkCheck();}}!tkStep()&&n<20'),q('G.flags.shop.i+" "+n'));
+      t(k+" 教學做到一半存檔，讀回來接著做",q('NS(K);tkNext();var a=serialize();NS("soft");applySave(a);G.flags.shop.i===1&&!!tkStep()&&!!v2L(K).open'));
+      t(k+" 教學紀錄壞掉也讀得進來",q('var o=JSON.parse(a);(o.g||o).flags.shop=7;applySave(JSON.stringify(o));!tkStep()&&(DAYS(3),!BADNUM())'),q('BADNUM()'));
+    });
+    t("其他行業沒有小店",q('CO_KEYS.filter(function(k){return !CFG_NEW[k];}).every(function(k){NS(k);return !G.flags.shop;})')===true);
+    t("小店不會白送「自己蓋的房間」",q('NS("inn");var g=ACH_GROW.filter(function(x){return x[0]==="gr0";})[0],w=g[3]();G.money=1e6;autoRoom("guest");DAYS(12);!w&&g[3]()'));
   });
   group("indsim",function(){
     var sh=(process.env.SHARD||"0/1").split("/"),J=[];["inn","food","farm"].forEach(function(k){[3,19].forEach(function(s){J.push([k,s]);});});

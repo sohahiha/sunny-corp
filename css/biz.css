@@ -96,3 +96,22 @@
 .in-room.in-o,.in-k.in-o{background:#f0a868} .ih-kind{background:#f7d9ac}
 .ih-cal{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;text-align:center;margin:8px 0 6px} .ih-cal>div{min-width:0} .ih-cal small{display:block;font-size:10px;line-height:1.5;white-space:nowrap}
 .ih-cal i{display:flex;align-items:flex-end;height:44px;background:#fff7e3;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .ih-cal i b{display:block;width:100%;background:#f0a868} .ih-cal span{font-size:13px;font-weight:700} .ih-cal .we i{background:#fdeac4} .ih-cal .ov i b{background:#d9674f}
+/* 農場的季節行事曆和行情 */
+.ff-cal{display:grid;grid-template-columns:minmax(64px,auto) repeat(12,minmax(0,1fr));gap:3px;align-items:center;margin:6px 0 8px} .ff-cal span{font-size:12px;line-height:1.3;padding-right:4px} .ff-cal small{text-align:center;font-size:11px} .ff-cal small.on{font-weight:700;color:#b4472f}
+.ff-cal i{display:block;height:14px;background:#efe2c4;box-shadow:inset 0 0 0 1px #cdb288} .ff-cal i.y{background:#7fae4e;box-shadow:inset 0 0 0 1px #4f7a30} .ff-cal i.on{outline:2px solid #b4472f;outline-offset:-1px}
+.ff-px button small{display:block;font-size:11px}
+/* 旅宿的競爭和班表 */
+.ihc-vs{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:6px;padding:5px 4px;font-size:14px;border-bottom:1px solid #dcc59a} .ihc-vs b{text-align:right} .ihc-vs.on{background:#fbe6b0}
+.ihs-r{display:grid;grid-template-columns:62px repeat(7,minmax(0,1fr));gap:3px;align-items:center;margin:3px 0} .ihs-r>span{min-width:0;line-height:1.2} .ihs-r>span b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ihs-r>span small{font-size:11px;white-space:nowrap}
+.ihs-r button{min-width:0;height:36px;padding:0;border:0;border-radius:0;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417);font:700 14px/1 inherit;color:#3b2417;cursor:pointer} .ihs-r button:focus-visible{outline:3px solid #2f6fae;outline-offset:1px}
+.ihs-h{margin-top:10px} .ihs-h small{text-align:center;font-size:12px} .ihs-h small.on{font-weight:700;color:#b4472f}
+.ihs-c>i{display:grid;place-items:center;height:24px;font:700 12px/1 inherit;font-style:normal;color:#3b2417;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)}
+.ihs-M{background:#f8da8a} .ihs-E{background:#f0a868} .ihs-N{background:#9fb4dc} .ihs-O{background:#fff7e3} .ihs-g{background:#cfe6a8} .ihs-y{background:#fbe6b0} .ihs-b{background:#f6c3b4}
+.ihs-k{margin:8px 0;font-size:13px} .ihs-k i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)}
+/* AI 公司：接案卡上的算式、頂列的三格 */
+.ai-q{margin:6px 0;padding:6px 8px;background:var(--soft);border-radius:8px;font-size:13px} .ai-q>div{display:flex;justify-content:space-between;gap:8px;line-height:1.55} .ai-q .ai-n{border-top:1px dashed rgba(90,60,40,.35);margin-top:2px;padding-top:2px;font-weight:700} .ai-q small{display:block;margin-top:3px;line-height:1.5}
+.ai-hud{display:none} .ai-co .ai-hud{display:block} .ai-hud span{white-space:nowrap}
+@media(min-width:861px) and (max-width:1560px){.ai-co header .stat.good{display:none}.ai-co header .stat{min-width:52px}} @media(max-width:1240px){.ai-co .ai-hud.ai-w{display:none}} @media(max-width:1060px){.ai-co .ai-hud{display:none}}
+/* 模型工坊：評測報告、模型列表的按鈕 */
+.lt.ai-rp tr>*:first-child{text-align:left} .lt.ai-rp tr>*:nth-child(n+2){text-align:right} .lt.ai-rp th{white-space:normal;word-break:break-all}
+.ai-mb{display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:center}

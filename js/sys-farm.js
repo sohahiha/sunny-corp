@@ -59,7 +59,7 @@ function faDay(L){
   if(G.wx==="storm"){CROP_KEYS.forEach(function(c){if(!CROP[c].in)L.px[c]=clamp(L.px[c]+CROP[c].storm*.32,.55,1.75);});if(hurt>.4)HOOK.log("大雨把田打壞了一些，不過菜價也漲了","bad");L.f.forEach(function(f){f.net=f.gh?1:0;});}
   var r=faRipe(L);if(r.length&&G.day>=L.hold){if(L.auto)faAll(L);else if(!faAsked("farip"))bizAsk("farm","farip",null,3);}
   if(G.day>=L.stD&&G.biz.fc.slice(0,2).indexOf("storm")>=0&&L.f.some(function(f){return f.c&&CROP[f.c].storm>.2&&!f.net;})){L.stD=G.day+9;bizAsk("farm","fastm",null,1);}
-  if(G.day>=L.bugD&&L.f.some(function(f){return f.st==="grow";})&&chance(.022*FAHOW[L.how].bug)){L.bugD=G.day+24;var i=pick(L.f.map(function(f,i){return f.st==="grow"&&!CROP[f.c].in&&!f.gh?i:-1;}).filter(function(i){return i>=0;}).concat(L.f.some(function(f){return f.st==="grow"&&!CROP[f.c].in;})?[]:[-1]));if(i>=0)bizAsk("farm","fabug",{i:i,s:irand(0,FABUG.length-1)},3);}
+  if(G.day>=L.bugD&&L.f.some(function(f){return f.st==="grow";})&&chance(.022*FAHOW[L.how].bug*(L.v2?Math.max(.2,1+ffE("bug")):1))){L.bugD=G.day+24;var i=pick(L.f.map(function(f,i){return f.st==="grow"&&!CROP[f.c].in&&!f.gh?i:-1;}).filter(function(i){return i>=0;}).concat(L.f.some(function(f){return f.st==="grow"&&!CROP[f.c].in;})?[]:[-1]));if(i>=0)bizAsk("farm","fabug",{i:i,s:irand(0,FABUG.length-1)},3);}
 }
 function faAsked(k){return G.biz.todo.some(function(a){return a.kind===k;});}
 function faTrend(L,c){var d=L.dr[c]||0;return d>.007?1:d<-.007?-1:0;}

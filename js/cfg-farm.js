@@ -2,7 +2,20 @@
 /* ================= 行業設定檔：農場 ================= 格式見 cfg-core.js 和 cfg-inn.js */
 CFG.farm={
   info:{name:"農場",ic:"sprout",tone:"#dcebbd",d:"自己開農田、蓋溫室和育苗室，照季節種，看天氣和行情決定什麼時候賣。",start:"三塊空地和一筆開辦費，農田、溫室都要自己蓋",goal:"把一批作物賣到行情以上的好價錢",hard:1},
-  start:{log:"先把農田和倉庫準備好，再開張吧",need:["farmer","picker"],first:"fa2_box",team:["farmer","picker","agron"],skill:[47,44,42],land:["33","13"]},
+  start:{log:"先把農田和倉庫準備好，再開張吧",need:["farmer","picker"],first:"fa2_box",team:["farmer","picker","agron"],skill:[47,44,42],land:["33","13"],
+    shop:{cash:30000,d:"接手一座小農場，照季節種，看天氣和行情決定什麼時候賣。",flow:"農場已經能營業。先看哪塊田可以收，再選要賣給誰",start:"一座能營業的小農場：四塊農田（有一塊可以收了）、育苗室、溫室、冷藏倉庫、農機具庫",log:"前一位老闆把田交給你，有一塊已經可以收了",
+      rooms:[
+        {t:"nursr",at:[0,0,5,4],door:[["h",4,4]],win:[["h",1,4],["h",2,4]],put:"seedt:3 seedbed"},
+        {t:"ghouse",at:[5,0,4,3],door:[["h",8,3]],win:[["h",5,3],["h",6,3]],put:"gbed:2"},
+        {t:"barn",at:[10,0,3,3],door:[["h",12,3]],put:"toolrk"},
+        {t:"coldw",at:[13,0,4,3],door:[["h",16,3]],put:"ckdesk coldcab:2"}],
+      items:[["field",18,0],["field",21,0],["field",18,2],["field",21,2]],
+      after:function(L){var f=L.f.filter(function(x){return x.c&&!x.gh;})[0];if(f){f.g=1;f.st="ripe";f.rd=0;f.q=72;}},
+      take:[
+        {t:"看看田裡長得怎樣",x:"到「專案 → 事業」的「農場的田」。有一塊已經可以收，其他的還在長。",go:"proj:biz",keep:"看過了"},
+        {t:"選要賣給誰",x:"批發照每天的行情，契作價錢穩定。在同一頁的「農場怎麼種、怎麼賣」。",go:"proj:biz",keep:"先照現在的賣",now:function(L){return L.ch;}},
+        {t:"收成第一塊田",x:"按「收成賣掉」就會拿到錢，也可以先放進冷藏倉庫，等價錢好再賣。",go:"proj:biz",ok:function(L){return L.m.cut>0||!faRipe(L).length;}},
+        {t:"等下一塊田長大",x:"時間開始走了。空出來的田會自動再種，作物每天會長大。看好行情和天氣再收。",run:1,go:"proj:biz",keep:"知道了"}]}},
   roles:[
     {id:"farmer",layer:"core",w:2.4,wear:"straw"},
     {id:"agron",layer:"core",w:1.6,pay:1.15,wear:"coat",hue:"leaf",skills:{seed:"育苗",bug:"病蟲害",soil:"土壤",data:"數據"},name:"栽培技師",short:"栽培",color:"#9cc25a",out:"cul",outName:"栽培",ic:"flask",desc:"育苗、看病蟲害。作物的品質看他"},

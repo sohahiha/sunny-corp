@@ -127,7 +127,7 @@ PANELS.org=function(){
       return '<div class="proj"><div class="proj-head">'+roleChip(r)+'<b>'+R.name+' '+n+' 人</b><span class="price">產出 ×'+deptMult(r).toFixed(2)+'</span></div>'+
         sub(m?"主管 "+esc(m.name)+"（"+MGR_STYLES[m.style].name+"："+MGR_STYLES[m.style].desc+"）・能帶 "+sp+" 人"+(n>sp?'<span class="bad-t">，已經超過</span>':""):n>6?'<span class="bad-t">人數變多，需要主管</span>':"還沒有主管")+(R.support?pline("夠用程度",cov(r)*100,pct(cov(r))):"")+
         '<div class="frow">'+sel("deptGoal",Object.keys(DEPT_GOALS).map(function(k){return [r+":"+k,"目標："+DEPT_GOALS[k].name+"（"+DEPT_GOALS[k].desc+"）"];}),r+":"+g,"部門目標")+(m?btn("解除主管","demote",r,"ghost sm"):btn("選主管","mgrDlg",r,"sm"))+'</div></div>';}).join("")+
-      sub("還沒開放的職位："+(ROLE_KEYS.filter(function(r){return openRoles().indexOf(r)<0&&(ROLES[r].ind?ROLES[r].ind===v2co():swOn()||!!indRole(r));}).map(function(r){return ROLES[r].name+"（"+ROLES[r].when+"）";}).join("、")||"無")));
+      sub("還沒開放的職位："+(ROLE_KEYS.filter(function(r){return openRoles().indexOf(r)<0&&(ROLES[r].ind?ROLES[r].ind===v2co():!v2co()&&!(aiOnly()&&AINOROLE.indexOf(r)>=0)||v2co()&&swOn()||!!indRole(r));}).map(function(r){return ROLES[r].name+"（"+ROLES[r].when+"）";}).join("、")||"無")));
 };
 act("deptGoal",function(v){var a=v.split(":");if(a[1]==="none")delete G.dgoal[a[0]];else G.dgoal[a[0]]=a[1];return "";},"部門目標更新了");
 act("demote",function(r){demote(r);return "";});

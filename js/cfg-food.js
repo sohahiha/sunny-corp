@@ -2,7 +2,19 @@
 /* ================= 行業設定檔：餐飲品牌 ================= 格式見 cfg-core.js 和 cfg-inn.js */
 CFG.food={
   info:{name:"餐飲品牌",ic:"dish",tone:"#fce0c0",d:"自己蓋廚房、用餐區和吧台，排菜單、備料，撐過午餐和晚餐的尖峰。",start:"一塊空地和一筆開辦費，廚房、用餐區都要自己蓋",goal:"開出第二家店",hard:1},
-  start:{log:"先把廚房和用餐區蓋好，再開張吧",need:["hchef","waiter"],first:"fd2_box",team:["hchef","waiter","cashr"],skill:[47,44,42],land:[]},
+  start:{log:"先把廚房和用餐區蓋好，再開張吧",need:["hchef","waiter"],first:"fd2_box",team:["hchef","waiter","cashr"],skill:[47,44,42],land:[],
+    shop:{cash:20000,d:"接手一間小食堂，排菜單、備料，撐過午餐和晚餐的尖峰。",flow:"店已經能營業。先看菜單和價錢，準備迎接午餐",start:"一間能營業的小食堂：廚房、用餐區、吧台、小倉庫",log:"前一位老闆把店交給你，爐火還是熱的",
+      rooms:[
+        {t:"kitch",at:[0,0,5,3],door:[["h",4,3]],win:[["v",0,1]],put:"cstove:2 prept"},
+        {t:"fcold",at:[5,0,3,3],door:[["v",5,2],["v",8,2]],put:"ckdesk coldcab"},
+        {t:"dining",at:[0,3,6,4],door:[["h",3,7]],win:[["h",1,7],["h",5,7]],put:"wstat:2 table2:5"},
+        {t:"bbar",at:[6,3,4,3],door:[["v",6,3],["h",9,6]],put:"barct:2 menub"}],
+      items:[],
+      take:[
+        {t:"看看菜單",x:"到「專案 → 事業」的菜單。人氣高的菜客人喜歡，出餐快的尖峰才不會塞車。標愛心的是這一季流行的。",go:"proj:biz",keep:"就賣這幾道",now:function(L){return L.menu;}},
+        {t:"決定賣多少錢",x:"便宜客人多，偏貴賺得多。也可以選每天要準備多少料。",go:"proj:biz",keep:"用現在的價錢",now:function(L){return [L.pr,L.prep,L.foc];}},
+        {t:"撐過第一個尖峰",x:"時間開始走了。午餐和晚餐客人會一起進來，打烊後會告訴你卡在座位、廚房還是外場。",run:1,go:"proj:biz",ok:function(L){return !!L.t;}},
+        {t:"看昨天卡在哪裡",x:"「昨天的兩個尖峰」會寫有多少人沒吃到、原因是什麼。先補最缺的那一個。",go:"proj:biz",keep:"知道了"}]}},
   roles:[
     {id:"hchef",layer:"core",w:1.6,pay:1.25,wear:"chef",hue:"grey",skills:{wok:"熱炒",sauce:"醬汁",menu:"菜單",lead:"帶人"},name:"主廚",short:"主廚",color:"#e6c15a",out:"cok",outName:"出餐",ic:"dish",desc:"決定味道。能力越高，菜越好吃、出餐越快"},
     {id:"cook",layer:"core",w:2.4,pay:.9,wear:"chef",hue:"orange",skills:{wok:"熱炒",cold:"冷盤",bake:"烘焙",fast:"速度"},name:"廚師",short:"廚師",color:"#e9964c",out:"cok",outName:"出餐",ic:"dish",desc:"顧爐台。尖峰時間能出幾份餐，看有幾位廚師"},

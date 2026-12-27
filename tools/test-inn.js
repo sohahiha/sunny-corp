@@ -59,13 +59,13 @@ module.exports=function(group,t,boot){
   });
   /* 旅宿的用語、制度、成就、結局、分館（data-inn2.js、sys-inn5.js） */
   group("inn5",function(){
-    var A=boot(),q=A.q;q('var L,e5,x5,y5;function A5(){L=v2L("inn");memoClear();}function N5(s,st){newGame({name:"x",color:"sun",style:st||"tech",diff:"normal",seed:s||5,co:"inn"});BUILD("inn");indOpen("inn");G.money=5e8;A5();}');
+    var A=boot(),q=A.q;q('var L,e5,x5,y5;function A5(){L=v2L("inn");memoClear();}function N5(s,st){newGame({name:"x",color:"sun",style:st||"tech",diff:"normal",seed:s||5,co:"inn",bare:true});BUILD("inn");indOpen("inn");G.money=5e8;A5();}');
     q('NG("inn");ihT("公司階級")');
     t("換過的字不會再被換一次，也沒有兩種換法",q('(function(){var m={},bad=[];ihPairs().forEach(function(p){if(m[p[0]]&&m[p[0]]!==p[1])bad.push(p[0]);m[p[0]]=m[p[0]]||p[1];});Object.keys(m).forEach(function(k){var a=ihWord(k);if(ihWord(a)!==a)bad.push(k+">"+a);});x5=bad.join();return !bad.length;})()'),q('x5'));
     t("常用的字都換成旅宿的說法",q('x5=[ihT("到「專案 → 事業」看看"),ihT("目前沒有專案。到「專案」接案。"),ihT("新創工作室"),ihT("使用者"),ihT("商戰"),ihT("集團"),ihT("園區")].join();x5===["到「訂單 → 營運」看看","目前沒有訂單。到「訂單」看看有誰來問。","小型民宿","住客","競爭","連鎖品牌","庭院"].join()'),q('x5'));
     t("公司自己取的名字不換",q('G.name="產品專案社";x5=ihT("「產品專案社」的專案");G.name="x";x5==="「產品專案社」的訂單"'),q('x5'));
-    t("別的行業、舊玩法一個字都不換",q('NG("food");var a5=ihT("專案、產品、辦公室");NG("soft");var b5=ihT("專案、產品、辦公室");a5===b5&&a5==="專案、產品、辦公室"&&!ihOn()'));
-    t("民宿主人開旅宿多 $1,000",q('newGame({name:"x",color:"sun",style:"innkeep",diff:"normal",seed:5,co:"inn"});x5=G.money;var _sy=sty;sty=function(k,d){return k==="room"?0:_sy(k,d);};newGame({name:"x",color:"sun",style:"innkeep",diff:"normal",seed:5,co:"inn"});sty=_sy;y5=G.money;x5===y5+1000'),q('x5+">"+y5'));
+    t("舊玩法和其他行業一個字都不換，餐飲和農場換成自己的字",q('function W5(k){NG(k);return ihT("專案、產品、辦公室");}var b5=["soft","build","ip"].map(W5),a5=[W5("food"),W5("farm")];b5.every(function(x){return x==="專案、產品、辦公室";})&&a5[0]!==a5[1]&&!/專案|[^農]產品|辦公室|旅宿/.test(a5.join())&&!ihOn()'),q("a5.concat(b5).join()"));
+    t("民宿主人開旅宿多 $1,000",q('newGame({name:"x",color:"sun",style:"innkeep",diff:"normal",seed:5,co:"inn",bare:true});x5=G.money;var _sy=sty;sty=function(k,d){return k==="room"?0:_sy(k,d);};newGame({name:"x",color:"sun",style:"innkeep",diff:"normal",seed:5,co:"inn",bare:true});sty=_sy;y5=G.money;x5===y5+1000'),q('x5+">"+y5'));
     t("文化和制度真的有效果",q('N5();var g0=ihGoal(L),c0=ihCleanM(L),d0=ihDemand(L,0);G.progs.review=1;var g1=ihGoal(L);G.progs={ship:1};var c1=ihCleanM(L);G.progs={talk:1};var d1=ihDemand(L,0);G.progs={};g1===g0+2&&Math.abs(c1/c0-1.06)<.001&&Math.abs(d1/d0-1.015)<.001'),q('[g0,g1,c0,c1,d0,d1].join()'));
     t("旅宿定位的好壞處真的有效果",q('var r0=ihRent(L),f0=ihFee(L);G.posi="lux";var r1=ihRent(L);G.posi="plat";var f1=ihFee(L);G.posi=null;Math.abs(r1/r0-1.08)<.001&&Math.abs(f1/f0-.9)<.001'));
     t("在地社群比較容易找到櫃台和房務",q('function CT(c){var n=0,a=0;for(var i=0;i<60;i++){G.used={};refreshCands(c);G.cands.forEach(function(x){a++;if(IHNEAR.indexOf(x.role)>=0)n++;});}return n/a;}x5=CT("agency");y5=CT("social");y5>x5'),q('x5+">"+y5'));
@@ -78,5 +78,49 @@ module.exports=function(group,t,boot){
     t("海外分館和分館的存檔讀回來，接下來每天都一樣",q('var a=serialize();DAYS(15);var x=G.money+"|"+JSON.stringify(G.world)+JSON.stringify(G.subs);applySave(a);DAYS(15);x===G.money+"|"+JSON.stringify(G.world)+JSON.stringify(G.subs)'));
     t("庭院只能蓋旅宿用得到的大樓",q('ihCbKeys().length===CB_KEYS.length-3&&lotBlock("C1","rd")==="旅宿用不到這種大樓"&&!/機房|硬體/.test(campFx(CB.fab.fx)+campFx(CB.cloud.fx))'));
     t("開了軟體事業線，就變回原本的字",q('N5();G.stage=5;memoClear();x5=ihT("專案、產品");e5=swOpen();x5==="訂單、服務"&&!ihOn()&&ihT("專案、產品")==="專案、產品"'));
+  });
+  /* 旅宿的競爭和班表（data-inn3.js、sys-inn6.js） */
+  group("inn6",function(){
+    var A=boot(),q=A.q;q('var L,C,S6,x6,y6,s6;function A6(){L=v2L("inn");C=L.cp;S6=L.sh;memoClear();}function N6(s){NG("inn",s||5);BUILD("inn");indOpen("inn");G.money=5e6;A6();}function H6(r,k){var s=newStaff(r,k||50);s.seat=null;G.staff.push(s);memoClear();return s;}N6();DAYS(2);A6();');
+    t("新開的旅宿有競爭和班表，班表一開始是關的",q('isObj(C)&&S6.on===0&&C.re===0&&ihsGoal(L)===0&&ihsClean(L)===1'));
+    t("只有旅宿開局有，餐飲、農場、軟體沒有",q('x6=["food","farm","soft"].map(function(k){NG(k);return !ihcOn();}).join();x6==="true,true,true"'),q('x6'));
+    q('N6();DAYS(2);A6();L.nb.forEach(function(b){b.war=0;b.pact=0;});');
+    t("有人降價才會照應對方式做，恢復原價就停",q('ihcReSet(1);var r0=ihcRentX(L),d0=ihcDem(L);L.nb[0].war=3;var r1=ihcRentX(L),d1=ihcDem(L);ihcReSet(2);var g2=ihGoal(L),r2=ihcRentX(L);L.nb[0].war=0;var g3=ihGoal(L);r0===1&&Math.abs(r1-.9)<1e-9&&d1>d0+.1&&r2===1&&Math.abs(g2-g3-1.5)<1e-9'));
+    t("評價越高、買廣告，訂房網站排名越前面；關掉就沒有排名",q('L.ota=1;L.rv=45;var a=ihcOtaRank(L);L.rv=85;var b=ihcOtaRank(L);var e=ihcAdSet(2),c=ihcOtaRank(L);var x=ihcOtaX(L);L.ota=0;var z=ihcOtaX(L);L.ota=1;L.rv=60;e===""&&b<a&&c<b&&c>=1&&a<=60&&x>0&&z===0'),q('[a,b,c].join()'));
+    t("排名帶來的客人有上下限，全部手段加起來不超過 +35%",q('IHMV_KEYS.forEach(function(m){C.mv[m]=G.day+9;});C.fame=G.day+9;L.nb[0].war=2;C.re=1;var v=ihcDem(L);C.mv={};C.fame=0;C.re=0;L.nb[0].war=0;C.ad=0;v<=1.35'),q('v'));
+    t("搶客手段要花錢，有效期間和冷卻都算",q('var m0=G.money;ihcMvGo("early")===""&&G.money===m0-ihcMvCost("early")&&ihcMv(L,"early")&&/進行/.test(ihcMvBlock(L,"early"))&&(DAYS(29),A6(),!ihcMv(L,"early")&&/才能再用/.test(ihcMvBlock(L,"early")))'),q('ihcMvBlock(L,"early")'));
+    t("部落客照實寫：評價低會扣分",q('L.rv=80;var a1=L.rv;ihcMvGo("kol");var u=L.rv>a1;C.mvD={};C.mv={};L.rv=40;ihcMvGo("kol");u&&L.rv<40'));
+    t("口碑對決五週比五項，比完有輸贏",q('N6(7);DAYS(1);A6();L.rv=95;L.nb[0].rv=30;L.nb[0].pact=0;x6=ihcDuGo(0);var b0=L.nb[0].n;x6===""&&!!ihcDuBlock(L,L.nb[1])&&(DAYS(14),A6(),C.du&&C.du.i===2&&C.du.h.length===2&&C.du.me+C.du.op===2)&&(DAYS(21),A6(),!C.du&&C.dw+C.dl===1&&/才能再比/.test(ihcDuBlock(L,L.nb[1])))'),q('x6+JSON.stringify(C)'));
+    t("多花心思一週只能一次",q('C.duD=-99;L.nb[1].pact=0;ihcDuGo(1);ihcPush()===""&&ihcPush()!==""&&C.du.up===1'));
+    t("對手歇業，對決就結束",q('L.nb.splice(1,1);ihcDuWeek(L);C.du===null'));
+    q('N6(9);DAYS(1);A6();for(i=0;i<5&&innAll().length<6;i++){G.stage=1;autoRoom("guest");}DAYS(12);A6();H6("resv");');
+    t("包棟搶單：越便宜越容易搶到，機率都在 0～1",q('var a=null;for(i=0;i<20&&!a;i++)a=ihcBidMake(L);var p=IHBP.map(function(_,i){return ihcBidP(L,a,i);});p[1]>p[0]&&p[0]>p[2]*.9&&p.every(function(v){return v>0&&v<1;})&&a.r<=innKeys().length&&a.f.length===2'),q('JSON.stringify(a)+p'));
+    t("搶到就變成訂單，收到訂金，價錢照報價",q('ihcBidP=function(){return 1;};var n0=ihOrds().length,m0=G.money;x6=ihcBidGo(L,a,1);var o=ihOrds()[ihOrds().length-1];ihOrds().length===n0+1&&G.money>m0&&o.st.d===a.d&&o.st.r===a.r&&o.client===IHBB[a.k][0]&&C.bw===1'),q('x6+JSON.stringify(ihOrds())'));
+    t("房間不夠就搶不到，不會超賣",q('var b9={k:0,d:a.d,n:a.n,r:innKeys().length,v:5000,f:[]};var n1=ihOrds().length;x6=ihcBidGo(L,b9,1);ihOrds().length===n1&&C.bl===1'),q('x6'));
+    t("來問包棟會排進待決定的事，不理它也會處理掉",q('bizAsk("inn","ihbid",ihcBidMake(L)||a,5);var h1=faAsked("ihbid"),tx=askText(G.biz.todo[G.biz.todo.length-1]);DAYS(6);A6();h1&&tx.ch.length===4&&!/undefined|NaN/.test(JSON.stringify(tx)+tx.title+tx.text)&&!faAsked("ihbid")'),q('JSON.stringify(tx)'));
+    /* 班表 */
+    q('N6(5);DAYS(1);A6();');
+    t("開始排班會先排好一份，每個人都有休假",q('ihsToggle()===""&&S6.on===1&&ihsWho().length>0&&ihsWho().every(function(s){return /^[MENO]{7}$/.test(ihsRow(L,s))&&ihsWork(ihsRow(L,s))===5;})'),q('JSON.stringify(S6)'));
+    t("幫我排：三個櫃台會分散在三段班，而且比自己喬好",q('while(staffOf("recep").length<3)H6("recep");ihsAuto(L);var l=ihsDeskL().map(function(s){return ihsRow(L,s).replace(/O/g,"").charAt(0);}).filter(function(c,i,z){return z.indexOf(c)===i;});l.length>=2&&ihsPlus(L,ihsWeekDesk(L,S6.r))>0'),q('JSON.stringify(S6.r)+ihsWeekDesk(L,S6.r)'));
+    t("三個櫃台的時候，每天櫃台都有人",q('ihsDays(S6.r)===7'),q('JSON.stringify(S6.r)'));
+    t("兩個櫃台以下按「幫我排」也不會變差",q('y6=[1,2].map(function(n){while(ihsDeskL().length>n)G.staff.splice(G.staff.indexOf(ihsDeskL()[0]),1);memoClear();ihsAuto(L);return ihsPlus(L,ihsWeekDesk(L,S6.r));});y6.every(function(v){return v>-.5;})'),q('y6.join()'));
+    t("房務排在週末比排在平日快，沒排就變慢",q('while(staffOf("maid").length<2)H6("maid");var m=staffOf("maid"),r={};function W6(a,b){r={};m.forEach(function(s,i){r[s.id]=i%2?b:a;});return ihsWeekBed(L,r);}var a1=W6("OOMMMMM","MMOOMMM"),a2=W6("MMMMMOO","MMMMMOO"),a3=W6("OOOOOOO","OOOOOOO");a1>a2&&a2>a3&&ihsCleanX(a3)<1&&ihsCleanX(a1)>1&&ihsCleanX(a1)<1.12'),q('[a1,a2,a3].join()'));
+    t("點一格換一種班，一週至少休一天",q('s6=ihsWho("maid")[0];S6.r[s6.id]="MMMMMMO";var e1=ihsCell(s6.id,6);S6.r[s6.id]="MMMMMOO";var e2=ihsCell(s6.id,5);/休一天/.test(e1)&&e2===""&&ihsRow(L,s6)==="MMMMMMO"'),q('e1+e2'));
+    t("多上一天要付加班費，也比較累",q('var o=ihsOt(L),f=ihsFeel(s6,"MMMMMMO"),g=ihsFeel(s6,"MMMMMOO");o>0&&f[1]>g[1]&&f[0]<g[0]'));
+    t("下班沒多久又上班會變累，連休兩天會恢復",q('var a=ihsFeel(s6,"EMEMEOO"),b=ihsFeel(s6,"EEEEEOO"),c=ihsFeel(s6,"EEOEOEE");a[1]>b[1]&&c[1]>b[1]'));
+    t("新來的人自動補進班表，離職的拿掉",q('var n=H6("recep");DAYS(1);A6();var h=!!S6.r[n.id];G.staff.splice(G.staff.indexOf(findStaff(n.id)),1);memoClear();DAYS(1);A6();h&&!S6.r[n.id]'));
+    t("臨時請假：那天休假，准假士氣變高，過了就清掉",q('s6=staffOf("recep")[0];S6.r[s6.id]="EEEEEEE";var d=G.day+3;bizAsk("inn","ihswap",{s:s6.id,d:d,t:1},3,-1);var a=G.biz.todo[G.biz.todo.length-1],tx=askText(a),mo=s6.mor=50;askDo(a.id,0);A6();findStaff(s6.id).mor===56&&ihsAt(L,s6,ihDow(d),d)==="O"&&ihsAt(L,s6,ihDow(d+7),d+7)==="E"&&tx.ch.length===3&&!/undefined|\\{/.test(tx.title+tx.text)&&(DAYS(5),A6(),!S6.x.length)'),q('JSON.stringify(S6.x)+tx.text'));
+    t("沒有館長就不會每週自動重排",q('S6.au=1;var s=ihsWho("maid")[0];S6.r[s.id]="MOMOMOM";DAYS(7);A6();S6.r[s.id]==="MOMOMOM"&&(H6("innmgr"),DAYS(7),A6(),S6.r[s.id]!=="MOMOMOM")'));
+    t("關掉班表，評價和打掃都回到原本",q('ihsToggle();A6();ihsGoal(L)===0&&ihsClean(L)===1'));
+    /* 競爭裡的對戰 */
+    t("開張以後能打口碑戰，也能辦試住",q('N6();x6=typeBlock("prod");G.war.prep=[];y6=prepAdd("ver");x6===""&&y6===""'),q('x6+"/"+y6'));
+    t("旅宿的人算戰力，職位名單算完會換回來",q('N6();var r0=WTYPE.prod.roles.join(),w0=myComp("prod");L.rv=90;var w1=myComp("prod");L.rv=40;var w2=myComp("prod");w1.prod>w2.prod&&WTYPE.prod.roles.join()===r0'),q('JSON.stringify(w1)'));
+    t("對戰條件是旅宿做得到的，其他行業照原本",q('N6();G.war.lv=9;var a=typeBlock("client"),l=W().lv;NG("food");var f=typeBlock("client");!/會議室|專利|硬體|平台/.test(a)&&!/訂房專員/.test(f)'),q('a+"/"+f'));
+    /* 存檔 */
+    q('N6(6);DAYS(2);A6();ihsToggle();ihcReSet(2);ihcAdSet(1);ihcMvGo("early");L.nb[0].pact=0;ihcDuGo(0);DAYS(3);A6();');
+    t("存檔讀回來，接下來每天都一樣",q('var a=serialize();DAYS(20);var x=G.money+"|"+JSON.stringify(v2L("inn"));applySave(a);DAYS(20);x===G.money+"|"+JSON.stringify(v2L("inn"))'));
+    t("上一版的旅宿存檔讀得進來，沒有競爭和班表也能接著玩",q('var o=JSON.parse(serialize()),z=(o.g||o).biz.lines.inn;delete z.cp;delete z.sh;applySave(JSON.stringify(o));A6();!!C&&S6.on===0&&(DAYS(10),A6(),BADNUM()==="")'));
+    t("壞掉的欄位會自己修好",q('var o=JSON.parse(serialize()),z=(o.g||o).biz.lines.inn;z.cp={re:9,ad:"x",mv:{cut:"a",zz:3},mvD:5,du:{n:3},duD:null,fame:"b",bw:-3};z.sh={on:"y",r:{1:"ABC",2:"MMMMMOO",3:7},x:[[1],3,[2,"q"]]};applySave(JSON.stringify(o));A6();C.re===0&&C.ad===0&&!C.mv.cut&&!C.mv.zz&&isObj(C.mvD)&&C.du===null&&C.bw===0&&Object.keys(S6.r).every(function(i){return /^[MENO]{7}$/.test(S6.r[i]);})&&!S6.x.length&&(DAYS(10),BADNUM()==="")'),q('JSON.stringify([C,S6])'));
+    t("連續玩半年，數字都正常",q('N6(12);ihsToggle();for(i=0;i<168;i++){if(i%30===0){IHMV_KEYS.forEach(function(m){ihcMvGo(m);});L.nb.some(function(b,j){return !ihcDuGo(j);});}G.biz.todo.slice().forEach(function(a){askDo(a.id,i%3);});DAYS(1);A6();}BADNUM()===""&&C.dw+C.dl>=2&&C.bw+C.bl>=1'),q('BADNUM()+JSON.stringify(C)'));
   });
 };

@@ -41,7 +41,6 @@ act("tstfGo",tstfGo,"他說：「我試試看。」","good");
 var _tmTalent=UIB.talent;UIB.talent=function(L){return _tmTalent(L)+groupCard(L)+goodsCard(L)+abroadArtCard(L)+galaCard(L)+staffArtCard(L);};
 
 /* ================= AI ================= */
-var _tmAico=UIB.aico;UIB.aico=function(L){var h=_tmAico(L),b='<div class="btnrow">'+btn("訓練新模型","aiDlg","","sm")+'</div>';h=h.replace(sub("事業 2 級以後，可以訓練自己的模型。"),sub("現在可以拿別人公開的模型來微調，要的算力很少。事業 2 級以後，可以從頭訓練自己的。")+b);if(L.bk>0&&!L.train)h=h.replace(b,sub("上次停下來退回的算力，可以抵 "+Math.round(L.bk)+" 單位。")+b);return h;};
 
 /* ================= 餐飲：菜單可以分類看、聯名商品 ================= */
 function collabCard(L){

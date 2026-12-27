@@ -46,10 +46,10 @@ IN2.farm={
   },
   day:function(L){
     fmSync(L);faDay(L);L.m.x+=indWageDay();
-    if((G.dow===5||G.dow===6)&&roomsOf("agtour").length&&G.wx!=="storm"){var v=360*opsMul()*(G.wx==="rain"?.5:1)*clamp(.5+G.rep/90,.5,1.5)*Math.min(2,roomLvSum("agtour"))*rand(.8,1.2);bizInc("farm",v,false,"觀光體驗");L.m.tour+=v;L.m.r+=v;}
+    if((G.dow===5||G.dow===6)&&roomsOf("agtour").length&&G.wx!=="storm"){var v=360*opsMul()*(G.wx==="rain"?.5:1)*clamp(.5+G.rep/90,.5,1.5)*Math.min(2,roomLvSum("agtour"))*rand(.8,1.2)*(1+ffE("tour"));bizInc("farm",v,false,"觀光體驗");L.m.tour+=v;L.m.r+=v;}
   },
   week:function(L){var v=L.stock.map(function(s){return s.v;});IND_OLD.farm.week(L);L.stock.forEach(function(s,i){s.v=Math.round(s.v+(v[i]-s.v)*.4*cov("fwh"));});},
-  month:function(L){var x=n4Cost((sum(L.f,function(f){return f.gh?60:32;})*faBig(L)+fmCold()*18+120)*opsMul());bizPay("farm",x,"水電與農具");L.m.x+=x;},
+  month:function(L){var x=n4Cost((sum(L.f,function(f){return f.gh?60:32;})*faBig(L)+fmCold()*18+120)*opsMul()*(1+ffE("pw")));bizPay("farm",x,"水電與農具");L.m.x+=x;},
   quarter:function(L){L.qn=0;L.qg=0;L.px[pick(CROP_KEYS)]=rand(1.25,1.5);},
   why:function(L){
     if(!roomsOf("nursr").length)return "沒有可以用的育苗室，田空著也種不了。";if(!L.f.length)return "還沒有田。到「建造」在空地放農田。";var r=faRipe(L).length,b=L.f.filter(function(f){return f.so<40;}).length;if(r)return "有 "+r+" 塊田熟了，等你決定要不要收。";

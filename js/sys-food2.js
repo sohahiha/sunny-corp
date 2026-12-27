@@ -36,18 +36,18 @@ IN2.food={
   idle:function(L){L.t=null;},
   day:function(L){
     var wk=G.dow===4||G.dow===5,D=own(function(){return fdWant(L,wk)*rand(.88,1.12);}),F=FD_FOC[L.foc],S=fdSeats(),K=fdCook(L),T=fdTurn(L),st={},m=L.m,o=opsMul(.6),need=1.02+.06*L.prep;
-    var out=roomsOf("takeo").length&&L.dl?D*.3*(G.wx==="rain"||G.wx==="storm"?1.6:1)*Math.min(1.5,.7+.3*roomLvSum("takeo")):0;
+    var out=roomsOf("takeo").length&&L.dl?D*.3*(G.wx==="rain"||G.wx==="storm"?1.6:1)*Math.min(1.5,.7+.3*roomLvSum("takeo"))*(1+ffE("dl")):0,hold=roomsOf("waita").length*.15+ffE("hold");
     [["lu",.48,F[1]],["di",.52,F[2]]].forEach(function(x){
-      var d=D*x[1],k=K*x[2],s=S*T*(.75+.25*x[2]),od=out*x[1],use=Math.min(k,d+od),g=Math.min(d,s,k*(d/(d+od||1)),D*x[1]*need);
+      var d=D*x[1],k=K*x[2],s=S*T*(.75+.25*x[2]),od=out*x[1],use=Math.min(k,d+od),g=Math.min(d,s,k*(d/(d+od||1)),D*x[1]*need);if(hold>0&&d>s&&g>=s)g=Math.min(d,g+Math.min((d-s)*Math.min(.45,hold),s*.12,Math.max(0,k-od-g)));      // 願意等的人，等前一桌吃完再坐
       st[x[0]]={d:Math.round(d),k:Math.round(k),s:Math.round(s),g:Math.round(g),o:Math.min(od,Math.max(0,k-g)),ld:k?Math.min(2,(d+od)/k):2};
     });
     var g=st.lu.g+st.di.g,oo=st.lu.o+st.di.o,ld=(st.lu.ld+st.di.ld)/2,wait=clamp(8+13*Math.pow(ld,1.6)+(1-covOf("srv"))*9,7,55);
     var lost=st.lu.d+st.di.d-g,dk=Math.max(0,st.lu.d-st.lu.k)+Math.max(0,st.di.d-st.di.k),ds=Math.max(0,st.lu.d-st.lu.s)+Math.max(0,st.di.d-st.di.s);
-    var p=fdCheck(L),dr=staffOf("barten").length?g*2.6*o*(.6+.6*covOf("brw")):0,ri=g*p+dr,ro=oo*p*.95,cu=ro*.3*(1-.85*cov("rider")),fr=foodRatio(L)*mkOf("food"),ws=fdWaste(L),fd=((ri-dr)+ro)*fr/(1-ws)+dr*.22;
+    var p=fdCheck(L),dr=staffOf("barten").length?g*2.6*o*(.6+.6*covOf("brw"))*(1+ffE("drink")):0,ri=g*p+dr,ro=oo*p*.95,cu=ro*ffCut(L)*(1-.85*cov("rider"))+ro*.04*(ffSu("pack")-1),fr=foodRatio(L)*mkOf("food"),ws=fdWaste(L),fd=((ri-dr)+ro)*fr/(1-ws)+dr*.22*ffSu("dri");
     st.neck=lost<D*.06?"guest":dk>=ds?"cook":covOf("srv")<.6?"serve":"seat";st.wait=Math.round(wait);st.out=Math.round(oo);st.rev=Math.round(ri+ro);st.lost=Math.max(0,Math.round(lost));L.t=st;
     bizBook("food",[["內用",g*p],["飲料",dr],["外送",ro],["食材",-fd],["外送抽成",-cu]],null,BIZ.food.eco[G.econ.k]||1);
     m.g+=g;m.gi+=g;m.st+=S;m.ri+=ri;m.ro+=ro;m.r+=ri+ro;m.f+=fd;m.ws+=fd*ws;m.w+=indWageDay();m.cu+=cu;G.stats.bowls=(G.stats.bowls||0)+g+st.out;
-    L.q+=(fd2Q(L)-L.q)*.06;L.fm*=.94;var tg=clamp(L.q*.72+9+(covOf("srv")-.6)*20-Math.max(0,wait-19)*.9-(FD_PRICE[L.pr][1]-1)*40+(roomLvSum("dining")-1)*4+(staffOf("barten").length?2:0)+(roomsOf("waita").length&&lost>4?2:0),5,99);L.rv=clamp(L.rv+(tg-L.rv)*.04,5,99);
+    L.q+=(fd2Q(L)-L.q)*.06;L.fm*=.94;var tg=clamp(L.q*.72+9+(covOf("srv")-.6)*20-Math.max(0,wait-19)*.9-(FD_PRICE[L.pr][1]-1)*40+(roomLvSum("dining")-1)*4+(staffOf("barten").length?2:0)+(roomsOf("waita").length&&lost>4?2:0)+ffE("rv"),5,99);L.rv=clamp(L.rv+(tg-L.rv)*.04,5,99);
   },
   week:function(L){
     L.qx*=.96;if(L.shops.length||L.fr){var pl=shopPlus(L),S={rev:0,food:0,cut:0,rent:0,run:0},add=0,ck=indLic("fac")&&roomsOf("ckit").length?.88:1;
@@ -57,7 +57,7 @@ IN2.food={
     }
     if(L.rv<46&&chance((46-L.rv)*.004))bizAsk("food","fsafe",null,3);
   },
-  month:function(L){bizPay("food",(fdSeats()*9+K_GAS*Math.max(1,indItem("cstove")))*opsMul(.6),"瓦斯水電");},
+  month:function(L){bizPay("food",(fdSeats()*9+K_GAS*Math.max(1,indItem("cstove")))*opsMul(.6)*(1+ffE("gas")),"瓦斯水電");},
   why:function(L){
     var t=L.t,m=mkOf("food"),l=L.shops.filter(function(s){return s.nt<0;}).sort(function(a,b){return a.nt-b.nt;});if(!t)return "";
     if(t.lost>3)return "昨天有 "+t.lost+" 位客人沒吃到，因為"+FD_NECK[t.neck]+"。"+({cook:"多找一位廚師，或換出餐快的菜。",seat:"多擺幾張桌子。",serve:"多找一位服務生。",prep:"多備一點料。"}[t.neck]||"");

@@ -119,17 +119,21 @@ function fdPeak(n,p,neck){
   var mx=Math.max(1,p.d,p.k,p.s);function r(t,v,c,b){return '<div class="fd-r'+(b?" bad-t":"")+'"><span>'+t+'</span><i style="width:'+Math.max(3,Math.round(v/mx*100))+'%;background:'+c+'"></i><b>'+v+'</b></div>';}
   return bzHead(n+"：吃到 "+p.g+" 人")+'<div class="fd-peak">'+r("想來的人",p.d,"#7fb2d8")+r("座位夠坐",p.s,"#efc160",neck==="seat"||neck==="serve")+r("廚房做得出",p.k,"#e8923c",neck==="cook")+'</div>';
 }
+/* 菜單：事業頁和「菜單與品牌」都用這一張 */
+function fdMenuCard(L){
+  var cs=dishCats(L.menu),dc=bf("dcat","all"),dl=Object.keys(DISH).filter(function(k){return dc==="all"||(dc==="on"?L.menu.indexOf(k)>=0:DCAT_OF[k]===dc);});
+  return card("餐飲菜單",sub("選 "+FMENU[0]+" 到 "+FMENU[1]+" 道。人氣越高，客人越多；「本」是食材成本；「快」是出餐速度，尖峰才不會塞車。這一季流行：<b>"+L.hot.map(function(k){return DISH[k][0];}).join("、")+"</b>")+
+    '<div class="chip-row">'+[["all","全部"],["on","菜單上的"]].concat(Object.keys(DCAT).map(function(k){return [k,DCAT[k][0]];})).map(function(q){return '<button type="button" class="'+(q[0]===dc?"on":"")+'" data-act="bfs" data-v="dcat:'+q[0]+'">'+q[1]+'</button>';}).join("")+'</div>'+
+    '<div class="chip-row bz-menu">'+dl.map(function(k){var D=DISH[k];return '<button class="'+(L.menu.indexOf(k)>=0?"on":"")+'" data-act="fdDish" data-v="'+k+'">'+D[0]+(L.hot.indexOf(k)>=0?" ♥":"")+'<small>人氣'+D[1]+" 本"+D[2]+" 快"+D[3]+'</small></button>';}).join("")+'</div>'+
+    sub("菜單力 ×"+menuMul(L).toFixed(2)+"・出餐速度 "+menuFast(L).toFixed(1)+"・現在有 "+cs+" 類菜"+(cs>=3?"":"，湊到 3 類客人會多一點")+"・試吃出的拿手菜 "+L.sig+"/3")+'<div class="btnrow">'+btn("全公司試吃新菜 "+fmtMoney(bizUnit()*.8),"fdNew","","sm",G.day-L.newD<28)+'</div>');
+}
 UI2.food=function(L){
   var t=L.t,h,c={};L.shops.forEach(function(s,i){(c[s.t]=c[s.t]||[]).push(i);});
   h=card("昨天的兩個尖峰",(t?'<div class="statline">'+stat2("客人",(t.lu.g+t.di.g)+" 位")+stat2("外送",t.out+" 份")+stat2("營業額",bzM(t.rev))+'</div>'+fdPeak("午餐",t.lu,t.neck)+fdPeak("晚餐",t.di,t.neck)+'<p class="advice'+(t.lost>8?" warn":"")+'">'+(t.lost>3?"有 "+t.lost+" 位客人沒吃到。":"")+"現在卡在："+FD_NECK[t.neck]+"。"+({cook:"多找一位廚師，或換出餐快的菜。",seat:"多擺幾張桌子，或讓桌子空出來更快。",serve:"多找一位服務生。",guest:"換流行的菜、辦宣傳，讓更多人知道。",prep:"多備一點料。"})[t.neck]+'</p>'+sub("出餐大約 "+t.wait+" 分鐘・一共 "+fdSeats()+" 個座位，一張椅子每個尖峰坐 "+fdTurn(L).toFixed(1)+" 輪"):sub("今天是第一天營業，明天就看得到結果。"))+
     pline("顧客評分",L.rv)+pline("味道",L.q)+'<div class="btnrow">'+btn("辦宣傳活動 "+fmtMoney(fdAdCost()),"fdAd","","ghost sm",G.day-(L.adD||-99)<14||G.money<fdAdCost())+'</div>');
   h+=card("人手和價位",bzHead("人手放在哪裡")+bzPick("fdSet","foc:",FD_FOC.map(function(x,i){return [i,x[0]];}),L.foc)+bzHead("賣多少錢")+bzPick("fdSet","pr:",FD_PRICE.map(function(x,i){return [i,x[0],"×"+x[1]];}),L.pr)+bzHead("每天要準備多少料")+bzPick("fdPrep","",FPREP.map(function(p,i){return [i,p[0],p[3]];}),L.prep)+
-    (roomsOf("takeo").length?bzTog("做外送","下雨天會變多。平台抽三成，有外送員就少抽很多","fdSet","dl:"+(L.dl?0:1),L.dl):sub("蓋外帶窗口，就能做外送。"))+sub("食材行情 "+pct(mkOf("food"))+"・每天大約有 "+pct(fdWaste(L))+" 的食材會丟掉。平均一位客人花 $"+Math.round(fdCheck(L))+"。"));
-  var cs=dishCats(L.menu),dc=bf("dcat","all"),dl=Object.keys(DISH).filter(function(k){return dc==="all"||(dc==="on"?L.menu.indexOf(k)>=0:DCAT_OF[k]===dc);});
-  h+=card("餐飲菜單",sub("選 "+FMENU[0]+" 到 "+FMENU[1]+" 道。人氣越高，客人越多；「本」是食材成本；「快」是出餐速度，尖峰才不會塞車。這一季流行：<b>"+L.hot.map(function(k){return DISH[k][0];}).join("、")+"</b>")+
-    '<div class="chip-row">'+[["all","全部"],["on","菜單上的"]].concat(Object.keys(DCAT).map(function(k){return [k,DCAT[k][0]];})).map(function(q){return '<button type="button" class="'+(q[0]===dc?"on":"")+'" data-act="bfs" data-v="dcat:'+q[0]+'">'+q[1]+'</button>';}).join("")+'</div>'+
-    '<div class="chip-row bz-menu">'+dl.map(function(k){var D=DISH[k];return '<button class="'+(L.menu.indexOf(k)>=0?"on":"")+'" data-act="fdDish" data-v="'+k+'">'+D[0]+(L.hot.indexOf(k)>=0?" ♥":"")+'<small>人氣'+D[1]+" 本"+D[2]+" 快"+D[3]+'</small></button>';}).join("")+'</div>'+
-    sub("菜單力 ×"+menuMul(L).toFixed(2)+"・出餐速度 "+menuFast(L).toFixed(1)+"・現在有 "+cs+" 類菜"+(cs>=3?"":"，湊到 3 類客人會多一點")+"・招牌菜 "+L.sig+"/3")+'<div class="btnrow">'+btn("全公司試吃新菜 "+fmtMoney(bizUnit()*.8),"fdNew","","sm",G.day-L.newD<28)+'</div>');
+    (roomsOf("takeo").length?bzTog("做外送","下雨天會變多。平台抽 "+pct(ffCut(L))+"，有外送員就少抽很多","fdSet","dl:"+(L.dl?0:1),L.dl):sub("蓋外帶窗口，就能做外送。"))+sub("食材行情 "+pct(mkOf("food"))+"・每天大約有 "+pct(fdWaste(L))+" 的食材會丟掉。平均一位客人花 $"+Math.round(fdCheck(L))+"。"));
+  h+=fdMenuCard(L);
   var sl=L.shops.slice().sort(function(a,b){return (a.nt||0)-(b.nt||0);});
   h+=card("分店（"+L.shops.length+"/"+Math.min(FCAP[L.lv],Math.max(L.shops.length,fd2Span()))+"）",(indLic("hyg")?"":'<p class="advice">要先有衛生管理人員，才能開分店。</p>')+sub("現在的人手管得動 "+fd2Span()+" 家。每多一位店長可以多管 2 家，每位區經理多管 7 家。")+
     (sl.length?longList("fdS",sl,function(s){var i=L.shops.indexOf(s),b=s.b||1,q=!s.a||s.nt>=0?(s.why||b<.9?"y":"g"):"r";return '<div class="item"><span class="who"><b>'+esc(s.n)+"・"+FSHOP[s.t].name+'</b><small>'+lamp(q,q==="g"?"生意 "+pct(b):s.why||"生意 "+pct(b))+(s.a?"・上週"+(s.nt<0?"賠 ":"賺 ")+fmtMoney(Math.abs(s.nt)):"・剛開幕")+'</small></span><span class="price">'+btn("收掉","fdClose",i,"ghost sm")+'</span></div>';},6):"")+
@@ -161,10 +165,10 @@ var _idBody=bizBody;bizBody=function(){var h=_idBody(),k=v2co();return k&&UI.bz=
 var _idHome=PANELS.home;PANELS.home=function(){return openCard(v2co())+_idHome();};
 
 /* ================= 軟體設計事業線：新行業要另外開 ================= */
-function swCard(){var e=swBlock();return card("軟體設計事業線",sub("你們現在專心做"+CFG[v2co()].info.name+"。想接軟體案、做自己的產品，要先開軟體設計事業線，再找工程師和設計師。")+'<div class="btnrow">'+btn("開軟體事業線 "+fmtMoney(lineFee()),"swOpen","","",!!e,e)+'</div>'+(e?sub(e+"。"):""));}
+function swCard(){var e=swBlock();return card("軟體設計事業線",sub("你們現在專心做"+BIZ[coK()].name+"。想接軟體案、做自己的產品，要先開軟體設計事業線，再找工程師和設計師。")+'<div class="btnrow">'+btn("開軟體事業線 "+fmtMoney(lineFee()),"swOpen","","",!!e,e)+'</div>'+(e?sub(e+"。"):""));}
 act("swOpen",swOpen,"軟體設計事業線開張了","fanfare");
 var _idProd=PANELS.prod;PANELS.prod=function(){return swOn()?_idProd():swCard();};
-var _idOpenDlg=ACT.bzOpenDlg;ACT.bzOpenDlg=function(){_idOpenDlg();if(!v2co()||swOn())return;var f0=UI.dlgR,b=function(){var el=$("productBody")||document.querySelector("#productOverlay .sheet-body");if(!el||el.querySelector(".sw-row"))return;var h=el.querySelector("h1,h2.title"),t='<div class="sw-row">'+swCard()+'</div>';if(h)h.insertAdjacentHTML("afterend",t);else el.insertAdjacentHTML("afterbegin",t);};b();UI.dlgR=function(){f0();b();};};
+var _idOpenDlg=ACT.bzOpenDlg;ACT.bzOpenDlg=function(){_idOpenDlg();if(!coK()||swOn())return;var f0=UI.dlgR,b=function(){var el=$("productBody")||document.querySelector("#productOverlay .sheet-body");if(!el||el.querySelector(".sw-row"))return;var h=el.querySelector("h1,h2.title"),t='<div class="sw-row">'+swCard()+'</div>';if(h)h.insertAdjacentHTML("afterend",t);else el.insertAdjacentHTML("afterbegin",t);};b();UI.dlgR=function(){f0();b();};};
 
 /* ================= 開局畫面、玩法說明 ================= */
 var _idGu=guInfo;guInfo=function(k){return guNew(k)?coInfo(k):_idGu(k);};
@@ -183,6 +187,6 @@ var _idGrow=GU_FN.grow;GU_FN.grow=function(k){return guNew(k)?_idGrow(k).replace
 
 /* 沒做軟體的旅宿、餐飲、農場：共用畫面上的「外包案」改叫「訂單」。玩家自己取的名字（輸入框）不動 */
 function indWords(el){
-  if(!el||swOn()||ihOn())return;var w=document.createTreeWalker(el,4),n;
+  if(!el||!v2co()||swOn()||wdKey())return;var w=document.createTreeWalker(el,4),n;
   while((n=w.nextNode()))if(n.nodeValue.indexOf("外包")>=0)n.nodeValue=n.nodeValue.replace(/上市的產品，或完成/g,"完成").replace(/完成 5 個外包案，或有一款評分 5 以上的產品/g,"完成 5 個訂單").replace(/外包案邀約/g,"訂單邀約").replace(/外包案/g,"訂單").replace(/^外包$/,"訂單").replace(/外包收入/g,"訂單收入");
 }

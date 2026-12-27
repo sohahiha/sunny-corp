@@ -35,8 +35,8 @@ var _inPlan=SP.plan;SP.plan=function(f,kind,a,c,d,e){
 
 /* ---------- 職位和房間：只開放這一行用得到的，加上其他事業線的 ---------- */
 function indOther(f){return bizKeys().some(function(k){return k!==v2co()&&f(BIZ[k],k);});}
-var _inRoles=openRoles;openRoles=function(){var l=_inRoles();return swOn()?l:l.filter(function(r){return !!indRole(r)||indOther(function(B){return B.team.indexOf(r)>=0;})||!!ROLES[r].unlock&&BIZ_OUTS.indexOf(ROLES[r].out)>=0;});};
-var _inRoomBiz=roomBiz;roomBiz=function(t){var R=ROOMS[t],k=v2co();return R.ind?R.ind===k:_inRoomBiz(t)&&(swOn()||!!R.biz||!!indRoom(t));};
+var _inRoles=openRoles;openRoles=function(){var l=_inRoles();return !v2co()||swOn()?l:l.filter(function(r){return !!indRole(r)||indOther(function(B){return B.team.indexOf(r)>=0;})||!!ROLES[r].unlock&&BIZ_OUTS.indexOf(ROLES[r].out)>=0;});};
+var _inRoomBiz=roomBiz;roomBiz=function(t){var R=ROOMS[t],k=v2co();return R.ind?R.ind===k:_inRoomBiz(t)&&(!k||swOn()||!!R.biz||!!indRoom(t));};
 var _inCanRoom=canBuildRoom;canBuildRoom=function(k,t){var R=ROOMS[t];return R&&R.ind&&R.ind!==v2co()?"這是"+BIZ[R.ind].name+"用的":R&&!roomBiz(t)&&!R.biz?"要先開軟體設計事業線":_inCanRoom(k,t);};
 var _inRoleW=roleW;roleW=function(r){var x=indRole(r);return x?x.w||.6:_inRoleW(r);};
 /* 還沒開張以前，裝修馬上就好，不用等三天 */
@@ -53,11 +53,13 @@ var _inTpl=tplOpen;tplOpen=function(t){
 };
 function swBlock(){var n=bizKeys().length;return swOn()?"已經開了":n>=lineCap()?(G.stage>=7?"最多 8 條事業線":"公司階級再往上，才能多開一條"):G.money<lineFee()?"資金不足":"";}
 function swOpen(){var e=swBlock();if(e)return e;var f=lineFee();addMoney(-f,"bizx");G.biz.sw=1;memoClear();HOOK.log("新事業「軟體設計」開張了，可以接軟體案、做自己的產品","good");chron("開始做軟體設計","stage");return "";}
-var _inLB=lineBlock;lineBlock=function(k){return v2co()&&G.biz.sw&&BIZ[k]&&!bizL(k)&&bizKeys().length+1>=lineCap()?(G.stage>=7?"最多 8 條事業線":"公司階級再往上，才能多開一條"):_inLB(k);};
-var _inCB=closeBlock;closeBlock=function(k){return v2L(k)?"這是公司的本業，不能收掉":_inCB(k);};
+/* 本業自成一套、軟體要另外開的公司：旅宿、餐飲、農場，還有 AI 公司（sys-ai2.js） */
+function coK(){return v2co()||(aiCo()?"aico":"");}
+var _inLB=lineBlock;lineBlock=function(k){return coK()&&G.biz.sw&&!G.biz.swf&&BIZ[k]&&!bizL(k)&&bizKeys().length+1>=lineCap()?(G.stage>=7?"最多 8 條事業線":"公司階級再往上，才能多開一條"):_inLB(k);};
+var _inCB=closeBlock;closeBlock=function(k){return v2L(k)||k==="aico"&&aiCo()?"這是公司的本業，不能收掉":_inCB(k);};
 var _inProd=startProduct;startProduct=function(o){return swOn()?_inProd(o):null;};
 var _inReqs=stageReqs;stageReqs=function(i){
-  var l=_inReqs(i),q=STAGES[i]&&STAGES[i].req,k=v2co();if(!k||swOn()||!q||!q.products)return l;
+  var l=_inReqs(i),q=STAGES[i]&&STAGES[i].req,k=coK();if(!k||swOn()||!q||!q.products)return l;
   var n=1;while(n<5&&BIZ_LV_PROD[n]<q.products)n++;l.forEach(function(x){if(x.t.indexOf("推出 ")===0){x.t=BIZ[k].name+"事業升到 "+n+" 級";if(bizKeys().length<2){x.ok=bizL(k).lv>=n;x.v=bizL(k).lv+" 級";}else x.v=x.ok?"做到了":"目前 "+bizL(k).lv+" 級（其他事業也算）";}});return l;
 };
 

@@ -96,7 +96,7 @@ function artMore(a){
 act("taTeam",function(v){return artTeam(+v);});
 
 /* ---------- AI ---------- */
-function aiFmRow(L){return bzHead("新客戶怎麼收費")+bzPick("aiFm","",AFEE.map(function(f,i){return [i,f.name,"",!!f.lv&&L.lv<f.lv];}),L.fm)+sub(AFEE[L.fm].d);}
+function aiFmRow(L){return bzHead("怎麼收費（現在的客戶也一起換）")+bzPick("aiFm","",AFEE.map(function(f,i){return [i,f.name,"",!!f.lv&&L.lv<f.lv];}),L.fm)+sub(AFEE[L.fm].d);}
 act("aiFm",function(v){return aiFm(+v);});
 
 /* ---------- 電競 ---------- */
