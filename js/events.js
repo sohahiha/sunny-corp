@@ -21,8 +21,8 @@ var EVENTS=[
     return {title:"老東家來挖角",text:r.name+" 還記得你帶走客戶的事，私下找上 "+s.name+"（"+ROLES[s.role].name+"，能力 "+s.skill+"），開出更高的薪水。",
      choices:[{t:"加薪留人",sub:"月薪 +"+fmtMoney(amt)+"，士氣 +",fn:function(){s.wage+=amt;s.mor=clamp(s.mor+8,0,100);return s.name+" 決定留下來";}},
       {t:"聊聊一起創業的初衷",sub:"士氣 60 以上比較留得住",fn:function(){if(chance(s.mor<60?.55:.2)){leaveCompany(s,"回到 "+r.name);return s.name+" 回老東家去了";}s.mor=clamp(s.mor+4,0,100);return s.name+" 說想看看你們能走多遠";}}]};}},
-  {id:"excoCut",w:2,cond:function(){return !!excoRival()&&G.day>20&&G.projects.some(function(p){return p.kind==="contract"&&p.left>2;});},
-   make:function(){var p=G.projects.filter(function(x){return x.kind==="contract"&&x.left>2;}).sort(function(a,b){return b.pay-a.pay;})[0],r=excoRival(),np=Math.round(p.pay*.85/10)*10;
+  {id:"excoCut",w:2,cond:function(){return !!excoRival()&&G.day>20&&G.projects.some(function(p){return p.kind==="contract"&&p.left>2&&!p.st;});},
+   make:function(){var p=G.projects.filter(function(x){return x.kind==="contract"&&x.left>2&&!x.st;}).sort(function(a,b){return b.pay-a.pay;})[0],r=excoRival(),np=Math.round(p.pay*.85/10)*10;
     return {title:"老東家削價搶案",text:r.name+" 找上「"+p.client+"」，說同樣的"+p.name+"可以做得更便宜。",
      choices:[{t:"跟著降價",sub:"這個案子的報酬 "+fmtMoney(p.pay)+" → "+fmtMoney(np),fn:function(){p.pay=np;return "客戶留下來了";}},
       {t:"維持原價，用品質說話",sub:"三成機率被搶走，沒搶走的話名聲 +1",fn:function(){if(chance(.3)){G.projects=G.projects.filter(function(x){return x!==p;});if(p.got)addMoney(-p.got,"contract");return "「"+p.client+"」改找 "+r.name+" 了"+(p.got?"，已收的 "+fmtMoney(p.got)+" 也退還了":"");}G.rep=clamp(G.rep+1,0,100);return "「"+p.client+"」還是選擇你們";}}]};}},

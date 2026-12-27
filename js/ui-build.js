@@ -95,7 +95,7 @@ BM.commit=function(){
   if(e){toast(e);sfx("error");BM.memo=null;return;}
   sfx("build");SP.say.forEach(function(t){toast(t);});
   if(!SP.say.length&&wall&&PLOT_KEYS.length>had)toast("圍好了，記得裝一扇門");
-  if(!SP.say.length&&BM.tool==="door"){var k=v.P.edges[0][0],s=BD.sides(k),F=bmFloor(),r=s.map(function(c){return c<0?null:F.key[F.D.id[c]];}).filter(function(n){return n&&!G.rooms[n]&&!SP.reg[n].hall;})[0];if(r)toast("門裝好了。放辦公桌，或點房間指定用途");}
+  if(!SP.say.length&&BM.tool==="door"){var k=v.P.edges[0][0],s=BD.sides(k),F=bmFloor(),r=s.map(function(c){return c<0?null:F.key[F.D.id[c]];}).filter(function(n){return n&&!G.rooms[n]&&!SP.reg[n].hall;})[0];if(r)toast(noDesk()?"門裝好了。點房間指定用途":"門裝好了。放辦公桌，或點房間指定用途");}
   BM.done();
 };
 ACT.buyYard=function(id){
@@ -208,7 +208,7 @@ ACT.hall=function(k){var R=SP.reg[k];if(!R)return;var e=setHall(k,!R.hall);if(e)
 ACT.raze=function(k){
   var R=SP.reg[k];if(!R)return;var P=SP.plan(R.f,"raze",R.r.first);if(!P.ok){toast(P.why);sfx("error");return;}
   var r=G.rooms[k],n=seatedIn(k).length;
-  confirmBox("把這間"+bmName(k)+"整間拆掉？","靠室外的牆和裡面的家具會拆掉，退 "+fmtMoney(-P.cost)+(r?"，再退裝修費 "+fmtMoney(demolishRefund(k)):"")+"。和別間共用的牆會留著。"+(n?"坐在這裡的 "+n+" 人要換位置。":""),function(){
+  confirmBox("把這間"+bmName(k)+"整間拆掉？","靠室外的牆和裡面的家具會拆掉，退 "+fmtMoney(-P.cost)+(r?"，再退裝修費 "+fmtMoney(demolishRefund(k)):"")+"。和別間共用的牆會留著。"+(n&&!noDesk()?"坐在這裡的 "+n+" 人要換位置。":""),function(){
     var e=SP.commit(R.f,SP.plan(R.f,"raze",R.r.first));if(e){toast(e);sfx("error");}else sfx("build");OFF.sel=null;UI.insp=null;BM.done();});
 };
 ACT.addDesk=function(k){if(floorOf(k)!==UI.floor)UI.setFloor(floorOf(k));BM.open("desk");focusOn(k);OFF.sel=k;};
@@ -220,15 +220,15 @@ function wayOut(k){
 /* 房間卡最下面：和建造有關的操作 */
 function buildCard(k){
   var R=SP.reg[k],r=G.rooms[k],w=roomShut(k),b=[];if(!R)return "";
-  if(!R.hall&&(!r||ROOMS[r.type].office))b.push(btn(R.desks?"加辦公桌":"放辦公桌","addDesk",k,"ghost sm"));if(r&&!R.hall&&r.type!=="open")b.push(btn("擺家具","addFurn",k,"ghost sm"));
+  if(!R.hall&&!noDesk()&&(!r||ROOMS[r.type].office))b.push(btn(R.desks?"加辦公桌":"放辦公桌","addDesk",k,"ghost sm"));if(r&&!R.hall&&r.type!=="open")b.push(btn("擺家具","addFurn",k,"ghost sm"));
   if(w)b.push(btn(R.r.doors.length?"去建造模式看看":"去裝門","buildOn",R.r.doors.length?"pick":"door","sm"));
   if(!r&&!R.desks)b.push(btn(R.hall?"改回一般房間":"當作走道","hall",k,"ghost sm"));
   if(r&&r.lv&&r.type!=="boss"&&r.type!=="open")b.push(btn("搬到別的位置","swapFrom",k,"ghost sm"));
   if(BM.on)b.push(btn("整間拆掉","raze",k,"ghost sm danger",!!(r&&r.build)));
-  return '<div class="card insp"><h2>空間</h2>'+sub(R.n+" 格・門 "+R.r.doors.length+" 扇・窗 "+R.win+" 扇"+(R.desks?"・辦公桌 "+R.desks+" 張":""))+(r?wayOut(k):"")+(b.length?'<div class="btnrow">'+b.join("")+'</div>':"")+(R.hall?sub("走道只給人經過。隔著走道面對面的房間也算鄰居。"):"")+'</div>';
+  return '<div class="card insp"><h2>空間</h2>'+sub(R.n+" 格・門 "+R.r.doors.length+" 扇・窗 "+R.win+" 扇"+(R.desks?noDesk()?"・工作台 "+R.desks+" 個":"・辦公桌 "+R.desks+" 張":""))+(r?wayOut(k):"")+(b.length?'<div class="btnrow">'+b.join("")+'</div>':"")+(R.hall?sub("走道只給人經過。隔著走道面對面的房間也算鄰居。"):"")+'</div>';
 }
 function landCard(){
-  var o=yardOpen(),nx=G.stage+1,h='<div class="statline four">'+stat2("土地",yardCells()+" 格")+stat2("座位",G.staff.filter(function(s){return s.seat;}).length+"/"+totalSeats())+stat2("每月租金",fmtMoney(rentNow()+floorRent()))+stat2("每月維護",fmtMoney(upkeepMonthly()))+'</div>';
+  var o=yardOpen(),nx=G.stage+1,h='<div class="statline four">'+stat2("土地",yardCells()+" 格")+seatStat(1)+stat2("每月租金",fmtMoney(rentNow()+floorRent()))+stat2("每月維護",fmtMoney(upkeepMonthly()))+'</div>';
   if(G.bd.old)return card("土地",h+sub("這是整棟的老租約：租金照原本的談好，公司升級時會多給隔好的空房間，不用另外買地。牆和房間一樣可以改。"));
   var cp=careParts(G.stage);h+=sub("維護包括全部 "+roomCells()+" 格室內的水電清潔 "+fmtMoney(cp.cell)+(cp.room?"、房間設備 "+fmtMoney(cp.room):"")+"。");
   h+=sub("有 "+yardOwn().length+" 塊地，"+STAGES[G.stage].name+"最多 "+yardMax()+" 塊"+(YARD_MAX[nx]>yardMax()?"，升級為"+STAGES[nx].name+"後最多 "+YARD_MAX[nx]+" 塊":"")+"。");
@@ -249,7 +249,7 @@ function roomList(f){
 function buildPanel(){
   return (BM.on?"":'<button class="big-btn" data-act="buildOn" data-v="pick">進入建造模式</button>'+sub("圍房間、裝門窗、擺家具、鋪地板。進去後時間會先暫停。快捷鍵 B。"))+warnCard()+landCard()+
     card("房間"+(G.floors>1?"・"+UI.floor+" 樓":""),roomList(UI.floor||1))+
-    card("怎麼蓋",'<div class="steps">'+[["圍起來","選「圍房間」拖出方框，或用「拉牆」自己畫形狀。"],["裝門","每間房間至少一扇門，員工才進得去。"],["放辦公桌","有幾張走得到的桌子，就有幾個座位。放了桌子的房間會變成開放辦公區。"],["指定用途","點房間，選會議室、茶水間、專屬部門等等，家具可以一鍵擺好。"],["讓它更好","裝窗戶採光，換地板，放加分的家具和裝飾。房間越大、家具越齊，效果越高。"]].map(function(s,i){return '<div class="step"><span class="n">'+(i+1)+'</span><span><b>'+s[0]+'</b><br>'+s[1]+'</span></div>';}).join("")+'</div>');
+    card("怎麼蓋",'<div class="steps">'+[["圍起來","選「圍房間」拖出方框，或用「拉牆」自己畫形狀。"],["裝門","每間房間至少一扇門，員工才進得去。"],noDesk()?["指定用途","點房間，選客房、早餐餐廳、員工休息室等等，家具可以一鍵擺好。"]:["放辦公桌","有幾張走得到的桌子，就有幾個座位。放了桌子的房間會變成開放辦公區。"],noDesk()?["掛上證照","客房超過登記的間數，多的房間不能賣。到「專案 → 事業」辦登記。"]:["指定用途","點房間，選會議室、茶水間、專屬部門等等，家具可以一鍵擺好。"],["讓它更好","裝窗戶採光，換地板，放加分的家具和裝飾。房間越大、家具越齊，效果越高。"]].map(function(s,i){return '<div class="step"><span class="n">'+(i+1)+'</span><span><b>'+s[0]+'</b><br>'+s[1]+'</span></div>';}).join("")+'</div>');
 }
 var _bmRoomCard=roomCard;roomCard=function(k){
   var h=_bmRoomCard(k),t='<div class="card insp">',i=h.indexOf(t,1);if(!SP.reg[k])return h;return i<0?h+buildCard(k):h.slice(0,i)+buildCard(k)+h.slice(i);      // 放在第二張

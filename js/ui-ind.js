@@ -99,16 +99,16 @@ act("licGo",licGo,"送出申請了","good");
 
 /* ================= 旅宿 ================= */
 var UI2={};
-var INW={dirty:["還沒打掃完","多找一位房務人員"],full:["全部住滿","可以漲一點價，或再蓋客房"],low:["淡季","降價或接案子撐過去"],storm:["颱風天","很多人取消"],guest:["客人還不夠多","看看房價和評價"],room:["沒有客房","先蓋客房"]};
+var INW={dirty:["還沒打掃完","多找一位房務人員"],full:["全部住滿","可以漲一點價，或再蓋客房"],low:["淡季","降價，或多接幾張團體訂單"],storm:["颱風天","很多人取消"],guest:["客人還不夠多","看看房價和評價"],room:["沒有客房","先蓋客房"]};
 UI2.inn=function(L){
   var t=L.tn,l=innAll(),cap=innCapL(),pk=innPeak(),cl=innClean(),h;
-  h=card("昨晚的客房",(t?'<div class="statline">'+stat2("賣出",t.sold+"/"+t.all+" 間")+stat2("房租收入",bzM(t.rev))+stat2("還沒打掃",t.dirty+" 間")+'</div><div class="in-doors">'+innKeys().map(function(k,i){var s=L.dk.indexOf(k)>=0?"d":L.oc.indexOf(k)>=0?"s":"e";return '<button type="button" class="in-room in-'+s+'" data-act="focusRoom" data-v="'+k+'" title="'+(i+1)+" 號房・"+innGrade(k).name+"・"+({d:"還沒打掃",s:"有人住",e:"空房"})[s]+'"><i></i>'+(i+1)+'</button>';}).join("")+'</div>'+sub('<span class="in-k in-s"></span>有人住　<span class="in-k in-e"></span>空房　<span class="in-k in-d"></span>還沒打掃')+'<p class="advice">'+INW[t.why][0]+"。"+INW[t.why][1]+'。</p>':sub("今晚就會有第一批客人。"))+
+  h=card("昨晚的客房",(t?'<div class="statline">'+stat2("賣出",t.sold+"/"+t.all+" 間")+stat2("房租收入",bzM(t.rev))+stat2("還沒打掃",t.dirty+" 間")+'</div>'+(t.ord?sub("其中 "+t.ord+" 間是團體訂單，錢在訂金和尾款裡，不算在房租收入。"):"")+'<div class="in-doors">'+innKeys().map(function(k,i){var s=ihOrdKeys().indexOf(k)>=0?"o":L.dk.indexOf(k)>=0?"d":L.oc.indexOf(k)>=0?"s":"e";return '<button type="button" class="in-room in-'+s+'" data-act="focusRoom" data-v="'+k+'" title="'+(i+1)+" 號房・"+innGrade(k).name+"・"+({d:"還沒打掃",s:"有人住",e:"空房",o:"團體訂單"})[s]+'"><i></i>'+(i+1)+'</button>';}).join("")+'</div>'+sub('<span class="in-k in-s"></span>散客　<span class="in-k in-o"></span>團體訂單　<span class="in-k in-e"></span>空房　<span class="in-k in-d"></span>還沒打掃')+'<p class="advice">'+INW[t.why][0]+"。"+INW[t.why][1]+'。</p>':sub("今晚就會有第一批客人。"))+
     pline("評價",L.rv)+pline("房間新舊",100-L.wr)+(L.say?'<p class="advice">最新評論：「'+L.say+'」</p>':"")+sub("房務一天大約可以打掃 "+cl.toFixed(1)+" 間。")+'<div class="btnrow">'+btn("整修客房 "+fmtMoney(innFixCost(L)),"innFix","",L.wr>35?"sm":"ghost sm",L.wr<8||G.money<innFixCost(L))+'</div>');
-  h+=card("客房一覽",longList("inR",l,function(k){var g=innGrade(k),i=innSlot(false),off=innKeys().indexOf(k)<0;return '<div class="item link" data-act="focusRoom" data-v="'+k+'"><span class="who"><b>'+g.name+'</b><small>'+SP.reg[k].n+" 格・效果 "+pct(roomPow(k))+(off?'・<span class="bad-t">證照不夠，還不能賣</span>':"")+'</small></span><span class="price">'+(off?"—":fmtMoney(innNight(L,k,i)*(BIZ.inn.eco[G.econ.k]||1))+"/晚")+'</span></div>';},6)+
+  h+=card("客房一覽",longList("inR",l,function(k){var g=innGrade(k),i=innSlot(false),off=innKeys().indexOf(k)<0;return '<div class="item link" data-act="focusRoom" data-v="'+k+'"><span class="who"><b>'+g.name+'</b><small>'+ihBeds(k)+"・"+SP.reg[k].n+" 格・效果 "+pct(roomPow(k))+(off?'・<span class="bad-t">證照不夠，還不能賣</span>':"")+'</small></span><span class="price">'+(off?"—":fmtMoney(ihNow(L,k,i))+"/晚")+'</span></div>';},6)+
     sub("現在的證照最多賣 "+(cap>900?"不限":cap)+" 間。雙人床、12 格以上放三個床位、16 格以上再加沙發，會變成更貴的房型。電視、冷氣、植物讓房價更高。"));
   h+=card("旅宿房價",(leadOf("inn")?sub("房價由負責人決定。"):["平日","週末","旺季"].map(function(n,i){return bzHead(n+(i===innSlot(G.dow===4||G.dow===5)?"（今天）":""))+bzPick("inPrice",i+":",INP.map(function(p,j){return [j,p[0],"×"+p[1]];}),L.price[i]);}).join(""))+
     bzHead("一年的人潮")+'<div class="bz-months">'+INS.map(function(v,i){return '<div class="'+(i===G.month-1?"on":"")+'"><i style="height:'+Math.round(v*26)+'px"></i><small>'+(i+1)+'</small></div>';}).join("")+'</div>'+sub("淡季降價留住客人，旺季可以賣貴一點。太貴評價會掉。"));
-  h+=card("早餐與訂房",bzTog("上訂房網站","客人變多，每間抽 18%。現在有 "+pct(innDirect(L))+" 的人直接找你訂。","inSet","ota:"+(L.ota?0:1),L.ota)+bzTog("不能免費取消","比較少人臨時不來，但訂房少一成，評價 −3","inSet","cx:"+(L.cx?0:1),L.cx)+bzTog("多賣一點房間","怕有人不來，多賣 12%。全部都來的話，要賠客人","inSet","ob:"+(L.ob?0:1),L.ob)+
+  h+=card("早餐與訂房",bzTog("上訂房網站","客人變多，每間抽 18%。現在有 "+pct(innDirect(L))+" 的人直接找你訂。","inSet","ota:"+(L.ota?0:1),L.ota)+bzTog("不能免費取消","比較少人臨時不來，但訂房少一成，評價 −3","inSet","cx:"+(L.cx?0:1),L.cx)+bzTog("多賣一點房間","怕有人不來，多賣 12%，團體訂單也能多收一成。全部都來的話，要賠客人","inSet","ob:"+(L.ob?0:1),L.ob)+
     (roomsOf("bfroom").length?bzHead("早餐")+bzPick("inSet","brk:",INB.map(function(b,i){return [i,b[0],i?"房價 +"+pct(b[1])+"・評價 +"+b[3]:"最省"];}),L.brk):sub("蓋好早餐餐廳，就能提供早餐。")));
   return h+branchCard(L);
 };
@@ -183,6 +183,6 @@ var _idGrow=GU_FN.grow;GU_FN.grow=function(k){return guNew(k)?_idGrow(k).replace
 
 /* 沒做軟體的旅宿、餐飲、農場：共用畫面上的「外包案」改叫「訂單」。玩家自己取的名字（輸入框）不動 */
 function indWords(el){
-  if(!el||swOn())return;var w=document.createTreeWalker(el,4),n;
+  if(!el||swOn()||ihOn())return;var w=document.createTreeWalker(el,4),n;
   while((n=w.nextNode()))if(n.nodeValue.indexOf("外包")>=0)n.nodeValue=n.nodeValue.replace(/上市的產品，或完成/g,"完成").replace(/完成 5 個外包案，或有一款評分 5 以上的產品/g,"完成 5 個訂單").replace(/外包案邀約/g,"訂單邀約").replace(/外包案/g,"訂單").replace(/^外包$/,"訂單").replace(/外包收入/g,"訂單收入");
 }

@@ -71,7 +71,7 @@ node tools/sim.js 1 6 normal tech global
 `node tools/doc.js` 會用目前的程式碼重新產生 `已完成功能.md`，`node tools/doc-build.js` 則產生 `建築發展建造.md`，`node tools/doc-base.js` 產生 `系統分類與地基.md`（分類、公式、時間、架構）。
 新系統的程式在 `js/data2.js`、`js/sys-*.js`，介面在 `js/ui-plus.js`、`js/ui-world.js`、`js/ui-more.js`。
 每一種公司的內容寫在自己的設定檔 `js/cfg-*.js`，格式說明在 `js/cfg-core.js` 開頭。軟體設計、旅宿、餐飲、農場（`cfg-soft`、`cfg-inn`、`cfg-food`、`cfg-farm`）已經改成設定檔，其他 17 種還是下面這些檔案。
-旅宿、餐飲、農場的新玩法：共用規則在 `js/sys-ind.js`，各行規則在 `js/sys-inn2.js`、`js/sys-food2.js`、`js/sys-farm2.js`，畫面在 `js/ui-ind.js`、`js/pixel-ind.js`。做到哪裡、還有什麼沒做，看 `行業專屬化進度.md`。
+旅宿、餐飲、農場的新玩法：共用規則在 `js/sys-ind.js`，旅宿的三個專屬分頁（房型與服務、服務創新、在地市場）內容在 `js/data-inn.js`、規則在 `js/sys-inn3.js`、畫面在 `js/ui-inn.js`；員工上限、團體訂單、對帳、家具清單在 `js/sys-inn4.js` 和 `js/ui-inn2.js`；旅宿的用語表在 `js/data-inn2.js`（要改字改這裡），文化、招募、成就、結局、分館的規則在 `js/sys-inn5.js`，換字的畫面在 `js/ui-inn3.js`；各行規則在 `js/sys-inn2.js`、`js/sys-food2.js`、`js/sys-farm2.js`，畫面在 `js/ui-ind.js`、`js/pixel-ind.js`。做到哪裡、還有什麼沒做，看 `行業專屬化進度.md`。
 
 公司種類與事業在 `js/data-biz.js`（資料）、`js/sys-biz.js`（共用規則）、`js/sys-works.js`、`js/sys-talent.js`、`js/sys-aico.js`、`js/sys-ops.js`、`js/sys-arts.js`（各行規則）、`js/ui-biz.js` 和 `js/pixel-biz.js`（畫面）。
 農場、物流、寵物醫院、太空四種的資料在 `js/data-new4.js`（想調平衡改這裡），規則在 `js/sys-farm.js`、`js/sys-ship.js`、`js/sys-vet.js`、`js/sys-orbit.js`，畫面在 `js/ui-new4.js`、`js/pixel-new4.js`，故事在 `js/data-saga2.js`。`node tools/simbiz.js 3 3 build,food` 可以只模擬其中幾種。

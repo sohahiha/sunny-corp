@@ -58,6 +58,14 @@ Object.assign(PX.ALIAS,{calendar:"cal"});
       p(1,1,60,25,B.green[1]);p(1,1,60,2,B.green[0]);p(3,4,56,20,B.green[2]);[6,14,22,30,38,46,54].forEach(function(x){p(x,5,1,1,B.green[3]);p(x,13,1,1,B.green[3]);});
       p(6,7,3,12,N[3]);p(5,5,5,4,N[2]);p(6,5,3,2,B.green[2]);p(14,6,2,7,N[2]);p(13,13,4,6,B.orange[2]);p(21,9,12,2,N[2]);p(31,7,5,7,W[3]);p(21,11,10,1,N[4]);p(40,6,6,3,N[4]);p(42,9,2,10,W[2]);p(50,6,7,7,B.gold[2]);p(52,8,3,3,B.green[2]);p(50,16,8,4,B.red[0]);
       PX.block(p,1,25,60,12,13,PX.DESKW);p(5,27,6,6,N[3]);p(8,24,8,3,N[2]);p(14,27,3,3,N[2]);p(5,27,2,6,N[1]);p(23,26,9,8,N[2]);p(23,26,9,2,B.blue[2]);p(24,28,2,6,B.blue[1]);p(39,29,14,2,N[4]);p(41,27,4,2,B.red[0]);p(4,40,25,9,N[5]);p(4,40,25,1,N[3]);p(13,43,7,2,N[2]);p(33,40,24,9,B.red[0]);p(33,40,24,1,"#ec7a6c");p(42,43,7,2,N[2]);p(2,50,4,3,W[4]);p(56,50,4,3,W[4]);}],
+    locker:[30,58,function(p,N,B,W){                                 // 更衣櫃：三格門、名牌、上面放一個包包
+      p(8,1,13,7,B.orange[2]);p(8,1,13,2,B.orange[1]);p(12,0,5,2,B.orange[3]);p(1,8,28,4,N[1]);p(1,8,28,1,N[0]);p(1,12,28,43,B.blue[2]);p(26,12,3,43,B.blue[3]);
+      [2,10,18].forEach(function(x,i){p(x,14,7,38,B.blue[1]);p(x,14,7,1,N[0]);p(x+6,15,1,37,B.blue[3]);p(x+1,17,4,1,B.blue[3]);p(x+1,19,4,1,B.blue[3]);p(x+1,21,4,1,B.blue[3]);p(x+1,25,4,3,N[0]);p(x+1,26,3,1,[B.red[0],B.leaf[2],B.gold[2]][i]);p(x+4,33,1,4,N[5]);});
+      p(2,55,4,2,N[6]);p(24,55,4,2,N[6]);p(2,40,3,11,B.red[0]);p(2,40,3,1,B.pink[1]);}],
+    aircon:[30,60,function(p,N,B){                                   // 直立冷氣：出風口、藍色風、溫度燈
+      p(6,4,18,53,N[1]);p(6,4,18,2,N[0]);p(6,4,2,53,N[0]);p(21,6,3,51,N[3]);p(9,8,11,14,N[3]);for(var i=0;i<4;i++){p(9,9+i*3,11,2,N[5]);p(9,9+i*3,11,1,N[4]);}
+      p(10,26,9,6,N[6]);p(12,27,2,4,B.blue[0]);p(15,27,2,4,B.blue[0]);p(11,35,2,2,B.leaf[2]);p(15,35,2,2,B.orange[2]);p(9,48,11,1,N[3]);p(9,51,11,1,N[3]);p(5,57,20,2,N[4]);
+      p(1,10,3,1,B.blue[1]);p(0,14,4,1,B.blue[0]);p(1,18,3,1,B.blue[1]);p(26,10,3,1,B.blue[1]);p(26,14,4,1,B.blue[0]);p(26,18,3,1,B.blue[1]);}],
     keyrack:[30,50,function(p,N,B,W){p(1,1,28,34,W[3]);p(1,1,28,2,W[1]);p(1,1,2,34,W[2]);for(var j=0;j<3;j++)for(var i=0;i<4;i++){var x=4+i*6,y=5+j*10;p(x,y,5,8,W[4]);if((i*3+j*5)%4){p(x+2,y+1,1,2,B.gold[1]);p(x+1,y+3,3,4,[B.red[0],B.blue[2],B.green[2]][j]);p(x+2,y+5,1,1,N[0]);}}PX.block(p,1,35,28,4,9,PX.DARKW);p(12,42,6,2,B.gold[2]);}],
     lugg:[30,54,function(p,N,B){                                     // 金色行李車
       p(3,6,2,36,B.gold[2]);p(25,6,2,36,B.gold[2]);p(3,6,1,36,B.gold[0]);p(5,3,20,2,B.gold[2]);p(5,3,20,1,B.gold[0]);p(3,4,3,3,B.gold[2]);p(24,4,3,3,B.gold[2]);p(14,1,3,3,B.gold[1]);
@@ -136,14 +144,14 @@ Object.assign(PX.ALIAS,{calendar:"cal"});
     juicer:[62,58,function(p,N,B){PX.block(p,1,30,60,8,18,ST);p(4,4,22,27,N[1]);p(4,4,22,2,N[0]);p(23,4,3,27,N[3]);p(7,9,14,15,B.orange[1]);p(7,14,14,10,B.orange[2]);p(7,9,2,15,N[0]);p(9,1,12,4,N[4]);p(26,20,12,3,N[3]);p(35,23,3,7,N[3]);p(36,30,1,3,B.orange[2]);
       [[41,B.red[0]],[48,B.orange[2]],[55,B.purple[2]]].forEach(function(q){p(q[0],22,5,11,q[1]);p(q[0],22,1,11,N[0]);p(q[0],19,5,3,N[3]);p(q[0],26,5,3,N[0]);});p(6,42,12,8,N[5]);p(8,44,4,2,B.red[0]);p(13,44,3,2,B.leaf[1]);p(24,42,32,8,N[2]);p(24,42,32,1,N[4]);p(3,56,5,1,N[6]);p(54,56,5,1,N[6]);}]
   });
-  ["recdesk","gbath","tvset","gdesk","mcart","linensh","washm","bfbar","wbench","keyrack","lugg","souvsh","onsen","innsign","cstove","prept","ovenb","wstat","barct","menub","ckdesk","coldcab","sinkw","pickw","foodsign","seedt","toolrk","tractor","sprnk","packt","stallt","farmsign","scarec","tourt","juicer"].forEach(function(k){PX.ONE[k]="fi:"+k;});
+  ["recdesk","gbath","tvset","gdesk","mcart","linensh","washm","bfbar","wbench","keyrack","locker","aircon","lugg","souvsh","onsen","innsign","cstove","prept","ovenb","wstat","barct","menub","ckdesk","coldcab","sinkw","pickw","foodsign","seedt","toolrk","tractor","sprnk","packt","stallt","farmsign","scarec","tourt","juicer"].forEach(function(k){PX.ONE[k]="fi:"+k;});
   /* 靠牆的工作台：圖在上面那一格，人站在下面那一格 */
   ["mcart","wbench","cstove","ckdesk","sinkw","seedt","toolrk","packt"].forEach(function(k){PX.SETS[k]=function(){return [[PX.fi(k),32,30]];};});
   PX.SETS.wstat=function(){return [[PX.fi("wstat"),16,30]];};
 })();
 /* 服務站的人站在後面那一格的前方，面向客人 */
 PX.SETS.table2=function(it,T){return [[PX.seat("orange"),16,22],[PX.fi("tbl2"),16,48],[PX.seat("orange",1),16,62]];};
-PX.SETS.parkc=function(it){var o=[[PX.fi("parkc"),32,95,0,.4]],L=v2L("inn"),n=PX.nth("parkc",it);if(L&&L.oc&&n<L.oc.length*.6)o.push([PX.carUp(n),32,84,0,84]);return o;};
+PX.SETS.parkc=function(it){var o=[[PX.fi("parkc"),32,95,0,.4]],L=v2L("inn"),n=PX.nth("parkc",it);if(L&&L.oc&&n<ihIn(L).length*.6)o.push([PX.carUp(n),32,84,0,84]);return o;};
 /* 旅館、餐廳、農場的公司名字掛在門口的招牌上，不擋住大廳 */
 PX.signAt=function(){if(!v2co())return null;var it=SP.fl[1].B.items.filter(function(i){return /^(inn|food|farm)sign$/.test(i.t);})[0];return it?[it.x*32+32,it.y*32-22]:null;};
 /* 這是第幾件同樣的東西 */
@@ -167,7 +175,7 @@ PX.bed2=function(dbl,st,hue){
 };
 /* 晚上和清晨看得到客人在睡覺，早上床是亂的，房務打掃完才鋪好 */
 PX.bedSt=function(k){
-  var L=v2L("inn");if(!L||!L.open||!k)return 0;if(L.dk.indexOf(k)>=0)return 2;if(L.oc.indexOf(k)<0)return 0;
+  var L=v2L("inn");if(!L||!L.open||!k)return 0;if(L.dk.indexOf(k)>=0)return 2;if(ihIn(L).indexOf(k)<0)return 0;
   var t=G.clock;return t<555||t>1170?1:t<660+(SP.reg[k]?SP.reg[k].box[0]%6:0)*30?2:0;
 };
 ["sbed","dbed"].forEach(function(id){PX.SETS[id]=function(it){var F=SP.fl[curFloor()],k=F&&F.key[F.D.id[it.y*BD.W+it.x]],h=["blue","green","pink","purple"][(k&&SP.reg[k]?SP.reg[k].box[0]+SP.reg[k].box[1]*3:0)%4];return [[PX.bed2(id==="dbed",it.id===1&&it.x===1&&it.y===0?0:PX.bedSt(k),h),id==="dbed"?32:16,63]];};});
@@ -219,7 +227,7 @@ PX.SETS.gbed=function(it){return [[PX.soil("gbed",1),32,31]].concat(cropRows(it,
 /* 作物長大、客房的床變了，場景就重畫 */
 var _iKey=staticKey;staticKey=function(){
   var k=v2co(),L=k&&v2L(k);if(!L||k==="food")return _iKey();
-  return _iKey()+"|"+(k==="farm"?(G.wx==="rain"?"r":"")+L.f.map(function(f){return (f.c||f.st||"-")+(f.c?f.st==="ripe"?4:PX.cropSt(f.g):"")+(f.net?"n":"");}).join(","):innKeys().map(PX.bedSt).join("")+L.oc.length);
+  return _iKey()+"|"+(k==="farm"?(G.wx==="rain"?"r":"")+L.f.map(function(f){return (f.c||f.st||"-")+(f.c?f.st==="ripe"?4:PX.cropSt(f.g):"")+(f.net?"n":"");}).join(","):innKeys().map(PX.bedSt).join("")+ihIn(L).length);
 };
 
 /* ================= 制服 =================
@@ -291,8 +299,8 @@ function guestSpawn(dt,gm){
     if(t<600||t>1215||n>=cap||G.wx==="storm"&&Math.random()<.6)return;p=guestNew(null,"in");p.until=0;q=sitSpot(roomsOn("dining",1))||roomSpot(roomsOn("waita",1));if(q&&goTo(p,q))OFF.people.push(p);return;
   }
   if(k==="inn"){
-    if(t>540&&t<680){if(n<Math.min(6,L.oc.length)&&L.gm!==G.day){q=roomSpot(L.oc.filter(function(r){return SP.reg[r]&&floorOf(r)===1;}));if(q){p=guestNew(q,"out");OFF.people.push(p);goTo(p,streetSpot());}}return;}
-    if(t>880&&t<1180&&n<Math.min(7,Math.max(1,L.oc.length))){p=guestNew(null,"in");p.inn=1;if(goTo(p,roomSpot(roomsOn("ihall",1))))OFF.people.push(p);}return;
+    if(t>540&&t<680){if(n<Math.min(6,ihIn(L).length)&&L.gm!==G.day){q=roomSpot(ihIn(L).filter(function(r){return SP.reg[r]&&floorOf(r)===1;}));if(q){p=guestNew(q,"out");OFF.people.push(p);goTo(p,streetSpot());}}return;}
+    if(t>880&&t<1180&&n<Math.min(7,Math.max(1,ihIn(L).length))){p=guestNew(null,"in");p.inn=1;if(goTo(p,roomSpot(roomsOn("ihall",1))))OFF.people.push(p);}return;
   }
   if(t<600||t>1050)return;var tour=G.dow>=5&&roomsOn("agtour",1).length,st=roomsOn("stall",1);if(!tour&&(L.ch!==2||!st.length)||n>=(tour?7:3))return;
   p=guestNew(null,"in");if(goTo(p,roomSpot(tour?roomsOn("agtour",1):st)))OFF.people.push(p);

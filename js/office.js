@@ -64,6 +64,8 @@ function idleSpot(){
   var ks=floorKeys(1),a=ks.filter(function(k){return SP.reg[k].hall||!G.rooms[k];}),b=ks.filter(function(k){return G.rooms[k]&&G.rooms[k].type==="open";});
   return roomSpot(a)||roomSpot(b)||roomSpot(ks)||streetSpot();
 }
+/* 不用座位的人：待在自己工作的那間房裡 */
+function idleFor(s){var k=deskFree(s)&&ihWork(s.role);return k&&roomSpot(k)||idleSpot();}
 /* 沙發、會議桌、餐桌旁邊的空位。p.spot 是目前佔著的位子 */
 function sitSpot(ks){
   if(!ks.length)return null;var f=floorOf(ks[0]),used={},L=[],by=SP.byId(f);OFF.people.forEach(function(p){if(p.spot&&p.f===f)used[p.spot.key]=1;});
@@ -149,7 +151,7 @@ function rescue(){
     var a=here(x,y);
     if(a<0){
       var best=-1,bd=1e9;for(var i=0;i<N.reach.length;i++)if(N.reach[i]){var d=Math.hypot(i%BD.NW/BD.Q-x,Math.floor(i/BD.NW)/BD.Q-y);if(d<bd){bd=d;best=i;}}
-      if(best>=0){a=best;if(bd>1.2)n++;}
+      if(best>=0){a=best;if(bd>1.2&&p.kind==="staff")n++;}
     }
     if(a>=0&&!s&&!BD.sight(N,x,y,x,y)){var q=nodeAt(a);p.x=q.x*TS;p.y=q.y*TS;}
     if(e&&!p.to){p.path=[];if(p.kind==="staff"){if(p.jr)p.jr.at=0;else if(p.state==="leaving"||p.state==="toLunch")goTo(p,{x:e[0],y:e[1]})||(p.state="toWork");}else goTo(p,{x:e[0],y:e[1]});}
@@ -197,12 +199,12 @@ function staffSchedule(p,s,gm){
   if(p.state==="break"){if(!enRoute(p)&&!p.job)p.bubble="cof";sitDown(p);if(t<p.until)return;p.job="";p.state="toWork";halt(p);}
   if(p.state==="toWork"){
     if(enRoute(p))return;
-    if(seat){if(p.f===seat.f&&Math.hypot(p.x-seat.x*TS,p.y-seat.y*TS)<6)p.state="work";else travel(p,seat.f,function(){return seatPos(s)||idleSpot();});}
-    else if(p.idle===OFF.ver&&p.f===1)p.state="work";else{p.idle=OFF.ver;travel(p,1,idleSpot);}
+    if(seat){if(p.f===seat.f&&Math.hypot(p.x-seat.x*TS,p.y-seat.y*TS)<6)p.state="work";else travel(p,seat.f,function(){return seatPos(s)||idleFor(s);});}
+    else if(p.idle===OFF.ver&&p.f===1)p.state="work";else{p.idle=OFF.ver;travel(p,1,function(){return idleFor(s);});}
     return;
   }
   if(p.state==="work"){
-    if(!seat){p.bubble="!";if(p.idle!==OFF.ver)p.state="toWork";return;}
+    if(!seat){if(!deskFree(s))p.bubble="!";if(p.idle!==OFF.ver)p.state="toWork";return;}
     if(p.f!==seat.f||Math.hypot(p.x-seat.x*TS,p.y-seat.y*TS)>8){p.state="toWork";p.at=undefined;return;}
     p.sit=true;p.face=seat.r;p.at=seat.n;p.idle=0;
     if(s.fat>75)p.bubble="z";else if(s.mor>85&&Math.sin(OFF.t*.7+s.id)>.97)p.bubble="idea";

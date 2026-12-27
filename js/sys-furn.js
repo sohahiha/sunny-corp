@@ -21,7 +21,7 @@ function furnCalc(type,n,c){
     var a=Math.min(x.n,c[x.id]||0),h=a;used[x.id]=a;
     for(var y in FURN_AS)if(FURN_AS[y][0]===x.id&&h<x.n&&c[y]){var z=Math.min(c[y],Math.ceil((x.n-h)/FURN_AS[y][1]));used[y]=z;h=Math.min(x.n,h+z*FURN_AS[y][1]);}
     o.need.push({id:x.id,n:x.n,have:h});o.base+=h/x.n/q.need.length;});
-  q.plus.forEach(function(x){var h=Math.min(x.n,(c[x.id]||0)-(used[x.id]||0)),v=BD.ITEMS[x.id].pw/100;o.plus.push({id:x.id,n:x.n,have:h,v:v});o.furn+=h*v;});
+  q.plus.forEach(function(x){var h=Math.min(x.n,(c[x.id]||0)-(used[x.id]||0)+(x.id==="aircon"&&c.ac||0)),v=BD.ITEMS[x.id].pw/100;o.plus.push({id:x.id,n:x.n,have:h,v:v});o.furn+=h*v;});
   o.raw=o.furn;o.furn=Math.min(POW_FURN,o.furn);o.area=POW_AREA*clamp((n-q.min[0])/(q.good-q.min[0]),0,1);
   if(o.need[0].have)o.pow=Math.round(o.base*(1+o.area+o.furn)*100)/100;return o;
 }

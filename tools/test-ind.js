@@ -11,6 +11,7 @@ function boot(o){
   return {c:c,q:function(s){return vm.runInContext(s,c);}};
 }
 module.exports=function(group,t){
+  require("./test-inn.js")(group,t,boot);
   var ONLY={inn:["ihall","guest","linen"],food:["kitch","dining"],farm:["nursr"]};
   group("ind",function(){
     var A=boot(),q=A.q;

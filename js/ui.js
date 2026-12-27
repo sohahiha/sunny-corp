@@ -102,13 +102,22 @@ UI.tick=function(){
   else UI.badges();
 };
 
+/* 座位的字；旅宿改成員工人數和上限（ui-inn2.js） */
+function seatN(){return G.staff.filter(function(s){return s.seat;}).length+"/"+totalSeats();}
+function seatLine(){return "座位 "+seatN();}
+function seatStat(all){return stat2("座位",all?seatN():totalSeats());}
+/* 這個人在哪裡上班 */
+function seatName(s){return "座位："+(s.site?CITIES[siteCity(s.site)].name+"據點":s.remote?"在家遠端":s.seat?ROOMS[G.rooms[s.seat.k].type].name:"沒有座位");}
+/* 想再聘人卻沒位置的提醒 */
+function seatFull(){return totalSeats()-seatedStaff().length<=0?"座位都滿了，想再聘人要先放辦公桌。":"";}
+
 /* ---------- 總覽 ---------- */
 var PANELS={};
 PANELS.home=function(){
   var wk=G.dow<5,end=HOURS[G.policy.hours].end,t=G.clock;
   var status=!wk?"週末，大家都休息了":t<WORK_START?"還沒上班":t<LUNCH?"上班中":t<LUNCH_END?"午餐時間":t<end?(t>=1080?"加班中":"上班中"):"已經下班";
   var outs=["tech","des","sal","mkt","sup"].concat(BIZ_OUTS).map(function(o){var v=dailyOut(o);return v>0?'<span class="tag" style="background:'+mixHex(OUT_COLOR[o],"#fffdf8",.55)+'">'+OUT_NAME[o]+" "+(v>=1000?(v/1000).toFixed(1)+"K":Math.round(v))+'/天</span>':"";}).join("");
-  var h=card("今天",'<p class="sub" style="margin:0 0 8px">'+status+"・"+HOURS[G.policy.hours].name+"・座位 "+G.staff.filter(function(s){return s.seat;}).length+"/"+totalSeats()+'</p><div class="chips">'+(outs||'<span class="sub">還沒有人產出</span>')+'</div>');
+  var h=card("今天",'<p class="sub" style="margin:0 0 8px">'+status+"・"+HOURS[G.policy.hours].name+"・"+seatLine()+'</p><div class="chips">'+(outs||'<span class="sub">還沒有人產出</span>')+'</div>');
   var pj=G.projects.slice(0,4);
   h+=card("進行中的專案",pj.length?pj.map(projMini).join("")+(G.projects.length>4?'<p class="sub">還有 '+(G.projects.length-4)+' 個…</p>':""):'<p class="sub">目前沒有專案。到「專案」接案'+(noSoft()?"":"或開發新產品")+'。</p>')+
     '<div class="btnrow">'+btn("查看專案","tab","proj","ghost sm")+(noSoft()?"":btn("開發新產品","newProd","","sm"))+'</div>';
@@ -125,10 +134,10 @@ function adviceList(){
   cfgCo().start.need.forEach(function(r){if(!staffOf(r).length)a.push(["warn","公司還沒有"+ROLES[r].name+"，多數外包案和自家產品都要用到。到「員工」的應徵者裡找一位。"]);});
   if(G.idleY.tech>40||G.idleY.des>40)a.push(["warn",(G.idleY.tech>40?"工程師":"設計師")+"昨天有不少時間沒事做。接個案子，或開發新產品。"]);
   if(!seatQuiet()&&seatedStaff().some(function(s){return !s.seat;}))a.push(["warn",v2co()?"有人沒有工作的位置，產出大減。按「排座位」，或再蓋一間他要用的房間。":"有人沒有座位，產出大減。到「建造」多放幾張辦公桌。"]);
-  else if(totalSeats()-seatedStaff().length<=0&&G.cands.length)a.push(["","座位都滿了，想再聘人要先放辦公桌。"]);
+  else if(seatFull()&&G.cands.length)a.push(["",seatFull()]);
   if(!G.stats.products&&G.day>14&&!G.projects.some(function(p){return p.kind==="product";}))a.push(["","外包案只能養活公司，試著開發第一款自家產品吧。"]);
   if(G.rep<15&&G.day>45)a.push(["warn","名聲偏低（"+repNow()+"）。準時完成外包案、推出高分產品能慢慢累積；評分太低的產品反而會扣名聲。"]);
-  if(!roomsOf("meeting").length&&G.day>7)a.push(["","蓋一間會議室，才能接中型以上的案子。"]);
+  if(!roomsOf("meeting").length&&G.day>7&&roomBiz("meeting"))a.push(["","蓋一間會議室，才能接中型以上的案子。"]);
   if(G.sat<.75&&G.ticketsY>15)a.push(["bad","客服忙不過來（處理率 "+pct(G.sat||0)+"），使用者正在流失。聘客服人員。"]);
   if(G.staff.length&&sum(G.staff,function(s){return s.fat;})/G.staff.length>55)a.push(["warn","大家都很累。減少加班、蓋茶水間或休憩室。"]);
   if(G.staff.length&&avgMorale()<50)a.push(["warn","士氣低落（"+Math.round(avgMorale())+"）。加薪、提高福利或少加班，不然會有人離職。"]);
@@ -282,7 +291,7 @@ PANELS.staff=function(){
   if(UI.staffView==="policy")return seg+policyPanel();
   var f=UI.roleF,list=G.staff.filter(function(s){return f==="all"||s.role===f;}).sort(function(a,b){return ROLE_KEYS.indexOf(a.role)-ROLE_KEYS.indexOf(b.role)||b.skill-a.skill;});
   var chips='<div class="chip-row">'+[["all","全部"]].concat(ROLE_KEYS.map(function(r){return [r,ROLES[r].name+" "+staffOf(r).length];})).map(function(c){return '<button class="'+(f===c[0]?"on":"")+'" data-act="roleF" data-v="'+c[0]+'">'+c[1]+'</button>';}).join("")+'</div>';
-  var h=card("團隊",'<div class="statline">'+stat2("員工",G.staff.length+" 人")+stat2("座位",totalSeats())+stat2("月薪合計",fmtMoney(monthlyWages()))+stat2("平均士氣",Math.round(avgMorale()))+'</div>'+chips+
+  var h=card("團隊",'<div class="statline">'+stat2("員工",G.staff.length+" 人")+seatStat()+stat2("月薪合計",fmtMoney(monthlyWages()))+stat2("平均士氣",Math.round(avgMorale()))+'</div>'+chips+
     (list.length?list.map(staffRow).join(""):'<p class="sub">這個職位還沒有人。</p>'));
   return seg+h;
 };
@@ -290,7 +299,7 @@ function staffChips(s){
   var o="";
   if(s.sick>0)o+='<span class="st-chip inj">病假 '+s.sick+'</span>';
   if(s.train>0)o+='<span class="st-chip young">上課中</span>';
-  if(s.site)o+='<span class="st-chip young">'+CITIES[siteCity(s.site)].name+'</span>';else if(s.remote)o+='<span class="st-chip young">遠端</span>';else if(!s.seat)o+='<span class="st-chip sus">沒座位</span>';
+  if(s.site)o+='<span class="st-chip young">'+CITIES[siteCity(s.site)].name+'</span>';else if(s.remote)o+='<span class="st-chip young">遠端</span>';else if(!s.seat&&!deskFree(s))o+='<span class="st-chip sus">沒座位</span>';
   if(s.wage<wageOf(s)*.85)o+='<span class="st-chip list">薪水偏低</span>';
   if(s.mor<35)o+='<span class="st-chip inj">想離職</span>';
   return o;
@@ -337,12 +346,12 @@ UI.renderInspector=function(){
 };
 function insHead(ic,bg,title,sub){return '<div class="insp-head"><span class="ic" style="background:'+bg+'">'+ic+'</span><span class="who"><b>'+title+'</b><small>'+sub+'</small></span>'+btn("✕","closeInsp","","ghost sm")+'</div>';}
 function staffCard(s){
-  var fw=wageOf(s),seat=s.site?CITIES[siteCity(s.site)].name+"據點":s.remote?"在家遠端":s.seat?ROOMS[G.rooms[s.seat.k].type].name:"沒有座位";
+  var fw=wageOf(s);
   return '<div class="card insp">'+insHead(esc(s.name.slice(-1)),ROLES[s.role].color,esc(s.name),ROLES[s.role].name+"・"+titleOf(s.skill)+"・"+s.age+" 歲")+
     '<div class="statline">'+stat2("能力",s.skill)+stat2("潛力",potText(s))+stat2("每天產出",Math.round(staffRate(s)*480)+" "+ROLES[s.role].outName)+'</div>'+
     '<div class="pline"><span>士氣</span>'+bar(s.mor,100,lvlColor(s.mor))+'<small>'+moraleText(s.mor)+'</small></div>'+
     '<div class="pline"><span>疲勞</span>'+bar(s.fat,100,fatColor(s.fat))+'<small>'+Math.round(s.fat)+'</small></div>'+
-    '<p class="sub">月薪 '+fmtMoney(s.wage)+"（行情 "+fmtMoney(fw)+(s.wage<fw*.85?'，<span class="bad-t">偏低</span>':"")+"）・座位："+seat+"・年資 "+Math.floor((G.day-s.hired)/MONTH_DAYS)+' 個月</p>'+
+    '<p class="sub">月薪 '+fmtMoney(s.wage)+"（行情 "+fmtMoney(fw)+(s.wage<fw*.85?'，<span class="bad-t">偏低</span>':"")+"）・"+seatName(s)+"・年資 "+Math.floor((G.day-s.hired)/MONTH_DAYS)+' 個月</p>'+
     (s.traits.length?'<div class="chips">'+s.traits.map(function(t){return '<span class="tag" title="'+esc(TRAITS[t].desc)+'">'+TRAITS[t].name+'：'+TRAITS[t].desc+'</span>';}).join("")+'</div>':"")+
     '<div class="btnrow">'+btn("加薪 +"+fmtMoney(raiseCost(s)),"raise",s.id,"sm",G.day-s.raise<MONTH_DAYS)+btn("送去上課 "+fmtMoney(trainCost(s)),"train",s.id,"ghost sm",s.train>0||G.money<trainCost(s))+btn("資遣","fire",s.id,"ghost sm danger")+'</div>'+
     '<p class="sub">上課 3 天，能力 +2～5。資遣要付一個月薪水，其他人士氣會小降。</p></div>';

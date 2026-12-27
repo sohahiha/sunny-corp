@@ -266,7 +266,7 @@ var _uStaffCard=staffCard;staffCard=function(s){
   return h+'<div class="card insp"><div class="frow"><span>園區大樓</span>'+sel("campSend",[[s.id+":","不在園區大樓"]].concat(tw.map(function(k){return [s.id+":"+k,campName(k)+" "+k+"（"+campStaff(k).length+"/"+campSeats(k)+"）"];})),s.id+":"+(s.camp||""),"園區大樓")+'</div></div>';
 };
 act("campSend",function(v){var a=v.split(":");return sendToCamp(+a[0],a[1]||null);},"換好上班地點了");
-STAFF_F.noseat[1]=function(s){return !s.seat&&!away(s);};STAFF_F.away=["據點、園區與遠端",away];
+STAFF_F.noseat[1]=function(s){return !s.seat&&!away(s)&&!deskFree(s);};STAFF_F.away=["據點、園區與遠端",away];
 TIPS.push(["camp1","可以蓋自己的園區了","打開「辦公室」的「園區」，買下總部旁邊的土地蓋大樓。左上角也多了「園區」按鈕。",function(){return campOn()&&!G.camp.z.core&&!landBlock("core");}],
   ["camp2","大樓也有鄰居","合得來的大樓放在隔壁，兩棟的效果都會變好。蓋之前看清單上的綠色標籤。",function(){return !!G.camp.z.core&&Object.keys(G.camp.b).length===1;}],
   ["camp3","打開園區大門","訪客中心蓋好了。到「辦公室」的「園區」可以選週末或每天開放。",function(){return campHas("visit")&&!G.camp.open;}]);

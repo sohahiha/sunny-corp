@@ -172,7 +172,7 @@ function drawLabels(c){
     if(!r&&PX.towSign&&PX.towSign(c,mx,R))return;
     if(!r){if(VS.warn.indexOf(k)<0){PX.onScreen(c,mx,R.y+R.h/2-2,function(){c.drawImage(PX.item("plus"),-15,-28);});PX.sign(c,mx,R.y+R.h/2+16/CAM.z,"空房間");}return;}
     var T=ROOMS[r.type],sub=r.type==="boss"||r.type==="open"?"":r.build?"裝修中":powText(roomPow(k)),full=false;
-    if(T.office&&!r.build){var n=seatedIn(k).length,m=seatCount(k);sub+=(sub?"・":"")+n+"/"+m;full=n>=m;}
+    if(T.office&&!r.build&&!noDesk()){var n=seatedIn(k).length,m=seatCount(k);sub+=(sub?"・":"")+n+"/"+m;full=n>=m;}
     PX.plate(c,mx,R.y+7,T.name,sub,PX.theme(r.type).wall,full,hot?1e9:R.w);
   });
   // 公司招牌：掛在大門上方；樓上掛在電梯上方

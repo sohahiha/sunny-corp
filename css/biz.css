@@ -84,3 +84,15 @@
 .fa-pic{display:inline-grid;place-items:end center;width:28px;height:36px;margin-right:6px;flex:none;background:#8a6146;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .fa-pic img{image-rendering:pixelated}
 .tipbox.op{box-shadow:inset 0 0 0 2px #4c9746,4px 4px 0 0 rgba(47,30,20,.45)}
 .sw-row{margin:0 0 12px}
+/* 旅宿：房型與服務、在地市場 */
+.ih-pic{display:flex;gap:10px;align-items:flex-end;justify-content:center;padding:8px;margin:2px 0 8px;background:#e9c795;border:2px solid var(--ui-edge,#3b2417);box-shadow:inset 0 -14px 0 #c9945c}
+.ih-tags{margin:4px 0 8px;font-size:13px} .ih-seg{color:#3b2417;margin:2px 3px 2px 0}
+.ih-mix{display:grid;gap:6px;margin:4px 0 10px} .ih-mix>div{display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;align-items:center;font-size:13px} .ih-mix i{display:flex;height:16px;box-shadow:0 0 0 2px var(--ui-edge,#3b2417)} .ih-mix b{display:block;height:100%}
+.ih-dot{display:block;flex:none;width:12px;height:12px;box-shadow:0 0 0 2px var(--ui-edge,#3b2417)}
+.ih-me{background:#fbe6b0} .ih-chk{margin:3px 0;font-size:14px} .ih-sw{margin-bottom:8px}
+#toolbar .px-i{width:25px;height:25px} #toolbar button.ih-long span{font-size:12px;letter-spacing:-.6px}
+@media(max-width:860px){#toolbar button.ih-long span{font-size:10.5px;letter-spacing:-.8px;white-space:nowrap}}
+/* 旅宿的團體訂單 */
+.in-room.in-o,.in-k.in-o{background:#f0a868} .ih-kind{background:#f7d9ac}
+.ih-cal{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;text-align:center;margin:8px 0 6px} .ih-cal>div{min-width:0} .ih-cal small{display:block;font-size:10px;line-height:1.5;white-space:nowrap}
+.ih-cal i{display:flex;align-items:flex-end;height:44px;background:#fff7e3;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .ih-cal i b{display:block;width:100%;background:#f0a868} .ih-cal span{font-size:13px;font-weight:700} .ih-cal .we i{background:#fdeac4} .ih-cal .ov i b{background:#d9674f}

@@ -156,15 +156,15 @@ hirePanel=function(){
 };
 act("recruit",recruitBy,"新的應徵者名單來了","good");
 var STAFF_SORT={skill:["能力",function(s){return s.skill;}],mor:["士氣低到高",function(s){return -s.mor;}],wage:["薪水",function(s){return s.wage;}],pot:["潛力空間",function(s){return s.pot-s.skill;}],perf:["績效",function(s){return perfOf(s);}]},
-  STAFF_F={all:["全部的人",function(){return true;}],quit:["士氣低於 45",function(s){return s.mor<45;}],low:["薪水偏低",function(s){return s.wage<wageOf(s)*.85;}],noseat:["沒有座位",function(s){return !s.seat&&!s.site&&!s.remote;}],away:["據點與遠端",function(s){return s.site||s.remote;}],star:["能力 75 以上",function(s){return s.skill>=75;}]};
+  STAFF_F={all:["全部的人",function(){return true;}],quit:["士氣低於 45",function(s){return s.mor<45;}],low:["薪水偏低",function(s){return s.wage<wageOf(s)*.85;}],noseat:["沒有座位",function(s){return !s.seat&&!s.site&&!s.remote&&!deskFree(s);}],away:["據點與遠端",function(s){return s.site||s.remote;}],star:["能力 75 以上",function(s){return s.skill>=75;}]};
 UI.sort="skill";UI.sf="all";
 PANELS.staff=function(){
   if(UI.staffView!=="list")return _staff();
   var h=_staff(),seg=h.slice(0,h.indexOf("</div>")+6),f=UI.roleF,l=G.staff.filter(function(s){return (f==="all"||s.role===f)&&STAFF_F[UI.sf][1](s);}).sort(function(a,b){var q=STAFF_SORT[UI.sort][1];return q(b)-q(a);});
   var low=G.staff.filter(STAFF_F.low[1]).filter(function(s){return G.day-s.raise>=MONTH_DAYS;});
-  return seg+card("團隊",'<div class="statline">'+stat2("員工",G.staff.length)+stat2("座位",totalSeats())+stat2("月薪",fmtMoney(monthlyWages()))+stat2("士氣",Math.round(avgMorale()))+'</div>'+
+  return seg+card("團隊",'<div class="statline">'+stat2("員工",G.staff.length)+seatStat()+stat2("月薪",fmtMoney(monthlyWages()))+stat2("士氣",Math.round(avgMorale()))+'</div>'+
     '<div class="chip-row">'+[["all","全部"]].concat(ROLE_KEYS.filter(function(r){return staffOf(r).length;}).map(function(r){return [r,ROLES[r].short+" "+staffOf(r).length];})).map(function(c){return '<button class="'+(f===c[0]?"on":"")+'" data-act="roleF" data-v="'+c[0]+'">'+c[1]+'</button>';}).join("")+'</div>'+
-    '<div class="frow">'+sel("staffSort",Object.keys(STAFF_SORT).map(function(k){return [k,"排序："+STAFF_SORT[k][0]];}),UI.sort,"排序")+sel("staffFil",Object.keys(STAFF_F).map(function(k){return [k,STAFF_F[k][0]];}),UI.sf,"篩選")+'</div>'+
+    '<div class="frow">'+sel("staffSort",Object.keys(STAFF_SORT).map(function(k){return [k,"排序："+STAFF_SORT[k][0]];}),UI.sort,"排序")+sel("staffFil",Object.keys(STAFF_F).filter(function(k){return k!=="noseat"||!noDesk();}).map(function(k){return [k,STAFF_F[k][0]];}),UI.sf,"篩選")+'</div>'+
     (l.length?longList("st",l,staffRow,30):sub("沒有符合的人。"))+
     '<div class="btnrow">'+btn("幫薪水偏低的 "+low.length+" 人加薪","raiseAll","","ghost sm",!low.length)+(UI.cmp.length?btn("比較 "+UI.cmp.length+" 人","cmpDlg","","sm",UI.cmp.length<2):"")+'</div>');
 };
@@ -259,7 +259,7 @@ PANELS.office=function(){
     for(var f=1;f<=G.floors;f++){var ks=floorKeys(f).filter(function(k){return !SP.reg[k].hall;}),n=ks.filter(function(k){return G.rooms[k];}).length;h+=item(f+" 樓",ks.length?n+"/"+ks.length+" 間有用途":"還沒隔房間",UI.floor===f?"<small>目前樓層</small>":btn("前往","floor",f,"ghost sm"),icBox("office"));}
     var mv=floorKeys(UI.floor).filter(function(k){return !SP.reg[k].hall&&(UI.swap||G.rooms[k]&&G.rooms[k].type!=="boss"&&G.rooms[k].type!=="open");});
     return v+(typeof towShow==="function"&&towShow()?towPanel():card("樓層",h+(F?item((G.bd.old?"租下 ":"加蓋 ")+(G.floors+1)+" 樓",(e?'<span class="bad-t">'+e+'</span>':G.bd.old?"多一整層空房間":"多一整層空樓板，房間自己隔"+(G.floors<2?"。一樓會多出 2×2 格的樓梯和電梯":""))+"・每層每月多付 "+fmtMoney(rentNow()*.35),btn(fmtMoney(F.cost),"rentFloor","","sm",!!e)):sub("整棟都是你的了。")))+liftCard())+
-      card("搬動房間",sub("把兩間房間的用途對調，家具跟著搬過去，牆和辦公桌留在原地。")+sub(moveCost()?"這個月已經搬過了，再搬要 "+fmtMoney(moveCost())+"。":"這個月第一次搬房間免費。")+sub(UI.swap?"已選「"+plotName(UI.swap)+"」，再選要對調的位置：":mv.length?"先選一個要搬的房間，再選要對調的位置。":"這層還沒有可以搬的房間。")+mv.map(function(k){return item(plotName(k),SP.reg[k].n+" 格"+(UI.swap&&UI.swap!==k?swapHint(UI.swap,k):""),btn(UI.swap===k?"取消":UI.swap?"換到這裡":"選擇","swap",k,UI.swap===k?"ghost sm":"sm"));}).join(""));
+      card("搬動房間",sub("把兩間房間的用途對調，家具跟著搬過去，"+(noDesk()?"牆":"牆和辦公桌")+"留在原地。")+sub(moveCost()?"這個月已經搬過了，再搬要 "+fmtMoney(moveCost())+"。":"這個月第一次搬房間免費。")+sub(UI.swap?"已選「"+plotName(UI.swap)+"」，再選要對調的位置：":mv.length?"先選一個要搬的房間，再選要對調的位置。":"這層還沒有可以搬的房間。")+mv.map(function(k){return item(plotName(k),SP.reg[k].n+" 格"+(UI.swap&&UI.swap!==k?swapHint(UI.swap,k):""),btn(UI.swap===k?"取消":UI.swap?"換到這裡":"選擇","swap",k,UI.swap===k?"ghost sm":"sm"));}).join(""));
   }
   if(c==="deco"){
     return v+decoView();
@@ -289,7 +289,7 @@ function useCard(k){
     if(T.stage>G.stage||T.res&&!done(T.res)){lock.push(T.name);return false;}if(roomFit(k,t)){small.push(T.name+"（"+RNEED[t].min[0]+" 格）");return false;}return true;});
   if(r&&!l.length)return "";
   return '<div class="card insp">'+(r?"<h2>改成專屬部門</h2>":insHead("+","#f6efe2","空房間",R.n+" 格・"+(shut?"員工進不去":"選一個用途"))+'<div class="seg">'+roomGrps().map(function(x){return '<button class="'+(g===x[0]?"on":"")+'" data-act="rgrp" data-v="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>')+
-    (r?"":wayOut(k))+(g==="work"&&!r&&!shut?sub("放進辦公桌就會變成開放辦公區，什麼職位都能坐。"):"")+(l.length?'<label class="chk"><input type="checkbox" data-act="autoF"'+(UI.autoF===false?"":" checked")+'><span>選用途時，順便買齊並擺好必要的家具</span></label>':"")+
+    (r?"":wayOut(k))+(g==="work"&&!r&&!shut&&!noDesk()?sub("放進辦公桌就會變成開放辦公區，什麼職位都能坐。"):"")+(l.length?'<label class="chk"><input type="checkbox" data-act="autoF"'+(UI.autoF===false?"":" checked")+'><span>選用途時，順便買齊並擺好必要的家具</span></label>':"")+
     l.map(function(t){var T=ROOMS[t],e=canBuildRoom(k,t),c=roomCost(t,1);return item(T.name,T.desc+"<br>"+useNeed(k,t)+(e&&e!=="資金不足"&&e!==shut?'<br><span class="bad-t">'+e+'</span>':"")+layHint(k,t),(c?fmtMoney(c):"免費")+"<br>"+btn("選用","buildRoom",k+":"+t,"sm",!!e),icBox(T.ic,T.tone));}).join("")+(small.length?sub("這間太小："+small.join("、")):"")+(lock.length?sub("之後可以選："+lock.join("、")):"")+'</div>';
 }
 ACT.rgrp=function(v){UI.rg=v;UI.renderInspector();};ACT.swapFrom=function(k){UI.swap=k;ACT.sv("office:floor");};

@@ -89,6 +89,8 @@ roomLvSum=function(type){
 function openRoles(){return ROLE_KEYS.filter(function(r){return !ROLES[r].unlock||ROLES[r].unlock();});}
 /* 不在總部辦公室上班：外地據點、遠端、園區大樓 */
 function away(s){return !!(s.site||s.remote||s.camp);}
+/* 只做旅宿的公司不用辦公桌（sys-inn4.js） */
+function noDesk(){return false;}
 function seatedStaff(){return G.staff.filter(function(s){return !s.remote&&!s.site;});}
 assignSeats=function(){
   memoClear();
@@ -151,7 +153,7 @@ var COV_NEED={
   law:function(){return 40+G.stage*16;},fin:function(){return 40+G.stage*18;},scm:function(){return 40+liveProducts().filter(function(p){return CATS[p.cat].hw;}).length*22;},exe:function(){return 50+G.stage*18+(G.sites.length+G.subs.length)*8;}
 };
 function roleHere(role){return dayMemo("byr",function(){var o={};G.staff.forEach(function(s){if(present(s))(o[s.role]=o[s.role]||[]).push(s);});return o;})[role]||[];}   // 今天在的人，依職位分好
-function cov(role){return dayMemo("c:"+role,function(){var l=roleHere(role);if(!l.length)return 0;return clamp(sum(l,function(s){return s.skill*(s.seat||away(s)?1:.5);})/COV_NEED[role](G.staff.length),0,1);});}
+function cov(role){return dayMemo("c:"+role,function(){var l=roleHere(role);if(!l.length)return 0;return clamp(sum(l,function(s){return s.skill*(s.seat||away(s)||deskFree(s)&&workOk(s.role)?1:.5);})/COV_NEED[role](G.staff.length),0,1);});}
 function perfOf(s){return clamp(Math.round((staffRate(s)*600/Math.max(20,s.skill)*70+(s.skill-40)*.35)*(wageOf(s)/Math.max(400,s.wage)*.3+.7)),0,100);}
 function praise(id){var s=findStaff(id);if(!s)return "";if(G.day-(s.prz||-99)<MONTH_DAYS)return "這個月已經稱讚過了";s.prz=G.day;s.mor=clamp(s.mor+(has(s,"fragile")?9:5),0,100);return "";}
 function giveOption(id){

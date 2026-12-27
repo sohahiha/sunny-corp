@@ -92,7 +92,7 @@ act("decoSell",sellDeco,"賣掉了","click");
 /* ---------- 取消用途 ---------- */
 ACT.demolish=function(k){
   var r=G.rooms[k];if(!r)return;
-  confirmBox("取消「"+ROOMS[r.type].name+"」的用途？","房間會變回空的，牆和家具都留著。退回三成裝修費 "+fmtMoney(demolishRefund(k))+"。"+(ROOMS[r.type].office&&seatedIn(k).length?"坐在這裡的 "+seatedIn(k).length+" 人要換位置。":""),function(){demolishRoom(k);SP.auto();assignSeats();sfx("build");UI.render();});
+  confirmBox("取消「"+ROOMS[r.type].name+"」的用途？","房間會變回空的，牆和家具都留著。退回三成裝修費 "+fmtMoney(demolishRefund(k))+"。"+(ROOMS[r.type].office&&seatedIn(k).length&&!noDesk()?"坐在這裡的 "+seatedIn(k).length+" 人要換位置。":""),function(){demolishRoom(k);SP.auto();assignSeats();sfx("build");UI.render();});
 };
 /* 搬動房間清單的說明 */
 function swapHint(a,b){var x=laySwap(a,b),d=x.next-x.now;return d>0?tagG("搭配 +"+d):d<0?tagB("搭配 −"+(-d)):"";}

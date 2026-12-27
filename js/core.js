@@ -27,6 +27,9 @@ function assignSeats(){
   }
   list.forEach(function(s){if(!tryPlace(s,true))tryPlace(s,false);});
 }
+/* 不用固定座位的人（旅宿的員工，規則在 sys-inn4.js）；workOk：這種職位有沒有地方做事 */
+function deskFree(s){return false;}
+function workOk(r){return true;}
 function seatedIn(k){return G.staff.filter(function(s){return s.seat&&s.seat.k===k;});}
 
 /* ---------- 員工 ---------- */
@@ -556,7 +559,7 @@ function tickStaff(wk){
     if(wk&&s.fat>82&&s.sick<=0&&chance((s.fat-80)/250*sickMult())){s.sick=irand(2,4);HOOK.log(s.name+" 累到生病了，請假 "+s.sick+" 天","bad");}
     // 士氣
     var fw=wageOf(s),target=60+perks.mor*20+(wk?hrs.mor*20:hrs.mor*10)+clamp((s.wage/fw-1)*70,-25,14)+pc*5+lc*10+cc*8+Math.min(social,4)*2+G.buzz*.6+moraleAdd(s);
-    if(s.fat>70)target-=10;if(!s.seat)target-=15;if(G.money<0)target-=10;
+    if(s.fat>70)target-=10;if(!s.seat&&!deskFree(s))target-=15;if(G.money<0)target-=10;
     var sp=has(s,"fragile")?.16:.08;
     s.mor=clamp(s.mor+(target-s.mor)*sp+(has(s,"fragile")?gauss()*3:0),0,100);
     // 成長
