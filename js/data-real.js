@@ -9,7 +9,7 @@ var REAL_DAYS=84,REAL_FREE=28;                     // 舊存檔幾天內慢慢�
 var MKT={food:{name:"食材行情",lo:.85,hi:1.3},ads:{name:"廣告行情",lo:.85,hi:1.2}},ADS_PEAK=1.3;
 var DEBT={p:.08,wait:28,ask:.5,slow:.8,cut:.7,law:.9,lawDay:10,lawTrust:20};
 /* 帳上的名字：一般收入（沒有特別寫名字的） */
-var ACC_IN={build:"建案與雜項",talent:"藝人分潤",aico:"客戶月費",event:"活動收入",food:"其他收入",shop:"其他收入",consult:"駐點與陪跑",film:"票房與授權",cyber:"客戶月費",edu:"其他收入",esport:"贊助與獎金",inn:"其他收入"};
+var ACC_IN={build:"建案與雜項",talent:"藝人分潤",aico:"其他收入",event:"活動收入",food:"其他收入",shop:"其他收入",consult:"駐點與陪跑",film:"票房與授權",cyber:"客戶月費",edu:"其他收入",esport:"贊助與獎金",inn:"其他收入"};
 
 /* ---------- 餐飲 ---------- r 每月營業額、cut 抽成、rent 店租、run 店員與水電 */
 var FREAL={cloud:{r:11000,cut:.28,rent:300,run:2900,who:"外送平台"},street:{r:16000,cut:0,rent:1900,run:6700},mall:{r:52000,cut:.25,rent:0,run:17600,who:"百貨"},block:{r:62000,cut:0,rent:12500,run:21900},rail:{r:105000,cut:0,rent:22000,run:34000}};

@@ -48,7 +48,7 @@ function trainStart(k,sp,d,o){
 /* 這場訓練會遇到什麼事：0 到 2 件，開始的時候就決定好 */
 function aiEvPlan(L,T){
   return own(function(){
-    var r=rand(0,1),n=r<.3?0:r<.75?1:2,W={over:3+(T.dq<60?2:0),dirty:((T.mix.pub||0)+(T.mix.own||0))/25,gpu:L.racks?2:0,luck:1.3},l=[];
+    var r=rand(0,1),n=r<.3?0:r<.75?1:2,W={over:3+(T.dq<60?2:0),dirty:((T.mix.pub||0)+(T.mix.own||0))/25,gpu:aiRackN(L)?2:0,luck:1.3},l=[];
     while(l.length<n){var ks=Object.keys(W).filter(function(x){return W[x]>0;}),s=rand(0,sum(ks,function(x){return W[x];})),k=ks.filter(function(x){s-=W[x];return s<0;})[0]||ks[0];W[k]=0;l.push([Math.round(rand(k==="over"?.55:.2,.8)*100)/100,k]);}
     return l.sort(function(a,b){return a[0]-b[0];});
   });
@@ -108,7 +108,7 @@ function aiDone(L){
   var top=b1&&b1<=3&&(!b0||b1<b0),q=G.year*4+Math.floor((G.month-1)/3);G.rep=clamp(G.rep+(top?b1===1?3:2.2:1.5),0,100);
   HOOK.log("自家模型「"+nm+"」完成，能力 "+cap.toFixed(1)+"（市場 "+mk.toFixed(1)+"）","good");HOOK.sfx("fanfare");chron("訓練出自家模型「"+nm+"」"+(top?"，在基準榜排第 "+b1:""),"tech");
   if(top){newsPush("「"+nm+"」登上基準榜第 "+b1+" 名");if(L.rk!==q){L.rk=q;m.rp.ask=1;addOffer(Math.min(3,G.stage+1));}}
-  bizAsk("aico","arep",m.id,5,true);
+  bizAsk("aico","arep",m.id,5,true);aiAgain(L,T);
   if(T.mix.own>=25&&chance(.15*T.mix.own/100*(aiR("privacy")?.4:1)))bizAsk("aico","apriv",m.id,5);
 }
 /* 最多留 12 個；還有客戶、案子在用的不會被收掉 */
@@ -168,7 +168,7 @@ function aiGapT(m){var d=m.cap-m.rp.e,w=m.rp.why.slice().sort(function(a,b){retu
 ASK.arep={title:function(a){var m=aiModel(a.ref);return m?"「"+m.n+"」練好了":"模型練好了";},text:function(a){
     var L=bizL("aico"),m=aiModel(a.ref),R=m&&m.rp;if(!R)return "";
     return "能力 "+m.cap.toFixed(1)+"，"+aiGapT(m)+"。市場水準是 "+R.mk.toFixed(1)+"，在基準榜排第 "+R.b1+"。"+(L.use===m.id?"已經換成主力，接下來的案子都會用它。":"主力還是「"+aiMainName(L)+"」。")+(R.ask?"有一家大公司看到榜單，寄來了新的案子。":"");},
-  ch:function(a){var L=bizL("aico"),l=[{t:"知道了",sub:"之後在「我的模型」也看得到報告",fn:function(){return "";}},{t:"看評測報告",sub:"六項成績，和為什麼跟預估不一樣",fn:function(){if(HOOK.aiRep)HOOK.aiRep(a.ref);return "";}}];if(L.use!==a.ref&&aiModel(a.ref))l.push({t:"換成主力模型",sub:L.use?"之後接的案子都用它":"之後的案款不用被抽兩成，月費也全拿",fn:function(){useModel(a.ref);return "換好了";}});return l;}};
+  ch:function(a){var L=bizL("aico"),l=[{t:"知道了",sub:"之後在「模型」也看得到報告",fn:function(){return "";}},{t:"看評測報告",sub:"六項成績，和為什麼跟預估不一樣",fn:function(){if(HOOK.aiRep)HOOK.aiRep(a.ref);return "";}}];if(L.use!==a.ref&&aiModel(a.ref))l.push({t:"換成主力模型",sub:L.use?"之後接的案子都用它":"之後的案款不用被抽兩成，月費也全拿",fn:function(){useModel(a.ref);return "換好了";}});return l;}};
 ASK.apriv={safe:0,rush:2,title:function(a){var m=aiModel(a.ref);return "「"+(m?m.n:"模型")+"」說出了客戶的電話";},text:function(a){var m=aiModel(a.ref);return "客戶發現，「"+(m?m.n:"模型")+"」在舉例的時候，唸出了一支真的電話號碼。那是回饋資料裡的，沒有清乾淨。";},
   ch:function(a){var m=aiModel(a.ref),c=Math.round(bizUnit()*2/100)*100;return [
     {t:"公開說明，把那些資料拿掉",sub:"能力 −2，社會形象 +2",fn:function(){if(m)m.cap=Math.round((m.cap-2)*10)/10;G.bdim.soc=clamp(G.bdim.soc+2,0,100);return "客戶說，謝謝你們有講";}},
@@ -198,6 +198,6 @@ function aiFixL(L){
   if(!ASP[T.sp])T.sp="lang";
   if(!T.mix){if(T.data==="gray")T.risk=1;T.mix=T.data==="buy"||T.data==="own"?{}:{pub:100};if(T.data==="buy"||T.data==="own")T.mix[T.data]=100;delete T.data;}      // 改版前就開始的訓練：照原本的資料練完
   if(typeof T.mix!=="object"||!Object.keys(T.mix).length||Object.keys(T.mix).some(function(k){return !ADATA[k]||!(T.mix[k]>0);}))T.mix={pub:100};
-  T.nm=aiNm(T.nm)||L.nm||AINM[0];if(!(T.v>aiVer(L,T.nm)))T.v=aiVer(L,T.nm)+1;T.dq=aiDq(T.mix);T.sp2=ASP[T.sp2]?T.sp2:"";if(!AICTX[T.ctx])T.ctx=1;if(!AIQZ[T.qz])T.qz=1;if(!AIAMT[T.amt])T.amt=1;
+  T.nm=aiNm(T.nm)||L.nm||AINM[0];if(!(T.v>aiVer(L,T.nm)))T.v=aiVer(L,T.nm)+1;if(!(T.dq>0&&T.dq<=100))T.dq=aiDq(T.mix);T.sp2=ASP[T.sp2]?T.sp2:"";if(!AICTX[T.ctx])T.ctx=1;if(!AIQZ[T.qz])T.qz=1;if(!AIAMT[T.amt])T.amt=1;
   if(!Array.isArray(T.adj))T.adj=T.bad?[["over",-T.bad]]:[];T.adj=T.adj.filter(function(x){return Array.isArray(x)&&AIWHY[x[0]]&&isFinite(x[1]);});delete T.bad;T.ev=Array.isArray(T.ev)?T.ev.filter(function(x){return Array.isArray(x)&&AIEV[x[1]];}):[];["hal","saf","slow","pw","chk"].forEach(function(k){if(!isFinite(T[k])||T[k]===null)T[k]=0;});
 }

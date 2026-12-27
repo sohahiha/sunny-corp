@@ -152,7 +152,7 @@ var ASP={lang:"語言",vis:"影像",voi:"聲音",dec:"決策"};
 var ADATA={pub:{name:"公開資料",q:-3,dq:40,c:.4,desc:"便宜，內容雜，錯的也多"},buy:{name:"授權資料",q:4,dq:75,c:1.4,desc:"乾淨，一年後要續約"},self:{name:"自行標註",q:7,dq:90,c:1.78,desc:"最準，也最貴。開始訓練前要先標註幾天"},own:{name:"客戶回饋",q:6,dq:65,c:0,min:3,desc:"免費，要客戶同意，可能碰到隱私問題"}};
 var ATEST=[{name:"5 天",d:5,e:.06},{name:"直接上線",d:0,e:.12},{name:"10 天，加找漏洞",d:10,e:.03},{name:"20 天，加外部專家",d:20,e:.01}];
 var AUNIT=[1,2,5,15,40];                   // 每種規模的客戶上線後佔多少算力
-var RACK={cost:12000,u:10,fee:600},CLOUD_FEE=120;
+var RACK={cost:9000,u:10,fee:300},CLOUD_FEE=120;
 
 /* ================= 活動 ================= */
 var EBOX={gear:"舞台設備",flow:"動線安全",food:"餐飲",back:"備援",pr:"宣傳"},EBOX_KEYS=Object.keys(EBOX);

@@ -29,7 +29,9 @@ function aiGoalFix(o,L){
 }
 /* 劇本開的 AI 公司（算力寒冬）不走 startBiz，開局後補上 */
 var _a2NewG=newGame;newGame=function(o){var r=_a2NewG(o);if(aiCo()&&!G.biz.aiv){G.biz.aiv=1;aiGoalFix(G,bizL("aico"));}return r;};
-function aiMonthly(L){return sum(L.live,function(c){return aiFee(c);});}
+/* 每個月固定會進來的錢（MRR）：客戶月費＋會員＋座位＋合約＋授權＋平台。只看客戶的是 aiCliFee */
+function aiCliFee(L){return sum(L.live,function(c){return aiFee(c);});}
+function aiMonthly(L){return aiCliFee(L)+aiMoreFee(L);}
 
 /* ================= 案子池 ================= */
 function aiTplOk(t){return !!t.biz&&(!t.ai2||t.biz==="aico");}
@@ -44,8 +46,8 @@ var _a2Add=addOffer;addOffer=function(size,id){
 lineWrap("aico","quarter",function(L){if(!aiCo())return;own(function(){L.hs=pick(Object.keys(ASP).filter(function(k){return k!==L.hs;}));});if(aiOnly()){if(G.news[0]&&/^市場風向/.test(G.news[0].t))G.news.shift();newsPush(aiHotText(L));}});
 function aiHotText(L){return "客戶需求："+AIWANT[L.hs]+"，「"+ASP[L.hs]+"」的案子變多了";}
 var _a2Prod=startProduct;startProduct=function(o){return aiOnly()?null:_a2Prod(o);};
-var _a2Room=roomBiz;roomBiz=function(t){return aiOnly()&&AINOROOM.indexOf(t)>=0?false:_a2Room(t);};
-var _a2Role=openRoles;openRoles=function(){var l=_a2Role();return aiOnly()?l.filter(function(r){return AINOROLE.indexOf(r)<0||staffOf(r).length>0;}):l;};
+var _a2Room=roomBiz;roomBiz=function(t){return aiOnly()&&AIROOMS.indexOf(t)<0?false:_a2Room(t);};
+var _a2Role=openRoles;openRoles=function(){var l=_a2Role();return aiOnly()?l.filter(function(r){return AIROLES.indexOf(r)>=0||staffOf(r).length>0;}):l;};
 
 /* ================= 模型研發 ================= */
 function aiResWith(k,f){var R=RESEARCH[k],n=R.need;R.need=AIRES[k].need;try{return f();}finally{R.need=n;}}
@@ -119,9 +121,9 @@ var _a2Adv=advisors;advisors=function(){
   if(n&&r<1)add("算力長","算力只夠 "+pct(r),"客戶要 "+Math.round(aiNeed(L))+" 單位，分到 "+Math.round(aiUnits(L)*L.split[0]/100),"買機櫃、租雲端，或把算力多分給服務","proj",3);
   if(n>=3&&sp<60)add("模型長","客戶不太滿意","平均 "+Math.round(sp)+" 分，低於 60 分月費會少收","換能力比較好的模型，或補 AI 工程師","prod",2);
   if(m&&m.cap<aiMarket()-8)add("模型長","「"+m.n+"」落後了","能力 "+m.cap.toFixed(1)+"，市場已經到 "+aiMarket().toFixed(1),"訓練新的，或先改用租來的模型","prod",2);
-  if((G.stats.contracts||0)>=2&&!L.models.length&&!L.train)add("模型長","可以做自己的模型了","現在租模型，案款少兩成，月費也只有一半","到「模型工坊」用開源微調，幾天就好","prod",1);
+  if((G.stats.contracts||0)>=2&&!L.models.length&&!L.train)add("模型長","可以做自己的模型了","現在租模型，案款少兩成，月費也只有一半","到「工坊」用開源微調，幾天就好","prod",1);
   if(!L.fm&&n>=3&&L.live.some(function(c){return c.g>1.25;}))add("財務長","有客戶越用越多","固定月費不會跟著變多，算力卻一直增加","改成照用量，或保底加用量","prod",1);
-  if(L.racks>=rackCap()&&r<1.1)add("算力長","機櫃放滿了","已經有 "+L.racks+" 櫃","蓋模型實驗室、機房或資料中心","office",1);
+  if(aiRackN(L)>=rackCap()&&r<1.1)add("算力長","機櫃放滿了","已經有 "+aiRackN(L)+" 櫃","蓋小型機房、模型實驗室、機房或資料中心","office",1);
   return l.sort(function(a,b){return b.lv-a.lv;});
 };
 
@@ -137,7 +139,7 @@ var _a2Mt=marketTarget;marketTarget=function(c){
     var L=bizL("aico"),m=G.world[c],K=COUNTRIES[c],E=ENTRY[m.mode],eff=E.eff*(1-K.lang*(1-m.loc/100)*.75)*(.55+m.brand/100*.9)*(1+Math.min(.24,roomLvSum("gops")*.08))*(sunCover()>=2?1.04:1)*(G.sites.some(function(t){return t.type==="support"&&!t.build;})?1.05:1);
     if(gevOn("tradewar"))eff*=.93;if(gevOn("quake")&&G.gev.c===c)eff*=.6;
     var x=.6*Math.pow(K.size,.6)*aiPref(c)*eff*clamp(1.25-K.comp*.045,.6,1.1)*clamp(1+(aiMainCap(L)-aiMarket())*.02,.6,1.5);
-    return {u:sum(L.live,aiUseQ)*x,r:aiMonthly(L)/MONTH_DAYS*x*(1-K.price*.22)};
+    return {u:sum(L.live,aiUseQ)*x,r:aiCliFee(L)/MONTH_DAYS*x*(1-K.price*.22)};
   });
 };
 var _a2Enter=enterMarket;enterMarket=function(c,mode){var is=!!G.world[c],e=_a2Enter(c,mode);if(!e&&!is&&mode==="buy"&&aiOnly())G.world[c].users=Math.round(marketTarget(c).u*.6);return e;};
@@ -155,7 +157,7 @@ var _a2Acq=acquireCo;acquireCo=function(id,sub){
 /* ================= 商戰：搶客戶與算力 =================
    AI 工程師也能上場；模型比市場好多少就是模型實力。原本要有軟體產品、硬體才能打的，改看模型、機櫃和開放模型。 */
 var AIWROLE={prod:["mle"],tech:["mle"],supply:["mle","ops"],eco:["mle"]};
-var AIWNEED={prod:[function(L){return L.live.length>0||L.models.length>0;},"要先有上線客戶或自家模型"],supply:[function(L){return L.racks>=4;},"要先有 4 台機櫃"],eco:[function(L){return !!L.api;},"要先開放模型給別人用（事業 4 級）"]};
+var AIWNEED={prod:[function(L){return L.live.length>0||L.models.length>0;},"要先有上線客戶或自家模型"],supply:[function(L){return aiRackN(L)>=4;},"要先有 4 台機櫃"],eco:[function(L){return !!L.api;},"要先開放模型給別人用（事業 4 級）"]};
 var AIUNL={hw:"supply",plat:"eco",oss:"eco"},_a2WOn=0;
 function aiWar(fn){return function(){
   if(_a2WOn||!aiOnly())return fn.apply(null,arguments);var old={};_a2WOn=1;

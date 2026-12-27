@@ -15,18 +15,18 @@ function aiAt(d,t){return '<span class="tag">'+(d>0?"+":"")+d.toFixed(1)+(t||"")
 function aiCards(L){return _a3Uib(L).split('<div class="card').slice(1).map(function(x){return '<div class="card'+x;});}
 var _a3Uib=UIB.aico;UIB.aico=function(L){
   if(!aiOn())return _a3Uib(L);
-  return card("AI 公司的客戶和模型",'<div class="statline">'+stat2("付費客戶",L.live.length)+stat2("每月月費",bzM(aiMonthly(L)))+stat2("主力模型",aiMainCap(L).toFixed(1))+'</div>'+(L.wait.length?sub(L.wait.length+" 位客戶正在測試，還沒開始付費。"):"")+'<div class="btnrow">'+btn("模型工坊","sv","prod:shop","sm")+btn("我的模型","sv","prod:model","ghost sm")+btn("收費和客戶","sv","prod:fee","ghost sm")+'</div>')+aiCards(L)[1];
+  return card("AI 公司的客戶和模型",'<div class="statline">'+stat2("付費客戶",L.live.length)+stat2("每月月費",bzM(aiMonthly(L)))+stat2("主力模型",aiMainCap(L).toFixed(1))+'</div>'+(L.wait.length?sub(L.wait.length+" 位客戶正在測試，還沒開始付費。"):"")+'<div class="btnrow">'+btn("模型工坊","sv","prod:shop","sm")+btn("我的模型","sv","prod:model","ghost sm")+btn("客戶","sv","prod:fee","ghost sm")+btn("算力","sv","prod:pow","ghost sm")+'</div>')+aiCards(L)[1];
 };
 
 /* ================= 接案：抽成後實收、上線後的月費，接之前就看得到 ================= */
 var _a3Line=jobLine;jobLine=function(o){
-  var h=_a3Line(o),L=o.biz==="aico"&&bizL("aico");if(!L)return h;var q=aiQuote(o.pay,o.term),pr=L.spec==="pro"?1.2:1;
-  return h+'<div class="ai-q"><div><span>'+(o.term&&o.term!=="std"?"談好的案款":"案款")+'</span><b>'+fmtMoney(q.l)+'</b></div>'+(q.c?'<div class="bad-t"><span>租來的模型抽成 20%</span><b>−'+fmtMoney(q.c)+'</b></div>':"")+'<div class="ai-n"><span>'+(q.c?"抽成後實收":"實收（自家模型，不抽成）")+'</span><b>'+fmtMoney(q.n)+'</b></div><small>'+(pr>1?"專精「專用派」再 +20%。":"")+'看品質好壞，會在 '+fmtMoney(q.lo*pr)+"～"+fmtMoney(q.hi*pr)+" 之間。上線後每月大約再收 "+fmtMoney(q.fee)+(q.m?"":"（租來的模型只拿一半）")+"。"+(AIKIND[o.tpl]?"<br>類型："+AIKIND[o.tpl]+((TPL[o.tpl]||{}).sp?"・需要「"+ASP[TPL[o.tpl].sp]+"」專長":""):"")+'</small></div>';
+  var h=_a3Line(o),L=o.biz==="aico"&&bizL("aico");if(!L)return h;var q=aiQuote(o.pay,o.term,o.size),pr=L.spec==="pro"?1.2:1;
+  return h+'<div class="ai-q"><div><span>'+(o.term&&o.term!=="std"?"談好的案款":"案款")+'</span><b>'+fmtMoney(q.l)+'</b></div>'+(q.c?'<div class="bad-t"><span>租來的模型抽成 20%</span><b>−'+fmtMoney(q.c)+'</b></div>':"")+'<div class="ai-n"><span>'+(q.c?"抽成後實收":"實收（自家模型，不抽成）")+'</span><b>'+fmtMoney(q.n)+'</b></div><small>'+(pr>1?"專精「專用派」再 +20%。":"")+'看品質好壞，會在 '+fmtMoney(q.lo*pr)+"～"+fmtMoney(q.hi*pr)+" 之間。客戶試用後願意留下來的話，每月大約再收 "+fmtMoney(q.fee)+(q.m?"":"（租來的模型只拿一半）")+"。"+(AIKIND[o.tpl]?"<br>類型："+AIKIND[o.tpl]+((TPL[o.tpl]||{}).sp?"・需要「"+ASP[TPL[o.tpl].sp]+"」專長":""):"")+'</small></div>';
 };
 
 /* ================= 模型與服務 ================= */
 TABX.aico.prod.fn=function(){
-  var L=bizL("aico"),v=views("prod",[["model","我的模型"],["shop","模型工坊"],["fee","收費與客戶"],["bill","月費明細"]]),c=UI.view.prod;return v+(c==="shop"?aiShopPage(L):c==="fee"?aiFeePage(L):c==="bill"?aiBillPage(L):aiModelPage(L));
+  var L=bizL("aico"),v=views("prod",[["model","模型"],["shop","工坊"],["roll","部署"],["mem","會員"],["price","定價"],["fee","客戶"],["pow","算力"],["bill","收入"]]),c=UI.view.prod;return v+(AIPG[c]?AIPG[c](L):c==="shop"?aiShopPage(L):c==="fee"?aiFeePage(L):c==="bill"?aiBillPage(L):aiModelPage(L));
 };
 function aiModelPage(L){
   var m=aiModel(L.use),mk=aiMarket(),c=aiMainCap(L),r=aiRank(L);
@@ -43,19 +43,23 @@ function aiBoardList(L){
 function aiGuess(L,k){return sum(L.live,function(c){var o={};for(var x in c)o[x]=c[x];o.fm=k;return aiFee(o);});}
 function aiFeePage(L){
   var r=aiServe(L),U=aiUnits(L),n=L.live.length;
-  return card("收費方式",sub("換了以後，全部客戶從今天開始用新的算法，前面的日子照原本的算。")+AFEE.map(function(f,i){var e=f.lv&&L.lv<f.lv;return '<button class="choice'+(L.fm===i?" on":"")+'" data-act="aiFm" data-v="'+i+'"'+(e?" disabled":"")+' aria-pressed="'+(L.fm===i)+'">'+(L.fm===i?"✓ ":"")+f.name+(n?"　這個月大約 "+fmtMoney(aiGuess(L,i)):"")+'<small>'+f.d+(e?"（事業 "+f.lv+" 級）":"")+'</small></button>';}).join(""))+
-    card("每千次使用的價錢",Object.keys(ASP).map(function(k){return item(ASP[k],AIWANT[k],"$"+AIU[k]);}).join("")+sub("用租來的模型，價錢只剩一半。月費就是平常的用量乘上這個價錢。"))+
-    card("付費客戶 "+n,'<div class="statline">'+stat2("每月月費",bzM(aiMonthly(L)))+stat2("要用的算力",Math.round(aiNeed(L)))+stat2("分到的算力",Math.round(U*L.split[0]/100))+'</div>'+(r<1?'<p class="advice bad">算力只夠 '+pct(r)+'，客戶會覺得變慢。到「AI 專案」的事業頁多分一點，或買機櫃。</p>':"")+
-      (n?longList("ai",L.live,function(c){var b=aiBillOf(c),t=TPL[c.t]||{};return '<div class="item"><span class="who"><b>'+esc(c.c)+"・"+esc(c.n)+'</b><small>每千次 $'+aiUnitP(c)+"・這個月用了 "+fmtNum(Math.round((c.b?c.b[4]:0)*10)/10)+" 千次・已經累積 "+fmtMoney(b.a)+"<br>"+(c.m?"用「"+aiCliM(c)+"」・佔 "+aiCliU(c)+" 單位算力":"用租來的模型")+(t.sp?"・"+ASP[t.sp]:"")+"・每季出狀況 "+aiPct(c.e)+(c.g>1.05?"・用量長到 "+c.g.toFixed(1)+" 倍":"")+'</small>'+pline("滿意",c.sat)+'</span><span class="price">約 '+fmtMoney(aiFee(c))+'<br><small>每月</small></span></div>';},8):sub("還沒有客戶。案子做完、測試過後，客戶會開始每個月付費。"))+
-      (L.wait.length?bzHead("測試中")+L.wait.map(function(w){return item(esc(w.c)+"・"+esc(w.n),"還要 "+Math.max(1,w.d-G.day)+" 天上線","每月約 "+fmtMoney(w.v));}).join(""):""));
+  return aiFmCard(L,n)+aiCliCard(L,r,U,n);
+}
+function aiFmCard(L,n){
+  return card("收費方式",sub("換了以後，全部客戶從今天開始用新的算法，前面的日子照原本的算。")+AFEE.map(function(f,i){var e=f.lv&&L.lv<f.lv;return '<button class="choice'+(L.fm===i?" on":"")+'" data-act="aiFm" data-v="'+i+'"'+(e?" disabled":"")+' aria-pressed="'+(L.fm===i)+'">'+(L.fm===i?"✓ ":"")+f.name+(n?"　這個月大約 "+fmtMoney(aiGuess(L,i)):"")+'<small>'+f.d+(e?"（事業 "+f.lv+" 級）":"")+'</small></button>';}).join(""));
+}
+function aiCliCard(L,r,U,n){
+  return card("付費客戶 "+n,'<div class="statline">'+stat2("每月月費",bzM(aiCliFee(L)))+stat2("要用的算力",Math.round(aiNeed(L)))+stat2("分到的算力",Math.round(U*L.split[0]/100))+'</div>'+(r<1?'<p class="advice bad">算力只夠 '+pct(r)+'。'+(L.live.some(aiStarve)?"有客戶慢到受不了，連續兩個月不改善就會離開。":"客戶會覺得變慢。")+'到「算力」多分一點、買機櫃，或租雲端。</p>':"")+
+      (n?longList("ai",L.live,function(c,i){var b=aiBillOf(c),t=TPL[c.t]||{};return '<div class="item"><span class="who"><b>'+esc(c.c)+"・"+esc(c.n)+' <span class="tag">'+AIPLAN[c.pl||0].n+'</span></b><small>'+(c.low?'<span class="bad-t">下個月沒有改善就會離開：'+aiWorst(c)+'</span><br>':"")+'每千次 $'+aiUnitP(c)+"・這個月用了 "+fmtNum(Math.round((c.b?c.b[4]:0)*10)/10)+" 千次・已經累積 "+fmtMoney(b.a)+"<br>"+(c.m?"用「"+aiCliM(c)+"」・佔 "+aiCliU(c)+" 單位算力":"用租來的模型")+(t.sp?"・"+ASP[t.sp]:"")+"・每季出狀況 "+aiPct(c.e)+(c.g>1.05?"・用量長到 "+c.g.toFixed(1)+" 倍":"")+'</small>'+pline("滿意",c.sat)+(c.s?'<small>'+AISAT.map(function(a,j){return '<span class="'+(c.s[j]<55?"bad-t":"")+'">'+a[1]+" "+c.s[j]+"</span>";}).join("・")+'</small>':"")+'</span><span class="price">約 '+fmtMoney(aiFee(c))+'<br><small>每月</small>'+((c.pl||0)<2&&c.sat>=65&&(c.pl||L.lv>=1)&&(c.pl!==1||L.lv>=2)?"<br>"+btn("升級套餐","aiPlanUp",i,"ghost sm",false,"改成「"+AIPLAN[(c.pl||0)+1].n+"」"):"")+'</span></div>';},8):sub("還沒有客戶。案子做完、測試過後，客戶會開始每個月付費。"))+
+      (L.wait.length?bzHead("試用中")+L.wait.map(function(w){return item(esc(w.c)+"・"+esc(w.n),"API key "+aiKeyOf(w)+"・還要 "+Math.max(1,w.d-G.day)+" 天試用完<br>願意留下來付月費的機會 "+pct(w.p===undefined?1:w.p),"每月約 "+fmtMoney(w.v));}).join(""):""));
 }
 function aiBillRow(x){
-  var l=[];if(x.f)l.push("固定月費 "+fmtMoney(x.f));if(x.u)l.push(fmtNum(x.q)+" 千次 × $"+x.p+" ＝ "+fmtMoney(x.u));if(x.s)l.push("保底 "+fmtMoney(x.s));if(x.o)l.push("超過保底的用量 "+fmtMoney(x.o));if(x.k)l.push('<span class="bad-t">滿意度低於 60，少收 '+fmtMoney(x.k)+'</span>');
+  var l=[];if(x.f)l.push("固定月費 "+fmtMoney(x.f));if(x.p0)l.push("套餐固定費 "+fmtMoney(x.p0));if(x.u)l.push(fmtNum(x.q)+" 千次 × $"+x.p+" ＝ "+fmtMoney(x.u));if(x.fr)l.push("免費額度 −"+fmtMoney(x.fr));if(x.s)l.push("保底 "+fmtMoney(x.s));if(x.o)l.push("超過保底的用量 "+fmtMoney(x.o));if(x.k)l.push('<span class="bad-t">滿意度低於 60，少收 '+fmtMoney(x.k)+'</span>');
   return item(esc(x.c)+"・"+esc(x.n),l.join("・")||"剛上線",fmtMoney(x.a));
 }
 function aiBillCard(L){
   var B=L.bill;if(!B)return card("上個月的月費",sub("月底結帳以後，這裡會逐位客戶列出用量、價錢和金額。"));
-  return card(B.y+" 年 "+B.m+" 月的月費",'<div class="statline">'+stat2("客戶",B.n)+stat2("客戶付的",fmtMoney(B.t))+stat2("真的入帳",fmtMoney(B.got))+'</div>'+(B.l.length?longList("aib",B.l,aiBillRow,10):sub("那個月還沒有付費客戶。"))+(B.rest?item("其他 "+B.rest[0]+" 位客戶","金額比較小，合在一起",fmtMoney(B.rest[1])):"")+
+  return card(B.y+" 年 "+B.m+" 月的客戶月費",'<div class="statline">'+stat2("客戶",B.n)+stat2("客戶付的",fmtMoney(B.t))+stat2("真的入帳",fmtMoney(B.got))+'</div>'+(B.l.length?longList("aib",B.l,aiBillRow,10):sub("那個月還沒有付費客戶。"))+(B.rest?item("其他 "+B.rest[0]+" 位客戶","金額比較小，合在一起",fmtMoney(B.rest[1])):"")+
     B.add.map(function(a){return item(a[0],"",'<span class="'+(a[1]<0?"bad-t":"good-t")+'">'+(a[1]<0?"−":"+")+fmtMoney(Math.abs(a[1]))+'</span>');}).join("")+(B.n?item("合計","記在「事業收入」",fmtMoney(B.got),"","done"):""));
 }
 function aiBillPage(L){
@@ -85,7 +89,7 @@ TABX.aico.market.fn=function(old){
   if(c==="need")return v+aiNeedPage(L);
   var E=ECON[G.econ.k],g=G.gev,mk=aiMarket(),era=BIZ.aico.era.indexOf(eraId())>=0;
   return v+card("模型行情",'<div class="statline">'+stat2("市場水準",mk.toFixed(1))+stat2("租得到的模型",(mk-5).toFixed(1))+stat2("我們的主力",aiMainCap(L).toFixed(1))+'</div>'+sub("大廠的模型比較強，開源的便宜但弱一點。市場水準每個月約 +0.5，自家模型放著不動就會被追過。"))+aiBoardCard(L)+
-    card("算力價格",item("自己買機櫃","一櫃 "+RACK.u+" 單位，每月電費 "+fmtMoney(RACK.fee)+(gevOn("energy")?"（電價上漲中，×1.5）":""),fmtMoney(RACK.cost))+item("租雲端算力","最短租 28 天","每單位 $"+CLOUD_FEE+"<br><small>每月</small>")+sub("一櫃大約用 "+Math.ceil(RACK.cost/(RACK.u*CLOUD_FEE-RACK.fee))+" 個月，就會比租雲端便宜。"))+
+    card("算力價格",AIGPU.map(function(K,i){return item(K.n+"機櫃","一櫃 "+K.u+" 單位，每月電費 "+fmtMoney(RACK.fee*(K.f||1))+(gevOn("energy")?"（電價上漲中，×1.5）":"")+(L.lv<K.lv?"・事業 "+K.lv+" 級":""),fmtMoney(aiGpuC(i)));}).join("")+item("租雲端算力","最短租 28 天","每單位 $"+CLOUD_FEE+"<br><small>每月</small>")+sub("入門機櫃大約用 "+Math.ceil(RACK.cost/(RACK.u*CLOUD_FEE-RACK.fee))+" 個月，就會比租雲端便宜。"))+
     card("景氣和流行",item("景氣："+E.name,E.desc+(G.econ.next?'<br><span class="warn-t">下一期可能是「'+ECON[G.econ.next].name+'」</span>':""),"案子和月費 ×"+(BIZ.aico.eco[G.econ.k]||1).toFixed(2))+item("現在流行："+eraNow().name,era?"正好是我們的專長，收入 +8%":"現在熱門的是別的東西，收入沒有加成"+(G.era.warn?'<br><span class="warn-t">約 '+Math.max(1,Math.ceil(G.era.left/28))+" 個月後，會開始流行「"+ERAS[G.era.next].name+"」</span>":""))+(g?item("全球："+GEV[g.id].name,GEV[g.id].desc+"・"+(g.st==="warn"?"約 "+g.left+" 天後可能發生":"還有 "+Math.ceil(g.left/28)+" 個月")):""));
 };
 function aiNeedPage(L){
@@ -97,7 +101,7 @@ function aiNeedPage(L){
 /* ================= 頂列：付費客戶、月費、主力模型、算力 ================= */
 function aiHud(){
   var u=$("usersN"),on=aiOnly()&&G.started,box=$("aiHud");if(!u)return;var lb=u.parentNode.querySelector("span");
-  if(on&&!box){u.parentNode.insertAdjacentHTML("afterend",'<div class="stat hide-m ai-hud" id="aiHud" data-raw><b id="aiFeeN"></b><span>月費／月</span></div><div class="stat hide-m ai-hud ai-w" data-raw><b id="aiCapN"></b><span id="aiCapT"></span></div><div class="stat hide-m ai-hud" data-raw><b id="aiUseN"></b><span>算力使用</span></div>');}
+  if(on&&!box){u.parentNode.insertAdjacentHTML("afterend",'<div class="stat hide-m ai-hud" id="aiHud" data-raw><b id="aiFeeN"></b><span>固定收入／月</span></div><div class="stat hide-m ai-hud ai-w" data-raw><b id="aiCapN"></b><span id="aiCapT"></span></div><div class="stat hide-m ai-hud" data-raw><b id="aiUseN"></b><span>算力使用</span></div>');}
   document.body.classList.toggle("ai-co",!!on);if(!on){if(lb.dataset.ai){lb.textContent="使用者";delete lb.dataset.ai;}return;}
   var L=bizL("aico"),m=aiModel(L.use);if(!lb.dataset.ai){lb.textContent="付費客戶";lb.dataset.ai=1;}
   u.textContent=fmtNum(L.live.length);$("aiFeeN").textContent=fmtMoney(aiMonthly(L));$("aiCapN").textContent=aiMainCap(L).toFixed(1);$("aiCapT").textContent=m?m.n:"租來的模型";$("aiUseN").textContent=aiUnits(L)?pct(aiUsed(L)):"未購買";
@@ -111,7 +115,7 @@ var _a3Goal=PANELS.goal;PANELS.goal=function(){
 };
 
 /* ================= 搜尋、提示、開場 ================= */
-var AIPAGE=[["我的模型 主力模型 改名 評測報告","prod:model"],["模型工坊 訓練 微調 取名 損失曲線","prod:shop"],["收費 月費 客戶 用量","prod:fee"],["月費明細 帳單 抽成","prod:bill"],["模型研發 研究","lab:tree"],["專利","lab:pat"],["模型行情 基準榜 算力價格","market:wind"],["客戶需求 熱門","market:need"],["同業 對手","market:rival"],["品牌","market:brand"],["AI 法規","market:reg"],["風險 天災","market:risk"],["案子 AI 案","proj:offer"],["事業 算力 機櫃 雲端","proj:biz"],["常客 客戶關係","proj:client"],["員工","staff:list"],["財務 帳目","money:book"],["年度目標","goal:road"],["成就","goal:ach"],["併購","corp:ma"],["子公司","corp:sub"],["內部創業","corp:inno"]];
+var AIPAGE=[["我的模型 主力模型 改名 評測報告","prod:model"],["模型工坊 訓練 微調 取名 損失曲線","prod:shop"],["客戶 收費 月費 套餐 用量 滿意度 流失","prod:fee"],["部署 灰度 退回舊版 回滾 版本","prod:roll"],["會員 訂閱 付費會員","prod:mem"],["定價 API 價錢 免費額度 速率限制 批次","prod:price"],["算力 機櫃 GPU 雲端 夜間訓練","prod:pow"],["收入 座位 合約 授權 平台 廣告 標註 評測 帳單","prod:bill"],["模型研發 研究","lab:tree"],["專利","lab:pat"],["模型行情 基準榜 算力價格","market:wind"],["客戶需求 熱門","market:need"],["同業 對手","market:rival"],["品牌","market:brand"],["AI 法規","market:reg"],["風險 天災","market:risk"],["案子 AI 案","proj:offer"],["事業","proj:biz"],["常客 客戶關係","proj:client"],["員工","staff:list"],["財務 帳目","money:book"],["年度目標","goal:road"],["成就","goal:ach"],["併購","corp:ma"],["子公司","corp:sub"],["內部創業","corp:inno"]];
 var _a3Find=searchHTML;searchHTML=function(q){
   if(!q||!aiOnly())return _a3Find(q);var o=[],w=q.toLowerCase();function m(s){return String(s).toLowerCase().indexOf(w)>=0;}
   function add(t,s,v){if(o.length<30)o.push('<button class="choice" data-act="goTo" data-v="'+esc(v)+'">'+esc(t)+'<small>'+esc(s)+'</small></button>');}
@@ -121,7 +125,7 @@ var _a3Find=searchHTML;searchHTML=function(q){
   return o.length?o.join(""):sub("找不到「"+esc(q)+"」。");
 };
 TIPS.unshift(["ai_start","先接一個 AI 案","租來的模型一開始就在用了，不用先買機櫃。到「AI 專案」的「案子」接一件，卡片上會先寫好抽成後實收多少。",function(){return aiOnly()&&G.day<20&&!G.stats.contracts&&!G.projects.length;}],
-  ["ai_fee","客戶開始付月費了","到「模型與服務」的「收費與客戶」，可以改成照用量收費。換了以後，現在的客戶也一起換。",function(){return aiOnly()&&G.year<=2&&bizL("aico").live.length>0;}]);
+  ["ai_fee","客戶開始付月費了","到「模型與服務」的「客戶」，可以改成照用量收費。換了以後，現在的客戶也一起換。",function(){return aiOnly()&&G.year<=2&&bizL("aico").live.length>0;}]);
 var _a3Toast=startToast;startToast=function(){return aiOnly()?"歡迎來到 "+G.name+"！租來的模型已經能用了，先到「AI 專案」接第一個案子":_a3Toast();};
 
 /* 創立公司：選 AI 公司的時候，工程師背景寫成「AI 創業者」，起手團隊寫真的會有的人 */

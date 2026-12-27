@@ -1,7 +1,7 @@
 "use strict";
 /* ================= 介面：模型工坊（階段 2） =================
    取名、選規格、混搭資料、看損失曲線、看評測報告。規則在 sys-ai3.js。
-   AI 公司在「模型與服務」的「模型工坊」和「我的模型」；其他公司加開的 AI 事業線，在事業頁的「AI 公司的模型」。 */
+   AI 公司在「模型與服務」的「工坊」和「模型」；其他公司加開的 AI 事業線，在事業頁的「AI 公司的模型」。 */
 function aiPm(v,n){return (v>0?"+":v<0?"−":"±")+Math.abs(v).toFixed(n==null?1:n);}
 function aiMixT(mix){var l=Object.keys(ADATA).filter(function(k){return mix[k];});return l.length?l.map(function(k){return ADATA[k].name+" "+mix[k]+"%";}).join("、"):"以前的資料";}
 function aiSpT(m){return "擅長"+ASP[m.sp]+(m.sp2?"、會一點"+ASP[m.sp2]:"");}
@@ -94,7 +94,7 @@ ACT.aiRnGo=function(o){var e=aiRename(o,UI.bf.airn);memoClear();if(e){toast(e);s
 /* ================= 我的模型 ================= */
 function aiModelRow(L,m){
   var n=L.live.filter(function(c){return c.m===m.id;}).length;
-  return '<div class="item"><span class="who"><b data-raw>'+m.n+'</b><small>'+ASIZE[m.k].name+"・"+aiSpT(m)+(m.ctx!==1?"・上下文"+AICTX[m.ctx].n:"")+(m.qz!==1?"・"+AIQZ[m.qz].n:"")+"<br>能力 "+m.cap.toFixed(1)+(m.cap>aiMarket()?'<span class="good-t">（超過市場）</span>':"")+"・準確率 "+m.mt.acc+"%・幻覺率 "+m.mt.hal+"%"+(n?"<br>"+n+" 位客戶在用":"")+'</small></span><span class="price ai-mb">'+(L.use===m.id?"<b>主力</b>":btn("改用","aiUse",m.id,"sm"))+btn("報告","aiRep",m.id,"ghost sm")+btn("改名","aiRnm",m.nm,"ghost sm")+'</span></div>';
+  return '<div class="item"><span class="who"><b data-raw>'+m.n+'</b><small>'+ASIZE[m.k].name+"・"+aiSpT(m)+(m.ctx!==1?"・上下文"+AICTX[m.ctx].n:"")+(m.qz!==1?"・"+AIQZ[m.qz].n:"")+"<br>能力 "+m.cap.toFixed(1)+(m.cap>aiMarket()?'<span class="good-t">（超過市場）</span>':"")+"・準確率 "+m.mt.acc+"%・幻覺率 "+m.mt.hal+"%"+"<br>"+aiState(L,m)+(n?"・"+n+" 位客戶在用":"")+'</small></span><span class="price ai-mb">'+(L.use===m.id?"<b>主力</b>":btn("改用","aiUse",m.id,"sm"))+btn("報告","aiRep",m.id,"ghost sm")+btn("改名","aiRnm",m.nm,"ghost sm")+(L.use===m.id?"":btn(m.off?"重新上架":"下線","aiOffQ",m.id,"ghost sm"))+'</span></div>';
 }
 function aiModelCard(L){
   var mk=aiMarket(),T=L.train;
@@ -112,8 +112,8 @@ function aiShopCards(L){return L.train?aiTrainCard(L):"";}
 /* ================= 模型工坊（AI 公司的分頁） ================= */
 function aiShopPage(L){
   var T=L.train,U=aiUnits(L),l=L.models.filter(function(m){return m.rp;}).slice(-3).reverse();
-  return (T?aiTrainCard(L):card("模型工坊",(U?'<div class="statline">'+stat2("全部算力",Math.round(U))+stat2("可以拿來練",Math.round(aiTrU(L)))+stat2("市場水準",aiMarket().toFixed(1))+'</div>':'<p class="advice warn">先買機櫃或租雲端，才能訓練。到「AI 專案」的事業頁。</p>')+
-      sub("取一個名字，選專長、規模和資料，就能開始訓練。練好以後會有一份評測報告，告訴你哪裡做得好、哪裡跟預估不一樣。")+'<div class="btnrow">'+btn("訓練新模型","aiDlg","","")+(U?"":btn("去買算力","bzGo","aico","ghost"))+'</div>'))+
+  return (T?aiTrainCard(L):card("模型工坊",(U?'<div class="statline">'+stat2("全部算力",Math.round(U))+stat2("可以拿來練",Math.round(aiTrU(L)))+stat2("市場水準",aiMarket().toFixed(1))+'</div>':'<p class="advice warn">先買機櫃或租雲端，才能訓練。</p>')+
+      sub("取一個名字，選專長、規模和資料，就能開始訓練。練好以後會有一份評測報告，告訴你哪裡做得好、哪裡跟預估不一樣。")+'<div class="btnrow">'+btn("訓練新模型","aiDlg","","")+(U?"":btn("去買算力","sv","prod:pow","ghost"))+'</div>'))+
     (l.length?card("最近的評測報告",l.map(function(m){return '<div class="item"><span class="who"><b data-raw>'+m.n+'</b><small>能力 '+m.cap.toFixed(1)+"，"+aiGapT(m)+"。剛練好時在基準榜排第 "+m.rp.b1+'</small></span><span class="price">'+btn("看報告","aiRep",m.id,"sm")+'</span></div>';}).join("")):"")+
     (T?"":card("怎麼選比較好",item("第一個模型","「開源微調」最快，幾天就好，案款馬上不用被抽成。")+item("專長要對","專長對的案子能力 +10，不對就 −10，品質會明顯變差。")+item("資料品質","品質越高，越不會亂講話，結果也越接近預估。")+item("量化","客戶很多、算力不夠的時候用「快速」；聲音的案子也很怕慢。")));
 }
@@ -130,5 +130,5 @@ var _a4Note=bizNote;bizNote=function(p){
 };
 act("aiPj",aiProjSet,"換好了","good");
 /* 事業頁的「等你決定」要能跳到報告，這裡只需要重畫 */
-TIPS.unshift(["ai_shop","你可以做自己的模型了","買一台機櫃或租一點雲端，就能到「模型與服務」的「模型工坊」，用「開源微調」做第一個模型。名字你來取。",function(){return aiOnly()&&G.year<=2&&!bizL("aico").models.length&&!bizL("aico").train&&(G.stats.contracts||0)>=1;}],
-  ["ai_rep","第一份評測報告","報告會寫能力、準確率、幻覺率、速度、成本和安全，也會寫為什麼跟預估不一樣。到「模型工坊」就看得到。",function(){return aiOnly()&&bizL("aico").models.some(function(m){return m.rp;});}]);
+TIPS.unshift(["ai_shop","你可以做自己的模型了","買一台機櫃或租一點雲端，就能到「模型與服務」的「工坊」，用「開源微調」做第一個模型。名字你來取。",function(){return aiOnly()&&G.year<=2&&!bizL("aico").models.length&&!bizL("aico").train&&(G.stats.contracts||0)>=1;}],
+  ["ai_rep","第一份評測報告","報告會寫能力、準確率、幻覺率、速度、成本和安全，也會寫為什麼跟預估不一樣。到「工坊」就看得到。",function(){return aiOnly()&&bizL("aico").models.some(function(m){return m.rp;});}]);
