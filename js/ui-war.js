@@ -3,9 +3,7 @@
    商戰分頁、可放大縮小的版圖、開戰準備、回合畫面、結算與晉級。規則都在 sys-war.js。 */
 var _wtab=TABS.map(function(t){return t[0];}).indexOf("goal");
 TABS.splice(_wtab<0?TABS.length:_wtab,0,["war","商戰","swords"]);
-ICONS.swords=SV+'<path d="M4 4l10 10M20 4L10 14M12 16l4 4M8 16l-4 4M15 13l4 4M9 13l-4 4"/></svg>';
-PX.ART.swords="n 1 1 3 2,n 3 3 2 2,n 5 5 2 2,n 7 7 2 2,n 12 1 3 2,n 11 3 2 2,n 9 5 2 2,w 2 1 1 1,w 13 1 1 1,m 9 9 2 2,m 5 9 2 2,Y 10 8 3 1,Y 11 11 1 2,Y 3 8 3 1,Y 4 11 1 2,r 12 12 3 3,r 1 12 3 3";
-PX.ICONS.war=PX.ART.swords;
+PX.ALIAS.war="swords";
 PX.HEAD=[[/^商戰|^挑戰|^推薦/,"swords"],[/^版圖|^地區/,"globe"],[/^防守|^監管/,"shield"],[/^晉級|^全球排名/,"up"],[/^賽季|^傳奇|^王座/,"trophy"],[/^聯盟/,"heart"],[/^戰績|^商戰紀錄/,"book"],[/^復仇|^東山/,"goal"]].concat(PX.HEAD);
 CH_K.war=["商戰","swords"];
 var WU={tier:0,sel:null,cam:null,m:null,s:null,p:null,conf:0};

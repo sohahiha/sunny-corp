@@ -128,7 +128,7 @@ CU.draw=function(dt){
   PX.put(c,CU.cv,-PX.M,-PX.M);
   Object.keys(LOTS).forEach(function(k){if(CU.owned(k)&&(k===HQ_LOT||G.camp.b[k]))items.push({y:CU.rect(k).y+CU.rect(k).h-36,k:k});});CU.walk.forEach(function(w){items.push({y:w.y+8,w:w});});items.sort(function(a,b){return a.y-b.y;});
   items.forEach(function(q){
-    if(q.w){var w=q.w,o=Object.assign({act:"walk",dir:w.dir,f:Math.floor(w.age*7)%4},w.o),X=Math.round(w.x),Y=Math.round(w.y);if(G.paused)o.f=1;c.fillStyle=PX.SHADE;c.fillRect(X-7,Y+7,14,3);PX.put(c,PX.person(o),X-12,Y-22,w.dir==="side"&&w.flip);return;}
+    if(q.w){var w=q.w,o=Object.assign({act:"walk",dir:w.dir,f:Math.floor(w.age*7)%4},w.o),X=Math.round(w.x),Y=Math.round(w.y);if(G.paused)o.f=1;c.fillStyle=PX.SHADE;c.fillRect(X-7,Y+7,14,3);PX.man(c,o,X,Y,w.dir==="side"&&w.flip);return;}
     var x=G.camp.b[q.k],s=CU.spriteOf(q.k,n);
     if(s){var pos=CU.pos(q.k,s);if(!x||x.t!=="park"){c.fillStyle=PX.SHADE;c.fillRect(pos.x+10,pos.y+s.height-3,s.width-8,8);}PX.put(c,s,pos.x,pos.y);if(x)CU.extra(c,q.k,x,pos);}
     if(x&&x.build)CU.site(c,q.k,x);

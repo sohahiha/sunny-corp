@@ -10,24 +10,17 @@ Object.assign(PX.FLOOR,{pmroom:["tile","purple"],opsroom:["tile","leaf"],gym:["c
 
 /* ---------- 裝飾品與新家具 ---------- */
 PX.extra=function(k){
+  var pic=PX.pic("extra_"+k);if(pic)return pic;
   var N=PX.PAL.grey,B=PX.PAL,W=B.wood,D=PX.DARKW,E=PX.EDGE,i,j;
   var DEF={
-    trophy:[40,50,function(p){PX.block(p,1,6,38,8,34,D);p(4,17,32,12,"#d9ebf7");p(4,31,32,11,"#d9ebf7");[9,20,31].forEach(function(x){p(x-3,19,6,5,B.gold[2]);p(x-3,19,2,4,B.gold[0]);p(x-1,24,2,2,B.gold[3]);p(x-3,26,6,2,W[4]);p(x-2,33,5,5,B.gold[2]);p(x-3,39,7,2,W[4]);});p(18,1,5,5,B.gold[2]);p(18,1,2,4,B.gold[0]);p(16,6,9,2,B.gold[3]);}],
-    poster:[34,48,function(p){p(4,40,3,7,W[4]);p(27,40,3,7,W[4]);p(1,1,32,40,W[3]);p(3,3,28,36,B.purple[0]);p(6,7,22,14,B.purple[2]);p(12,9,10,10,B.gold[1]);p(14,11,2,3,E);p(18,11,2,3,E);p(6,25,22,3,B.purple[3]);p(6,30,16,2,B.purple[1]);p(6,34,12,2,B.purple[1]);}],
     model:[34,46,function(p){PX.block(p,3,22,28,8,14,PX.WHITE);p(8,3,18,20,N[5]);p(10,5,14,15,B.blue[1]);p(10,5,14,3,B.blue[2]);p(12,10,5,5,N[0]);p(18,11,5,1,N[0]);p(18,13,4,1,N[0]);p(15,20,4,2,N[3]);}],
     neon:[52,40,function(p){p(6,28,3,11,N[4]);p(43,28,3,11,N[4]);p(1,3,50,26,N[6]);p(1,3,50,2,N[4]);p(6,8,3,14,B.pink[2]);p(6,8,10,3,B.pink[2]);p(6,14,8,3,B.pink[2]);p(20,8,3,14,B.blue[2]);p(20,19,9,3,B.blue[2]);p(34,8,12,3,B.gold[2]);p(39,8,3,14,B.gold[2]);p(7,9,1,12,N[0]);p(21,9,1,12,N[0]);p(40,9,1,12,N[0]);}],
     arcade:[32,54,function(p){p(2,4,28,48,B.purple[3]);p(2,4,3,48,B.purple[2]);p(4,1,24,7,B.gold[2]);p(4,1,24,2,B.gold[1]);p(6,10,20,16,N[6]);p(8,12,16,12,B.blue[3]);p(10,14,4,3,B.leaf[1]);p(16,17,4,3,B.red[0]);p(12,21,8,2,B.gold[1]);p(3,28,26,8,B.purple[1]);p(8,29,2,5,B.red[0]);p(15,31,3,2,B.gold[2]);p(20,31,3,2,B.leaf[2]);p(8,40,16,8,B.purple[4]||N[6]);p(13,42,6,3,B.gold[3]);}],
-    whiteb:[64,44,function(p){p(8,34,3,9,N[4]);p(53,34,3,9,N[4]);p(1,1,62,34,N[3]);p(3,3,58,29,N[0]);p(7,7,14,2,B.blue[2]);p(7,11,20,1,N[3]);p(7,14,16,1,N[3]);p(7,17,18,1,N[3]);p(34,7,9,8,B.gold[1]);p(46,7,9,8,B.pink[1]);p(34,18,9,8,B.leaf[1]);p(46,18,9,8,B.blue[1]);p(20,31,20,2,N[2]);}],
-    xmas:[44,68,function(p){p(19,54,6,10,W[4]);[[4,38,36],[8,26,28],[12,14,20],[16,6,12]].forEach(function(q){for(i=0;i<14;i++)p(q[0]+Math.round((13-i)*.45),q[1]+i+2,q[2]-Math.round((13-i)*.9),1,i%4?B.leaf[2]:B.leaf[3]);});[[12,46],[24,42],[32,48],[16,34],[27,30],[20,22]].forEach(function(q,n){p(q[0],q[1],3,3,[B.red[0],B.gold[2],B.blue[2]][n%3]);});p(20,1,4,6,B.gold[2]);p(18,3,8,2,B.gold[2]);p(15,60,14,6,B.red[0]);}],
     lantern:[30,46,function(p){p(14,1,2,6,E);p(10,6,10,3,B.gold[3]);p(6,9,18,20,B.red[0]);p(3,12,24,14,B.red[0]);p(6,12,3,14,"#ec7a6c");p(13,10,1,18,B.red[1]);p(19,10,1,18,B.red[1]);p(10,29,10,3,B.gold[3]);p(14,32,2,12,B.gold[2]);p(12,34,1,8,B.gold[2]);p(17,34,1,8,B.gold[2]);}],
-    statue:[36,60,function(p){PX.block(p,3,42,30,6,10,PX.WHITE);p(13,18,10,18,N[3]);p(13,18,3,18,N[2]);p(11,36,14,7,N[4]);p(13,6,10,11,N[2]);p(13,6,3,9,N[1]);p(8,19,5,12,N[3]);p(23,10,4,14,N[3]);p(24,4,5,7,B.gold[2]);p(15,50,6,2,B.gold[2]);}],
     tread:[48,46,function(p){p(4,30,40,10,N[5]);p(6,31,36,6,N[4]);for(i=0;i<8;i++)p(8+i*4,31,1,6,N[5]);p(2,39,44,3,N[3]);p(38,8,4,24,N[4]);p(28,4,16,8,N[5]);p(30,5,10,4,B.leaf[1]);p(26,14,14,3,N[3]);}],
     weights:[52,34,function(p){PX.block(p,1,14,50,6,12,PX.DARKW);[6,20,34].forEach(function(x,n){var c=[B.red[0],B.blue[2],B.leaf[2]][n];p(x,6,4,9,c);p(x+8,6,4,9,c);p(x+4,9,4,3,N[4]);});p(6,26,40,2,N[4]);}],
     bed:[66,40,function(p){p(1,8,64,20,N[0]);p(1,8,64,2,N[1]);p(1,26,64,6,N[2]);p(4,11,14,12,B.blue[0]);p(20,10,44,16,B.green[1]);p(20,10,44,3,B.green[0]);p(20,23,44,3,B.green[2]);p(3,32,4,6,N[4]);p(58,32,4,6,N[4]);p(1,3,3,26,N[3]);}],
-    toys:[46,34,function(p){p(2,18,12,12,B.red[0]);p(2,18,12,2,B.pink[1]);p(6,22,4,5,N[0]);p(16,18,12,12,B.blue[2]);p(16,18,12,2,B.blue[1]);p(20,22,4,5,N[0]);p(9,6,12,12,B.gold[2]);p(9,6,12,2,B.gold[1]);p(13,10,4,5,N[0]);p(32,17,10,12,B.leaf[2]);p(30,20,14,7,B.leaf[2]);p(33,18,4,3,B.leaf[1]);}],
     solar:[68,44,function(p){p(12,34,4,8,N[4]);p(52,34,4,8,N[4]);p(1,4,66,30,N[3]);p(3,6,62,26,B.blue[4]);for(i=0;i<5;i++)for(j=0;j<3;j++){p(4+i*12,7+j*8,11,7,B.blue[3]);p(4+i*12,7+j*8,11,1,B.blue[2]);p(5+i*12,8+j*8,3,1,B.blue[1]);}}],
-    screen:[150,58,function(p){p(1,1,148,50,N[5]);p(4,4,142,42,N[6]);p(5,5,140,40,"#1d3a5f");[[14,12,26,9],[20,21,12,14],[56,10,30,8],[62,18,16,16],[88,12,34,12],[110,28,16,9]].forEach(function(q){p(q[0],q[1],q[2],q[3],B.green[2]);p(q[0]+2,q[1],q[2]-6,2,B.green[1]);});[[26,16],[68,14],[104,18],[118,32]].forEach(function(q){p(q[0],q[1],3,3,B.gold[2]);p(q[0]+1,q[1]-2,1,2,B.gold[1]);});p(30,51,6,6,N[4]);p(114,51,6,6,N[4]);}],
-    podium:[34,42,function(p){PX.block(p,1,10,32,9,21,PX.DARKW);p(12,1,2,10,N[4]);p(10,1,6,3,N[5]);p(11,24,12,9,B.gold[2]);p(11,24,12,1,B.gold[1]);}]
   }[k];
   return DEF?PX.asset("extra_"+k,DEF[0],DEF[1],DEF[2]):PX.item("table");
 };
@@ -58,17 +51,17 @@ PX.FURN2={
 };
 /* 新房間家具、玩家擺的裝飾、節慶布置：和人物一起依前後順序畫 */
 /* ---------- 樓層、主題、四季 ---------- */
-PX.SEASONS={
-  spring:{grass:["#a9d67c","#8cc462","#76b150","#5f9b45","#447a38"],leaf:["#c9e59a","#93cc68","#6cb755","#4c9746","#326f3b"]},
-  summer:{grass:["#a9d67c","#8cc462","#76b150","#5f9b45","#447a38"],leaf:null},
-  autumn:{grass:["#d6cf86","#c2b768","#aba156","#8d8646","#6b6737"],leaf:["#f8bc8e","#f09a4e","#dd7a33","#b85a26","#7f3d1f"]},
-  winter:{grass:["#ffffff","#eef3f8","#dde6ef","#bccbdb","#93a7bd"],leaf:["#ffffff","#e3edf3","#a9c7b8","#6f9f8c","#456f62"]}
+PX.SEASONS={                                                       // 草地素材的顏色；leaf 給園區的樹用
+  spring:{grass:["#8cc44c","#76b838","#5f9e2c","#4c8828","#3a6c24"],leaf:["#c9e59a","#93cc68","#6cb755","#4c9746","#326f3b"]},
+  summer:{grass:["#78ac50","#5c9c44","#468434","#38702c","#2c5828"],leaf:null},
+  autumn:{grass:["#d8bc58","#ccb04c","#bca440","#a08834","#7c682c"],leaf:["#f8bc8e","#f09a4e","#dd7a33","#b85a26","#7f3d1f"]},
+  winter:{grass:["#ffffff","#f0f8fc","#e0f0f4","#b8d4e0","#90b4c8"],leaf:["#ffffff","#e3edf3","#a9c7b8","#6f9f8c","#456f62"]}
 };
 PX.seasonOf=function(){var m=G.month||4;return m>=3&&m<=5?"spring":m>=6&&m<=8?"summer":m>=9&&m<=11?"autumn":"winter";};
 PX.hall0=PX.WALLC.hall;
 PX.beforeStatic=function(){
   var s=PX.seasonOf(),T=THEMES[G.theme];PX.WALLC.hall=T&&T.hall||PX.hall0;
-  if(PX.season!==s){PX.season=s;PX.SC.grass=PX.SEASONS[s].grass;PX.leafPal=PX.SEASONS[s].leaf;["prop_tree","prop_tree2","prop_bush","prop_hedge"].forEach(function(k){delete PX.cache[k];});}
+  if(PX.season!==s){PX.season=s;PX.SC.grass=PX.SEASONS[s].grass;PX.leafPal=PX.SEASONS[s].leaf;}
 };
 UI.floor=1;
 UI.setFloor=function(f){
@@ -90,15 +83,8 @@ PX.weather=function(c,dt){
 };
 
 /* ---------- 新圖示 ---------- */
-Object.assign(PX.ART,{
-  globe:"B 5 1 6 1,B 3 2 10 1,B 2 3 12 2,B 1 5 14 6,B 2 11 12 2,B 3 13 10 1,B 5 14 6 1,G 4 3 5 3,G 3 5 4 3,G 9 7 4 4,G 10 5 3 2,G 5 10 3 3,b 4 2 4 1,b 2 5 1 3,g 4 3 3 1,g 9 7 2 1",
-  search:"m 4 1 5 1,m 2 2 2 2,m 9 2 2 2,m 1 4 2 5,m 10 4 2 5,m 2 9 2 2,m 9 9 2 2,m 4 11 5 1,b 4 2 5 9,b 3 4 7 5,w 4 3 3 2,N 11 11 2 2,N 12 12 3 3",
-  leaf:"G 8 1 7 3,G 5 3 10 5,G 3 6 10 5,G 3 10 6 3,g 9 2 5 1,g 6 4 6 1,g 4 7 4 1,N 1 13 3 2,N 4 11 2 2,N 7 8 2 2,N 10 5 2 2",
-  shield:"B 2 2 12 7,B 3 9 10 2,B 4 11 8 2,B 6 13 4 2,b 2 2 6 2,b 2 4 2 5,w 7 4 2 7,w 5 6 6 2",
-  scroll:"c 3 1 11 12,n 3 1 11 1,n 2 2 2 2,n 1 12 11 3,Y 1 13 10 1,d 5 4 7 1,d 5 6 7 1,d 5 8 5 1,r 10 9 2 3"
-});
 PX.ALIAS.group="staff";
-Object.assign(PX.ICONS,{org:PX.ART.crown,world:PX.ART.globe,corp:PX.ART.tree,story:PX.ART.book});
+Object.assign(PX.ALIAS,{org:"crown",world:"globe",corp:"tree",story:"book"});
 ROOMS.garden.ic="leaf";
 PX.HEAD=[[/^升級為|^公司階級/,"up"],[/^部門|^組織/,"tree"],[/^公司文化/,"heart"],[/^管理制度|^自動化/,"gear"],[/^顧問/,"bulb"],[/^客戶|^招標/,"brief"],[/^樓層|^搬動/,"office"],[/^佈置|^主題|^辦公室分數/,"sofa"],[/^世界地圖|^海外|^進軍/,"globe"],[/^據點/,"flag"],
   [/^品牌/,"star"],[/^對手/,"crown"],[/^法規|^資安|^隱私/,"shield"],[/^景氣|^時代|^全球/,"wind"],[/^供應/,"cart"],[/^專利|^產業標準/,"scroll"],[/^現金流|^財務健康/,"market"],[/^投資人|^股市|^股票/,"coin"],[/^子公司|^集團/,"tree"],[/^內部創業|^投資新創/,"spark"],[/^併購/,"cart"],[/^公司定位/,"flag"],

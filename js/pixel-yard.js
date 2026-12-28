@@ -37,48 +37,20 @@ PX.yardCell=function(c,p,x,y,B,K){
 
 /* ---------- 外牆：跟著公司的主題換色 ---------- */
 PX.OUTER={tech:["#cfe0ee","#9db9d2","#eef6fc"],design:["#f7d3df","#dd9db4","#fdeaf0"],finance:["#c9ab80","#97734a","#e4cda6"],gamey:["#d3c1ee","#a78fcb","#ece2fa"],eco:["#c5dba0","#8fb06a","#e3f0c9"],future:["#c4e6d2","#85bd9f","#e6f7ec"]};
-PX.outerCols=function(){var t=typeof G!=="undefined"&&G&&PX.OUTER[G.theme]||PX.WOODFACE;return [t[0],t[1],t[2],"#b5a68e","#d2c5ab","#857760"];};
-/* 牆板的橫線和石頭基座的接縫 */
-PX.siding=function(p,x0,x1,Y){
-  var C=PX.outerCols(),x,F=PX.FACE;p(x0,Y+1,x1-x0,1,C[1]);p(x0,Y+2,x1-x0,1,C[2]);
-  for(x=Math.ceil((x0+2)/11)*11;x<x1-2;x+=11)p(x,Y+F-6,1,5,C[5]);
-};
-/* 外窗上面的小雨遮，用公司的代表色 */
-PX.awning=function(p,x,y){var K=PX.tone(typeof G!=="undefined"&&G&&G.color||"#f0a874"),N=PX.PAL.grey;p(x+1,y-8,30,6,PX.EDGE);for(var i=0;i<7;i++)p(x+2+i*4,y-7,4,4,i%2?N[0]:K.b);p(x+2,y-7,28,1,K.hi);};
-
+PX.outerCols=function(){var t=typeof G!=="undefined"&&G&&PX.OUTER[G.theme]||PX.WOODFACE;return t;};
 /* ---------- 戶外的小東西 ---------- */
 PX.yard=function(k,v){
-  var N=PX.PAL.grey,B=PX.PAL,W=B.wood,E=PX.EDGE,S=PX.SC,L=B.leaf,i;
-  var A={
-    fence:[32,20,function(p){var a=v?N[1]:"#fff6e2",b=v?N[2]:"#e3d0a8",d=v?N[3]:"#b99f73";p(0,6,32,3,b);p(0,8,32,1,d);p(0,12,32,3,b);p(0,14,32,1,d);for(i=0;i<4;i++){var x=2+i*8;p(x,3,5,15,a);p(x+1,1,3,2,a);p(x+4,3,1,15,d);p(x,17,5,1,d);}}],
-    fenceV:[8,46,function(p){var a=v?N[1]:"#fff6e2",b=v?N[2]:"#e3d0a8",d=v?N[3]:"#b99f73";p(3,2,2,40,b);p(5,2,1,40,d);for(i=0;i<4;i++){p(2,1+i*8,5,5,a);p(6,1+i*8,1,5,d);}p(2,26,5,18,a);p(6,26,1,18,d);p(2,43,5,1,d);}],
-    bed:[32,16,function(p){var q=[[B.pink[1],B.pink[2]],[B.gold[1],B.gold[2]],[N[0],N[2]],[B.red[0],B.red[1]]];p(1,8,30,7,"#7a5236");p(1,8,30,1,"#97694a");p(1,13,30,2,"#5d3c26");for(i=0;i<7;i++){var x=2+i*4,y=5+(i*5+v)%3;p(x+1,y+3,2,5,L[2]);p(x,y+5,4,2,L[3]);p(x,y,4,4,q[(i+v)%4][0]);p(x+1,y+1,2,2,q[(i+v)%4][1]);}}],
-    shrub:[32,18,function(p){PX.leaves(p,8,10,7,7,16,71+v);PX.leaves(p,23,10,8,7,18,83+v);PX.leaves(p,16,9,8,7,18,97+v);}],
-    lamp:[22,72,function(p){p(9,18,4,48,N[5]);p(9,18,1,48,N[3]);p(6,64,10,6,N[5]);p(6,64,10,1,N[3]);p(5,69,12,2,N[6]);p(4,14,14,4,N[5]);p(4,14,14,1,N[3]);p(5,4,12,10,B.gold[1]);p(6,5,4,8,N[0]);p(4,4,1,10,N[5]);p(17,4,1,10,N[5]);p(3,2,16,3,N[5]);p(3,2,16,1,N[3]);p(9,1,4,1,N[5]);}],
-    porch:[14,34,function(p){p(6,14,2,16,N[5]);p(4,29,6,3,N[5]);p(4,29,6,1,N[3]);p(3,4,8,9,B.gold[1]);p(4,5,3,6,N[0]);p(2,2,10,3,N[5]);p(2,12,10,2,N[5]);p(2,2,10,1,N[3]);}],
-    bench:[56,30,function(p){for(i=0;i<3;i++){p(2,2+i*5,52,4,W[2]);p(2,2+i*5,52,1,W[1]);p(2,5+i*5,52,1,W[3]);}p(2,17,52,5,W[2]);p(2,17,52,1,W[1]);p(2,21,52,1,W[4]);p(6,22,4,6,N[5]);p(46,22,4,6,N[5]);p(2,12,3,8,N[5]);p(51,12,3,8,N[5]);}],
-    mail:[18,34,function(p){p(7,18,4,13,N[5]);p(4,31,10,2,N[5]);p(2,3,14,16,B.red[0]);p(3,2,12,2,"#ec7a6c");p(2,3,2,16,"#ec7a6c");p(14,3,2,16,B.red[1]);p(5,7,8,2,E);p(5,11,8,5,N[0]);p(6,12,6,1,N[3]);p(6,14,4,1,N[3]);}],
-    hydrant:[16,24,function(p){p(5,2,6,3,B.gold[2]);p(4,5,8,14,B.gold[2]);p(4,5,2,14,B.gold[1]);p(10,5,2,14,B.gold[3]);p(1,9,14,4,B.gold[2]);p(1,9,3,4,B.gold[1]);p(3,19,10,3,B.gold[3]);p(7,10,2,2,E);}],
-    bus:[92,72,function(p){var K=B.blue;p(2,1,88,8,K[2]);p(2,1,88,2,K[1]);p(2,8,88,2,K[3]);p(5,10,3,58,N[4]);p(84,10,3,58,N[4]);p(8,14,76,38,"#d6eaf5");p(8,14,76,2,N[0]);p(12,18,3,30,N[0]);p(18,18,1,30,N[0]);p(45,14,2,38,N[3]);p(8,51,76,2,N[3]);
-      p(14,54,46,4,W[2]);p(14,54,46,1,W[1]);p(18,58,3,8,N[4]);p(53,58,3,8,N[4]);p(63,18,17,28,N[0]);p(65,20,13,12,B.gold[1]);p(67,22,9,3,B.orange[2]);p(65,34,13,1,N[3]);p(65,37,9,1,N[3]);p(65,40,11,1,N[3]);p(4,67,5,3,N[5]);p(83,67,5,3,N[5]);}],
-    sale:[36,40,function(p){p(6,22,3,16,W[3]);p(27,22,3,16,W[3]);p(1,1,34,22,W[2]);p(1,1,34,2,W[1]);p(1,21,34,2,W[4]);p(4,4,28,16,B.gold[0]);p(13,5,10,14,B.gold[2]);p(12,7,12,10,B.gold[2]);p(14,7,8,10,B.gold[1]);p(17,6,2,12,B.gold[3]);p(15,8,6,2,B.gold[3]);p(15,11,6,2,B.gold[3]);p(15,14,6,2,B.gold[3]);}],
-    stake:[10,20,function(p){p(4,3,3,15,W[2]);p(6,3,1,15,W[3]);p(4,2,3,1,W[1]);p(1,4,8,4,B.red[0]);p(1,4,8,1,"#ec7a6c");}]
-  }[k];
-  return PX.asset("yard_"+k+(v||"")+(k==="shrub"?PX.season||"":""),A[0],A[1],A[2]);      // 樹叢跟著季節變色
+  return PX.pic("yard_"+k+(v||"")+(k==="shrub"?PX.season||"summer":""));
 };
 /* 門口的腳踏墊 */
-PX.mat=function(){var K=PX.tone(G.color);return PX.asset("mat|"+G.color,28,14,function(p){p(1,1,26,12,K.lo);p(1,1,26,1,K.hi);p(3,3,22,8,K.b);p(5,5,18,1,K.hi);p(5,8,18,1,K.hi);});};
+PX.mat=function(){return PX.pic("mat");};
 
 /* ---------- 樓上：看得到下面樓層的外牆 ---------- */
 PX.facade=function(n,f){
-  return PX.sprite("fac|"+n+"|"+f+"|"+G.theme+"|"+G.color,n*32,60,function(p){
-    var C=PX.outerCols(),W=PX.PAL.wood,E=PX.EDGE,B=PX.PAL.blue,w=n*32,x,i;
-    p(0,0,w,60,E);p(1,1,w-2,5,W[2]);p(1,1,w-2,1,W[1]);p(1,5,w-2,1,W[3]);p(1,7,w-2,44,C[0]);p(1,7,w-2,3,C[1]);for(i=15;i<50;i+=6){p(1,i,w-2,1,C[1]);p(1,i+1,w-2,1,C[2]);}
-    for(x=0;x<n;x++){
-      if(x%4===3){p(x*32+13,7,6,44,C[1]);p(x*32+13,7,1,44,C[2]);continue;}
-      var X=x*32,lit=(x*7+f*3)%5===0;p(X+4,16,24,24,E);p(X+5,17,22,22,W[1]);p(X+7,19,8,18,lit?PX.PAL.gold[1]:B[2]);p(X+17,19,8,18,lit?PX.PAL.gold[1]:B[2]);p(X+7,19,8,6,lit?PX.PAL.gold[0]:B[1]);p(X+17,19,8,6,lit?PX.PAL.gold[0]:B[1]);p(X+9,21,1,8,"#ffffff");p(X+19,21,1,8,"#ffffff");p(X+3,40,26,2,W[1]);p(X+3,42,26,1,E);
-    }
-    p(1,51,w-2,8,C[3]);p(1,51,w-2,2,C[4]);p(1,58,w-2,1,C[5]);for(x=10;x<w-2;x+=13)p(x,53,1,5,C[5]);
+  return PX.sprite("fac|"+n+"|"+f+"|"+G.theme,n*32,60,function(p,c){
+    PX.run(c,PX.sidePic(PX.outerCols()[0]),0,0,n*32,60);PX.run(c,PX.pic("cap_out_h"),0,0,n*32,8);
+    for(var x=0;x<n;x++)if(x%4!==3)c.drawImage(PX.pic((x*7+f*3)%5===0?"window_lit":"window_mid"),x*32,13);
+    p(0,59,n*32,1,PX.EDGE);
   },null);
 };
 

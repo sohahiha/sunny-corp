@@ -1,20 +1,15 @@
 "use strict";
 /* ================= 高樓：像素畫面 =================
    電梯門、總部的外觀、從高處看下去的屋頂、整棟大樓的剖面圖。只畫不改遊戲。 */
-Object.assign(PX.FI,{t_beam:[62,34,function(p,N,B,W){p(2,14,58,14,N[4]);p(2,14,58,3,N[2]);p(2,25,58,3,N[5]);p(4,18,54,6,N[3]);[[7,"red"],[15,"blue"],[24,"gold"],[33,"green"],[43,"pink"],[51,"purple"]].forEach(function(q,i){p(q[0],19+i%2,5,1,B[q[1]][i?1:0]);p(q[0]+1,21-i%2,4,1,B[q[1]][i?1:0]);});p(8,28,5,5,W[3]);p(49,28,5,5,W[3]);p(28,8,6,6,B.red[0]);p(30,5,2,3,B.gold[1]);}]});
+Object.assign(PX.FI,{});
 PX.ONE.t_beam="fi:t_beam";
 
 /* 第二台以後的電梯：一格寬。d 門開多少 */
 PX.shaft=function(i,f,d){
-  var L=i===99?null:(G.lift.more||[])[i-1],t=i===99?"fr":L&&L.t||"std",off=!!(L&&liftOff(L)),no=!!(L&&L.s&&L.s.indexOf(f)<0),N=PX.PAL.grey,B=PX.PAL,W=B.wood;
-  return PX.asset("shaft_"+t+(off?"x":"")+(no?"n":"")+d+"_"+(no?0:f),30,62,function(p){
-    var C=t==="fr"?[W[1],W[2],W[3],W[4]]:t==="view"?[B.blue[0],B.blue[1],B.blue[2],B.blue[3]]:t==="fast"?[N[0],B.gold[1],B.gold[2],B.gold[3]]:[N[0],N[1],N[2],N[3]],o=[0,6,10][d];
-    p(1,1,28,60,N[3]);p(1,1,28,3,N[1]);p(1,4,2,57,N[2]);p(27,4,2,57,N[4]);p(1,58,28,3,N[4]);
-    if(no){p(4,14,22,45,PX.EDGE);p(5,15,20,43,N[2]);p(5,15,20,2,N[1]);p(9,33,12,2,N[3]);return;}                      // 這層不停
-    p(3,14,24,45,PX.EDGE);p(4,15,22,43,d?"#f8e8c0":C[1]);if(d){p(4,15,22,3,B.gold[1]);p(4,50,22,8,W[2]);p(4,50,22,1,W[1]);p(7,22,16,14,t==="view"?B.blue[0]:N[2]);}
-    if(11-o>0){p(4,15,11-o,43,C[1]);p(15+o,15,11-o,43,C[1]);p(4,15,1,43,C[0]);p(14-o,15,1,43,C[3]);p(25,15,1,43,C[3]);}if(!d){p(6,20,1,32,C[0]);p(17,20,1,32,C[0]);if(t==="fr")for(var y=20;y<56;y+=8)p(4,y,22,1,C[2]);}
-    p(8,5,14,8,N[6]);if(off){p(10,8,10,2,B.red[0]);p(4,34,22,5,B.gold[2]);for(y=0;y<6;y++)p(4+y*4,34,2,5,PX.EDGE);}else PX.floorNo(p,f,15,6,B.orange[1]);
-  });
+  var L=i===99?null:(G.lift.more||[])[i-1],t=i===99?"fr":L&&L.t||"std",off=!!(L&&liftOff(L)),no=!!(L&&L.s&&L.s.indexOf(f)<0);
+  return PX.sprite("shaft_"+t+(off?"x":"")+(no?"n":"")+d+"_"+(no?0:f),30,62,function(p,c){
+    c.drawImage(PX.pic(no?"lift_no":"lift"),0,0);if(no)return;PX.liftDoor(p,c,15,t,d);PX.liftNo(p,f,15,off);
+  },null);
 };
 /* 在高樓層往下看：裙樓的屋頂 */
 PX.podium=function(c){
@@ -135,7 +130,7 @@ PX.fxLow.push(function(c){
   var f=curFloor();if(f<5||!G||!G.tow||G.demo||floorUse(f)==="own"||floorUse(f)==="lobby")return;var t=G.tow.ten[f],calm=typeof SETTINGS!=="undefined"&&SETTINGS.calm,on=G.clock>520&&G.clock<1130;
   PX.towSet(f).forEach(function(q){var X=q[1]*32,Y=q[2]*32;if(q[0]==="mech"){PX.put(c,PX.server(Math.floor((calm?0:OFF.t*3)+q[3])%3),X,Y-16);return;}
     PX.furn({t:q[0],x:q[1],y:q[2],r:0},false,null,0,PX.theme("open")).forEach(function(s){PX.put(c,s[0],X+s[1]-s[0].width/2,Y+s[2]-s[0].height,!!s[3]);});});
-  if(t&&on&&t.t!=="blank"){var P=G.tow.pl,n=Math.min(14,Math.round(floorPop(f)/3));for(var i=0;i<n;i++){var w=calm?0:Math.sin(OFF.t*.35+i*2.1),mv=Math.abs(Math.cos(OFF.t*.35+i*2.1))>.35&&!calm,x=(P.x+2+(i*37%Math.max(1,P.w-5)))*32+w*46,y=(P.y+2+(i*3)%Math.max(1,P.h-5))*32+30;PX.put(c,PX.xFolk(i+f,mv?Math.floor(OFF.t*6+i)%4:-1),x,y-20,mv&&Math.cos(OFF.t*.35+i*2.1)<0);}}
+  if(t&&on&&t.t!=="blank"){var P=G.tow.pl,n=Math.min(14,Math.round(floorPop(f)/3));for(var i=0;i<n;i++){var w=calm?0:Math.sin(OFF.t*.35+i*2.1),mv=Math.abs(Math.cos(OFF.t*.35+i*2.1))>.35&&!calm,x=(P.x+2+(i*37%Math.max(1,P.w-5)))*32+w*46,y=(P.y+2+(i*3)%Math.max(1,P.h-5))*32+30;PX.folk(c,PX.xFolk(i+f,mv?Math.floor(OFF.t*6+i)%4:-1),x,y-20,mv&&Math.cos(OFF.t*.35+i*2.1)<0);}}
 });
 PX.towSign=function(c,mx,R){
   var f=curFloor(),u=f>4&&G.tow?floorUse(f):"own",t=G.tow&&G.tow.ten[f];if(["let","mech","ref"].indexOf(u)<0)return false;PX.sign(c,mx,R.y+22,t?t.n:u==="let"?"招租中":TUSE[u]);return true;

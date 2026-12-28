@@ -387,14 +387,3 @@ var DECO={
   xmas:{name:"節慶聖誕樹",cost:3500,s:"xmas",com:1.2},lantern:{name:"春節燈籠",cost:2000,s:"lantern",com:.9,brd:.2},statue:{name:"創辦人小雕像",cost:26000,s:"statue",brd:2.4}
 };
 
-/* ================= 圖示補充 ================= */
-Object.assign(ICONS,{
-  gear:SV+'<circle cx="12" cy="12" r="3.4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>',
-  globe:SV+'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
-  heart:SV+'<path d="M12 20S4 15 4 9.5A4 4 0 0 1 12 8a4 4 0 0 1 8 1.5C20 15 12 20 12 20z"/></svg>',
-  book:SV+'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12"/></svg>',
-  tree:SV+'<path d="M12 21v-6M12 3l6 8h-3l3 4H6l3-4H6z"/></svg>',
-  clock:SV+'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-  group:SV+'<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg>',
-  search:SV+'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>'
-});

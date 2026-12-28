@@ -15,7 +15,8 @@ function card(title,body,extra){return '<div class="card'+(extra?" "+extra:"")+'
 function money(v){return '<span style="color:'+(v<0?"var(--bad)":"inherit")+'">'+fmtMoney(v)+'</span>';}
 function btn(label,act,v,cls,dis,title){return '<button class="btn '+(cls||"")+'" data-act="'+act+'" data-v="'+(v==null?"":esc(String(v)))+'"'+(dis?" disabled":"")+(title?' title="'+esc(title)+'"':"")+'>'+label+'</button>';}
 function roleChip(r){return '<span class="pos-chip" style="background:'+mixHex(ROLES[r].color,"#fffdf8",.35)+'">'+ROLES[r].short+'</span>';}
-function avatar(s){var c=ROLES[s.role].color;return '<span class="num" style="background:'+c+';color:'+textOn(c)+'">'+esc(s.name.slice(-1))+'</span>';}
+function faceOf(s){return typeof LPC!=="undefined"&&LPC.face(s)||esc(s.name.slice(-1));}      // 大頭照；圖還沒載好先寫名字
+function avatar(s){var c=ROLES[s.role].color;return '<span class="num" style="background:'+c+';color:'+textOn(c)+'">'+faceOf(s)+'</span>';}
 function moraleText(m){return m>=80?"高昂":m>=60?"不錯":m>=40?"普通":m>=25?"低落":"很差";}
 function scoreBadge(v){var c=v>=8?"#4a806c":v>=6.5?"#7aa36a":v>=5?"#c29a4a":"#c0705f";return '<b class="score-badge" style="background:'+c+'">'+v.toFixed(1)+'</b>';}
 function stat2(k,v){return '<div><span>'+k+'</span><b>'+v+'</b></div>';}
@@ -347,7 +348,7 @@ UI.renderInspector=function(){
 function insHead(ic,bg,title,sub){return '<div class="insp-head"><span class="ic" style="background:'+bg+'">'+ic+'</span><span class="who"><b>'+title+'</b><small>'+sub+'</small></span>'+btn("✕","closeInsp","","ghost sm")+'</div>';}
 function staffCard(s){
   var fw=wageOf(s);
-  return '<div class="card insp">'+insHead(esc(s.name.slice(-1)),ROLES[s.role].color,esc(s.name),ROLES[s.role].name+"・"+titleOf(s.skill)+"・"+s.age+" 歲")+
+  return '<div class="card insp">'+insHead(faceOf(s),ROLES[s.role].color,esc(s.name),ROLES[s.role].name+"・"+titleOf(s.skill)+"・"+s.age+" 歲")+
     '<div class="statline">'+stat2("能力",s.skill)+stat2("潛力",potText(s))+stat2("每天產出",Math.round(staffRate(s)*480)+" "+ROLES[s.role].outName)+'</div>'+
     '<div class="pline"><span>士氣</span>'+bar(s.mor,100,lvlColor(s.mor))+'<small>'+moraleText(s.mor)+'</small></div>'+
     '<div class="pline"><span>疲勞</span>'+bar(s.fat,100,fatColor(s.fat))+'<small>'+Math.round(s.fat)+'</small></div>'+

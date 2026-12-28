@@ -46,9 +46,10 @@ PX.theme=function(type){
 PX.ROLE_HUE={eng:"blue",des:"pink",sal:"gold",mkt:"orange",sup:"green"};
 
 /* ---------- 共用工具：做一張像素圖，並自動加 1px 描邊 ----------
-   所有素材都由程式畫出，不需要圖檔。 */
+   場景素材裡沒有的才用這裡畫。 */
 PX.sprite=function(name,w,h,draw,outline){
   if(PX.cache[name])return PX.cache[name];
+  var pic=PX.pic(name);if(pic)return pic;                          // 有素材就用素材（js/pixel-set.js）
   var s=document.createElement("canvas");s.width=w;s.height=h;
   var c=s.getContext("2d",{willReadFrequently:true});c.imageSmoothingEnabled=false;
   draw(function(x,y,pw,ph,col){c.fillStyle=col;c.fillRect(x,y,pw,ph);},c);
@@ -80,83 +81,12 @@ PX.corners=function(c,x,y,w,h,n,t,col){
 
 /* ---------- 電腦螢幕 ---------- */
 /* 地板、牆、桌椅與其他場景素材都在 js/pixel-scene.js */
-PX.monitor=function(role,f){
-  var N=PX.PAL.grey;
-  return PX.sprite("monitor_"+(role?role+"_"+f:"off"),32,25,function(p){
-    p(1,1,30,18,N[5]);p(1,1,30,1,N[3]);p(1,18,30,1,N[6]);p(14,19,4,3,N[4]);p(9,22,14,2,N[4]);p(9,22,14,1,N[3]);
-    if(!role){p(3,3,26,14,N[6]);p(5,5,6,1,N[4]);p(5,6,1,3,N[4]);p(28,18,1,1,PX.PAL.red[0]);return;}
-    var R=PX.PAL[PX.ROLE_HUE[role]];
-    p(3,3,26,14,R[1]);p(3,3,26,3,R[2]);p(4,4,1,1,N[0]);p(6,4,1,1,N[0]);p(28,18,1,1,PX.PAL.leaf[1]);
-    p(5,8,7,7,N[0]);p(6,9,5,2,R[2]);p(6,12,3,1,R[3]||R[2]);
-    [[11,7,9],[6,12,8],[9,5,12]][f].forEach(function(w,i){p(14,8+i*3,w,1,i===1?R[3]:N[0]);p(14,9+i*3,w,1,i===1?R[3]:N[0]);});
-  });
+PX.monitor=function(role){
+  var h=role&&PX.ROLE_HUE[role];return PX.pic("monitor_"+(role?{leaf:"green",grey:"blue",wood:"gold"}[h]||h||"blue":"off"));
 };
-/* ---------- 員工：24×32 ---------- */
+/* ---------- 員工的髮色和膚色（人物怎麼畫在 js/pixel-lpc.js） ---------- */
 PX.HAIRS=[PX.PAL.wood[4],PX.PAL.grey[5],PX.PAL.wood[3],PX.PAL.gold[2],PX.PAL.orange[3],PX.PAL.grey[7],PX.PAL.skin[2],PX.PAL.grey[3]];
 PX.SKINS=[PX.PAL.orange[0],PX.PAL.skin[0],PX.PAL.orange[0],PX.PAL.skin[1],PX.PAL.skin[0],PX.PAL.skin[2]];
-/* o: act(idle/walk/type) dir(down/up/side) f shirt(色系名) fit(0 深 1 淺 2 背心) skin hair style suit tie */
-PX.person=function(o){
-  var name="employee_"+o.act+"_"+o.dir+"_"+o.f+"|"+[o.shirt,o.fit,o.skin,o.hair,o.style,o.suit?1:0,o.tie||""].join("|");
-  return PX.sprite(name,24,32,function(p){
-    var N=PX.PAL.grey,O=PX.OUT,R=PX.PAL[o.shirt],K=PX.tone(o.skin),H=PX.tone(o.hair),long=o.style===1,bun=o.style===2,curl=o.style===4,cap=o.style===5;
-    var S=o.suit?{b:N[5],hi:N[4],lo:N[6]}:o.fit===1?{b:R[1],hi:R[0],lo:R[2]}:{b:R[2],hi:R[1],lo:R[3]};
-    var kLo=o.skin===PX.PAL.orange[0]?PX.PAL.skin[0]:K.lo,hHi=o.hair===N[7]?N[5]:H.hi,hLo=H.lo,pants=o.suit?N[6]:o.fit===2?PX.PAL.wood[3]:N[5];
-    var walk=o.act==="walk",type=o.act==="type",side=o.dir==="side",d=(walk&&o.f%2===1)||(o.act==="idle"&&o.f===1)?1:0;
-    var l=walk&&o.f===0?2:0,r=walk&&o.f===2?2:0,y=d;       // d：身體上下 1px
-    // 腳
-    if(!type){
-      if(side){
-        if(l||r){p(6,24,4,4,pants);p(13,24,4,4,pants);p(5,28,4,2,O);p(14,28,5,2,O);p(l?6:13,24,4,1,N[4]);}
-        else{p(9,24,6,5,pants);p(9,29,7,1,O);p(9,28,7,2,O);}
-      }else{p(8,24,3,5-l,pants);p(13,24,3,5-r,pants);p(8,28-l,3,2,O);p(13,28-r,3,2,O);}
-    }
-    // 身體與手
-    if(side){
-      p(8,16+y,8,8,S.b);p(8,22+y,8,2,S.lo);p(14,16+y,2,2,S.hi);
-      var a=l?-2:r?2:0;p(10+a,17+y,3,5,S.lo);p(10+a,22+y,3,2,K.b);
-      if(o.suit)p(15,17+y,1,4,o.tie||R[2]);
-    }else{
-      p(7,16+y,10,8-y,S.b);p(7,22+y,10,2-y,S.lo);p(8,17+y,2,3,S.hi);
-      if(type){var u=o.f===1?1:0,v=o.f===3?1:0;p(4,16-u,3,6,S.b);p(17,16-v,3,6,S.b);p(4,14-u,3,2,K.b);p(17,14-v,3,2,K.b);p(6,16,12,9,S.b);p(7,17,3,2,S.hi);p(11,18,2,6,S.lo);}
-      else{p(5,17+y-(l?1:0),2,5,S.b);p(17,17+y-(r?1:0),2,5,S.b);p(5,22+y-(l?1:0),2,2,K.b);p(17,22+y-(r?1:0),2,2,K.b);}
-      if(o.dir==="down"){
-        if(o.suit){p(9,16+y,6,3,N[0]);p(10,19+y,4,2,N[0]);p(11,17+y,2,6,o.tie||R[2]);}
-        else if(o.fit===2){p(9,16+y,6,8-y,N[0]);p(11,16+y,2,1,kLo);}
-        else{p(10,16+y,4,1,kLo);p(9,16+y,1,2,S.hi);p(14,16+y,1,2,S.hi);}
-      }
-    }
-    // 頭
-    if(o.dir==="down"){
-      if(long){p(5,8+y,14,11,H.b);p(5,17+y,14,2,hLo);p(8,16+y,8,4,o.fit===2&&!o.suit?N[0]:S.b);p(10,16+y,4,1,kLo);if(o.suit)p(11,17+y,2,3,o.tie||R[2]);}
-      p(6,5+y,12,10,K.b);p(7,4+y,10,12,K.b);p(8,15+y,8,1,kLo);p(5,10+y,1,2,K.b);p(18,10+y,1,2,K.b);
-      p(9,10+y,2,3,O);p(14,10+y,2,3,O);p(9,10+y,1,1,N[0]);p(14,10+y,1,1,N[0]);p(7,13+y,2,1,PX.PAL.pink[1]);p(16,13+y,1,1,PX.PAL.pink[1]);p(12,14+y,2,1,kLo);
-      p(6,3+y,12,4,H.b);p(7,2+y,10,2,H.b);p(5,5+y,2,long?12:6,H.b);p(17,5+y,2,long?12:6,H.b);p(8,3+y,6,1,hHi);p(7,4+y,2,1,hHi);
-      if(o.style===0){p(7,7+y,4,1,H.b);p(14,7+y,3,1,H.b);}
-      if(long){p(7,7+y,5,2,H.b);p(15,7+y,2,2,H.b);}
-      if(bun){p(7,7+y,10,1,H.b);p(8,1+y,8,2,H.b);p(9,0,6,2,H.b);p(10,1,2,1,hHi);}
-      if(o.style===3){p(7,7+y,7,2,H.b);p(7,9+y,2,1,H.b);p(15,1+y,2,2,H.b);}
-      if(curl){p(4,4+y,3,7,H.b);p(17,4+y,3,7,H.b);p(7,1+y,10,2,H.b);p(8,7+y,2,1,H.b);p(12,7+y,2,1,H.b);p(5,5+y,1,1,hHi);p(18,5+y,1,1,hHi);}
-      if(cap){p(6,2+y,12,4,R[2]);p(5,6+y,14,2,R[3]||R[2]);p(8,3+y,5,1,R[1]);}
-    }else if(o.dir==="up"){
-      p(10,14+y,4,2,kLo);
-      p(5,4+y,14,9,H.b);p(6,3+y,12,11,H.b);p(7,2+y,10,2,H.b);p(7,13+y,10,1,hLo);p(17,6+y,2,6,hLo);p(8,3+y,6,1,hHi);p(7,4+y,2,3,hHi);
-      if(o.style===0||o.style===3){p(4,8+y,1,3,K.b);p(19,8+y,1,3,K.b);}
-      if(o.style===3)p(14,1+y,3,2,H.b);
-      if(long){p(5,12+y,14,6,H.b);p(6,17+y,12,1,hLo);p(9,11+y,1,6,hLo);p(14,11+y,1,6,hLo);}
-      if(bun){p(8,1+y,8,3,H.b);p(9,0,6,3,H.b);p(10,1,2,1,hHi);p(9,4+y,6,1,hLo);}
-      if(curl){p(4,4+y,16,9,H.b);p(7,1+y,10,2,H.b);[[7,7],[11,6],[15,8],[9,10],[13,11]].forEach(function(q){p(q[0],q[1]+y,2,1,hHi);p(q[0]+1,q[1]+1+y,1,1,hLo);});}
-      if(cap){p(6,2+y,12,6,R[2]);p(5,7+y,14,1,R[3]||R[2]);p(8,3+y,5,1,R[1]);p(10,8+y,4,2,kLo);}
-    }else{
-      if(long){p(5,8+y,7,11,H.b);p(5,18+y,6,1,hLo);}
-      p(7,5+y,11,10,K.b);p(8,4+y,9,11,K.b);p(18,10+y,1,2,K.b);p(9,14+y,7,1,kLo);
-      p(14,10+y,2,3,O);p(14,10+y,1,1,N[0]);p(15,13+y,2,1,PX.PAL.pink[1]);
-      p(6,3+y,12,3,H.b);p(7,2+y,10,2,H.b);p(5,5+y,6,8,H.b);p(10,6+y,3,2,H.b);p(16,6+y,2,1,H.b);p(8,3+y,5,1,hHi);p(5,11+y,4,2,hLo);
-      if(bun){p(3,3+y,4,5,H.b);p(4,4+y,1,1,hHi);}
-      if(curl){p(4,4+y,3,8,H.b);p(7,1+y,10,2,H.b);p(5,5+y,1,1,hHi);}
-      if(cap){p(6,2+y,12,4,R[2]);p(6,6+y,14,2,R[3]||R[2]);p(8,3+y,5,1,R[1]);}
-    }
-  });
-};
 /* 頭上的狀態圖示：疲勞、警告、喝咖啡、開心有靈感、聊天 */
 PX.bubble=function(k){
   var N=PX.PAL.grey,B=PX.PAL;
@@ -169,12 +99,15 @@ PX.bubble=function(k){
     if(k==="talk"){p(5,6,2,2,N[5]);p(9,6,2,2,N[5]);p(13,6,2,2,N[5]);}
   });
 };
-PX.look=function(p){          // 外觀只由員工編號與職位決定，不寫回存檔
-  var st=p.kind==="staff"?findStaff(p.sid):null,id=p.sid||0;
-  if(st)return {shirt:PX.ROLE_HUE[st.role],fit:Math.floor(id/2)%3,skin:PX.SKINS[(id*5+st.face)%6],hair:PX.HAIRS[(id*3+st.hair)%8],style:id%6,suit:st.skill>=65,seat:st.seat};
+PX.look=function(p){          // 外觀只由員工編號、名字、年齡與職位決定，不寫回存檔
+  var st=p.kind==="staff"?p.s||findStaff(p.sid):null,id=p.sid||0;
+  if(st)return {shirt:PX.ROLE_HUE[st.role],fit:Math.floor(id/2)%3,skin:PX.SKINS[(id*5+st.face)%6],hair:PX.HAIRS[(id*3+st.hair)%8],style:id%6,suit:st.skill>=65,seat:st.seat,
+    n:id*7+st.face*3+st.hair,sex:LPC.female(st.name)?"f":"m",old:st.age>=55?2:st.age>=45?1:0,tone:[0,1,0,0,2,0,1,0,0,3][(id*3+st.face)%10]};
   var h=Object.keys(PX.PAL).filter(function(q){return PX.PAL[q].indexOf(PX.tone(p.shirt).b)>=0;})[0]||"blue";
   if(["grey","red","skin"].indexOf(h)>=0)h="blue";
-  return {shirt:h,fit:0,skin:PX.tone(p.skin).b,hair:PX.tone(p.hair).b,style:p.kind==="ceo"?0:Math.round(p.until||0)%4,suit:true,tie:p.tie&&PX.tone(p.tie).b};
+  var o={shirt:h,fit:0,skin:PX.tone(p.skin).b,hair:PX.tone(p.hair).b,style:p.kind==="ceo"?0:Math.round(p.until||0)%4,suit:true,tie:p.tie&&PX.tone(p.tie).b};
+  if(p.kind==="ceo"){o.n=4;o.sex="m";o.old=0;o.tone=0;}else{o.n=Math.round((p.until||0)*13)%97;if(p.lkN===undefined)p.lkN=o.n;o.n=p.lkN;}
+  return o;
 };
 function drawPerson(c,p){
   c.imageSmoothingEnabled=false;
@@ -183,15 +116,15 @@ function drawPerson(c,p){
   if(p.moving&&(Math.abs(dx)>.01||Math.abs(dy)>.01)){if(Math.abs(dx)>Math.abs(dy)){m.dir="side";m.flip=dx<0;}else m.dir=dy<0?"up":"down";}
   else if(!p.moving&&!p.path.length)m.dir="down";
   m.x=p.x;m.y=p.y;
-  var sit=p.sit&&!p.moving&&p.face!==undefined,id=p.sid||0,o=PX.look(p),X=Math.round(p.x),Y=Math.round(p.y);
-  if(p.moving){o.act="walk";o.f=Math.floor(p.walk*9)%4;}
+  var face=p.sit&&!p.moving&&p.face!==undefined,sit=face&&!PX.stands(p),id=p.sid||0,o=PX.look(p),X=Math.round(p.x),Y=Math.round(p.y);      // 站在工作台前面的人不坐下
+  if(p.moving){o.act="walk";o.f8=Math.floor(p.walk*14)%8;}
   else if(sit&&p.face===0){o.act="type";o.f=Math.floor(OFF.t*4+id*1.7)%4;}
-  else{o.act="idle";o.f=sit?0:Math.floor(OFF.t*1.4+id*.6)%2;}
-  o.dir=!sit?m.dir:p.face===0?"up":p.face===2?"down":"side";      // 坐著的時候面向桌子
-  if(!sit){c.fillStyle=PX.SHADE;c.fillRect(X-7,Y+7,14,3);c.fillRect(X-5,Y+10,10,1);}
-  var S=PX.person(o);PX.put(c,S,X-12,(!sit?Y-22:p.face===0?Y-27:Y-25)+32-S.height,sit?p.face===3:m.dir==="side"&&m.flip);      // 戴帽子的圖比較高，對齊腳
-  if(p===OFF.selP)PX.icons.push(function(){PX.corners(c,X-15,sit?Y-29:Y-25,30,sit?44:37,7,2,PX.PAL.gold[2]);});
-  if(p.bubble&&CAM.z>.55)PX.icons.push(function(){PX.put(c,PX.bubble(p.bubble),X+6,sit?Y-42:Y-38);});
+  else{o.act=sit?"sit":"idle";o.f=Math.floor(OFF.t*1.4+id*.6)%2;}
+  o.dir=!face?m.dir:p.face===0?"up":p.face===2?"down":"side";      // 坐著的時候面向桌子
+  if(!sit){c.fillStyle=PX.SHADE;c.fillRect(X-10,Y+7,20,3);c.fillRect(X-7,Y+10,14,1);}
+  PX.man(c,o,X,Y,o.dir==="side"&&(face?p.face===3:m.flip));
+  if(p===OFF.selP)PX.icons.push(function(){PX.corners(c,X-18,Y-41,36,sit?50:54,7,2,PX.PAL.gold[2]);});
+  if(p.bubble&&CAM.z>.55)PX.icons.push(function(){PX.put(c,PX.bubble(p.bubble),X+8,Y-56);});
 }
 /* ---------- 房間狀態：懸停、已選取、客滿、升級中 ---------- */
 PX.ring=function(c,k,t,col,hi){
@@ -289,23 +222,6 @@ PX.building=function(c,k){
 })();
 
 /* ================= 介面 ================= */
-/* 功能列圖示：16×16，每筆是「顏色 x y 寬 高」 */
-PX.ICON_COL=(function(P){return {w:P.grey[0],m:P.grey[2],d:P.grey[3],k:P.grey[6],r:P.red[0],R:P.red[1],o:P.orange[2],y:P.gold[2],Y:P.gold[1],g:P.leaf[1],G:P.leaf[2],b:P.blue[1],B:P.blue[2],p:P.purple[1],P:P.purple[2],n:P.wood[2],N:P.wood[3],s:P.skin[0],c:P.wood[0]};})(PX.PAL);
-PX.ICONS={
-  home:"G 7 1 2 1,G 5 2 6 1,G 4 3 8 1,G 3 4 10 1,G 2 5 12 1,G 1 6 14 2,g 7 2 2 1,g 5 3 3 1,g 4 4 3 1,g 3 5 3 1,g 2 6 3 1,c 3 8 10 7,m 3 14 10 1,B 4 9 3 3,b 4 9 3 1,N 9 10 3 5,n 9 10 1 5",
-  staff:"n 3 1 5 2,n 2 2 7 2,s 3 4 5 3,B 2 8 7 1,B 1 9 9 6,b 1 9 2 3,b 2 8 2 1,y 10 3 4 2,y 9 4 6 1,s 10 5 4 3,o 11 9 4 1,o 11 10 5 5,k 4 5 1 1,k 6 5 1 1,k 11 6 1 1,k 13 6 1 1",
-  proj:"n 2 2 12 13,N 2 14 12 1,m 5 1 6 3,w 6 1 4 1,w 4 5 8 9,G 5 6 2 2,d 8 6 3 1,G 5 9 2 2,d 8 9 3 1,r 5 12 2 1,d 8 12 3 1",
-  prod:"n 1 4 14 3,c 1 4 14 1,n 2 7 12 8,N 2 14 12 1,N 12 7 2 7,Y 6 4 4 11,y 9 4 1 11,k 2 7 12 1,w 3 11 2 2",
-  office:"w 3 1 10 14,m 12 1 1 14,B 4 3 2 2,B 7 3 2 2,B 10 3 2 2,B 4 6 2 2,b 7 6 2 2,B 10 6 2 2,B 4 9 2 2,B 7 9 2 2,b 10 9 2 2,N 6 12 4 3,d 1 15 14 1",
-  lab:"w 5 1 6 1,m 6 2 4 4,w 6 2 1 4,w 5 6 6 2,w 4 8 8 2,w 3 10 10 2,w 2 12 12 3,P 5 9 6 1,P 4 10 8 2,P 3 12 10 2,p 5 10 2 1,p 4 12 2 1,w 8 11 1 1,w 10 12 1 1",
-  money:"y 5 1 6 1,y 3 2 10 1,y 2 3 12 2,y 1 5 14 6,y 2 11 12 2,y 3 13 10 1,y 5 14 6 1,Y 5 2 5 1,Y 3 3 3 2,Y 2 5 2 4,N 7 3 2 10,N 5 5 6 1,N 4 6 2 1,N 5 7 6 1,N 10 8 2 2,N 5 10 6 1",
-  market:"w 1 1 2 14,w 1 13 14 2,m 1 14 14 1,B 4 9 2 4,B 7 7 2 6,B 10 5 2 8,B 13 3 2 10,b 4 9 1 4,b 7 7 1 6,b 10 5 1 8,b 13 3 1 10,o 4 5 2 2,o 6 4 2 2,o 8 2 2 2,o 10 1 3 2",
-  goal:"r 5 1 6 1,r 3 2 10 1,r 2 3 12 2,r 1 5 14 6,r 2 11 12 2,r 3 13 10 1,r 5 14 6 1,w 5 3 6 1,w 4 4 8 1,w 3 5 10 6,w 4 11 8 1,w 5 12 6 1,r 6 5 4 1,r 5 6 6 4,r 6 10 4 1,w 7 7 2 2,y 10 5 1 1,y 11 4 1 1,y 12 3 1 1,y 13 1 2 2"
-};
-PX.icon=function(k){
-  return '<svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">'+PX.ICONS[k].split(",").map(function(q){q=q.split(" ");
-    return '<rect x="'+q[1]+'" y="'+q[2]+'" width="'+q[3]+'" height="'+q[4]+'" fill="'+PX.ICON_COL[q[0]]+'"/>';}).join("")+'</svg>';
-};
 /* 像素階梯折線：以 3px 為一格，資料點仍落在原本的位置與數值 */
 PX.stairs=function(pts,col){
   var g=3,out="",seen={};
@@ -340,7 +256,7 @@ finChart=function(hist){
   UI.init=function(){
     init0();
     document.body.classList.add("px-demo");
-    document.querySelectorAll("#toolbar button").forEach(function(b){var s=b.querySelector("svg");if(s&&PX.ICONS[b.dataset.tab])s.outerHTML=PX.icon(b.dataset.tab);});
+    document.querySelectorAll("#toolbar button").forEach(function(b){var s=b.querySelector("svg");if(s)s.outerHTML=PX.svg(b.dataset.tab,'class="px-ico"');});
   };
   PANELS.money=function(){return '<div class="px">'+money0()+'</div>';};
 })();

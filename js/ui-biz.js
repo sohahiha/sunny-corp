@@ -6,14 +6,6 @@ Object.assign(OUT_NAME,{con:"施工",tal:"經紀",mod:"模型",fld:"現場"});
 Object.assign(OUT_COLOR,{con:"#d9a066",tal:"#e58fb0",mod:"#9a8fd8",fld:"#7cc0a2"});
 Object.assign(PX.ROLE_HUE,{wrk:"wood",agt:"pink",mle:"purple",crew:"green",prod:"gold"});
 Object.assign(PX.ALIAS,{con:"hammer",tal:"star",mod:"spark",fld:"bell"});
-Object.assign(PX.ART,{
-  hammer:"m 3 2 9 4,w 3 2 9 1,d 3 5 9 1,m 12 3 2 2,n 7 6 2 9,N 8 6 1 9",
-  bell:"y 7 1 2 2,y 5 3 6 2,y 4 5 8 5,y 3 10 10 2,Y 5 4 2 6,o 3 11 10 1,n 7 12 2 2",
-  bed:"n 1 4 2 10,n 13 8 2 6,w 3 6 5 3,c 3 9 11 3,r 7 7 7 4,R 7 7 7 1,n 1 12 14 1",
-  clap:"k 2 6 12 8,w 2 3 12 3,k 4 3 2 3,k 8 3 2 3,k 12 3 2 3,d 4 8 8 1,d 4 11 6 1",
-  shield:"b 3 2 10 7,b 4 9 8 2,b 5 11 6 2,b 7 13 2 1,B 3 2 5 7,B 4 9 4 2,w 7 4 2 5,w 5 6 6 2",
-  dish:"w 2 10 12 2,d 3 12 10 1,o 4 6 8 4,o 5 5 6 1,y 6 7 2 1,G 9 6 2 1,m 6 1 1 3,m 9 1 1 3"
-});
 PX.HEAD.unshift([/^等你決定/,"bulb"],[/^公司的事業|^還能加開/,"folder"],[/^人手夠不夠/,"staff"],[/^建造/,"hammer"],[/^網紅/,"star"],[/^AI 公司/,"spark"],[/^活動/,"mega"],[/^餐飲/,"dish"],[/^選物/,"cart"],[/^企業顧問/,"brief"],[/^影視/,"clap"],[/^資安/,"shield"],[/^教育/,"book"],[/^電競/,"trophy"],[/^旅宿/,"bed"],[/^管理/,"gear"]);
 UI.bz=null;UI.bf={};
 var UIB={};

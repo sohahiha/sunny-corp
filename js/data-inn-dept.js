@@ -271,7 +271,7 @@ var IDP_TPL_OLD={in2_tour:"sales",in2_guide:"concierge",in2_crew:"front",in2_lon
   /* 部門家具 */
   IDP_FURN_RAW.forEach(function(a){
     var f={id:a[0],name:a[1],cost:a[2],w:a[3],h:a[4]};
-    if(a[5]){f.seat=[a[3]/2,a[4]-.8];f.face=0;f.wall=1;f.solid=[[0,0,a[3],a[4]-1]];}
+    if(a[5]){f.seat=[a[3]/2,a[4]-.8];f.face=0;f.wall=1;f.solid=[[0,0,a[3],a[4]-1]];if(/^hd(wok|teppan|spa|iron|life)$/.test(a[0]))f.stand=1;}
     else if(a[3]>=2){f.pt=.7;f.wall=1;}
     C.furniture.push(f);
   });

@@ -1,0 +1,1418 @@
+scene.png 由 ElizaWy/LPC（LPC Revised）的素材裁切、組合、換色而成。
+每一份素材都是 OGA-BY 3.0 或 CC0 授權；改過的圖以 OGA-BY 3.0 授權釋出。
+https://github.com/ElizaWy/LPC
+OGA-BY 3.0：https://static.opengameart.org/OGA-BY-3.0.txt
+
+assets/draw：本遊戲自己用 Piskel 畫的
+assets/kenney：Kenney（www.kenney.nl）Pixel Vehicle Pack，CC0
+assets/gear：本遊戲自製的行業設備，由遊戲作者提供
+
+assets/free：下載的現成素材，有裁切、組合和換色
+貓狗：bluecarrot16，LPC Cats and Dogs，OGA-BY 3.0，https://opengameart.org/content/lpc-cats-and-dogs
+三角錐、路牌、鐵絲網、垃圾桶：Faufilage，LPC Modern Streets，CC0，https://opengameart.org/content/lpc-modern-streets
+消防栓：thekingphoenix，City Icons，CC0，https://opengameart.org/content/city-icons
+薑餅：WhitePaperChan，LPC gingerbread，CC0，https://opengameart.org/content/lpc-style-gingerbread
+盤裝食物：ghostpixxells，Free Pixel Foods，CC0，https://ghostpixxells.itch.io/pixelfood
+螢幕圖表：knekko，Screens / Displays，CC0，https://opengameart.org/content/screens-displays
+介面小圖示：Nikoichu，1-bit Pixel Icons，CC0，https://nikoichu.itch.io/pixel-icons
+
+Objects/Furniture/Barrel
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Beds/Beds, Child（資料夾共用名單）
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Beds/Beds, Double B（資料夾共用名單）
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Beds/Beds, Double Headboards
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Beds/Beds, Double Mattresses
+ARTIST(S): Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Beds/Beds, Single B（資料夾共用名單）
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Bin
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Cabinet
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Cauldron
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Chest
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Christmas Tree
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Clock, Grandfather
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Copy Machine
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Countertop
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Crate
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Desk, Office
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Desk, Vanity
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Dresser
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/End Table
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Fireplace
+ARTIST(S): Lanea Zimmerman (aka Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Fireplace, Cast Iron
+ARTIST(S): Lanea Zimmerman (aka Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Fridge
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Ladder
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Lighting, Floor
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Lighting, Outdoors
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Mirror, Standing
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Oven, Modern
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Planter
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Rugs/Diamond Rug, tiling
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Rugs/Swirling Vine Rug
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Sawhorse
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Seating/Chair, Dining C（資料夾共用名單）
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Seating/Chair, Office
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Seating/Chair, Sofa C（資料夾共用名單）
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Seating/Loveseat, Small - Casual Solid A（資料夾共用名單）
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Seating/Ottoman, Long A（資料夾共用名單）
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Seating/Thrones
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Sewing & Weaving/Dress Form
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-tailor
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Sewing & Weaving/Workbench, Sewing Machine
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-tailor
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Shelf
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Sink, Countertop
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Sink, Pedestal
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Smithing/Anvils
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Smithing/Furnace A
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Smithing/Grindstone
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Smithing/Smelter
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Smithing/Workbench, Smith
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Standing Screen
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/TV, Widescreen
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Table, Card（資料夾共用名單）
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (aka Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (aka Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16, Eliza Wyatt
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling), YuriNikolai
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+SOURCE: https://opengameart.org/content/lpc-troughs-expanded
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Table, Ornate Wood（資料夾共用名單）
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (aka Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (aka Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16, Eliza Wyatt
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling), YuriNikolai
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+SOURCE: https://opengameart.org/content/lpc-troughs-expanded
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Table, Rough Wood（資料夾共用名單）
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (aka Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (aka Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16, Eliza Wyatt
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling), YuriNikolai
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+SOURCE: https://opengameart.org/content/lpc-troughs-expanded
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Table, Workshop（資料夾共用名單）
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (aka Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (aka Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16, Eliza Wyatt
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling), YuriNikolai
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+SOURCE: https://opengameart.org/content/lpc-troughs-expanded
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Trough
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling), YuriNikolai
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+SOURCE: https://opengameart.org/content/lpc-troughs-expanded
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Vase-Studies
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Vending Machine
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Water Cooler
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Wolf Stone
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Workbench, Carpentry
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+
+Objects/Furniture/Workbench, Wire Drawing
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+
+Objects/Moveable/Shopping Cart
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Moveable/Wheelchair, Blue
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Baskets A
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-tailor
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Boxes
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Buckets
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Coffee Maker
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Dishes A
+ARTIST(S): Richard Kettering (Jetrel), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/rpg-item-set
+SOURCE: https://opengameart.org/content/lpc-meals
+LICENSE: OGA-BY 3.0 (Original art CC0)
+
+Objects/Small Items/Fabric/Blankets, Crumpled（資料夾共用名單）
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-tailor
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-tailor
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-tailor
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-tailor
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Fabric/Fabric Baskets
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-tailor
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Fabric/Fabric Rolls, Groups
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-tailor
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Flowers
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Food/Bread A
+ARTIST(S): Richard Kettering (Jetrel), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/rpg-item-set
+SOURCE: https://opengameart.org/content/lpc-meals
+SOURCE: https://opengameart.org/content/lpc-food
+LICENSE: OGA-BY 3.0 (Original art CC0)
+
+Objects/Small Items/Food/Dessert
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-food
+LICENSE: OGA-BY 3.0 (Original art CC0)
+
+Objects/Small Items/Food/Fruit A
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-meals
+LICENSE: OGA-BY 3.0 (Original art CC0)
+
+Objects/Small Items/Food/Meals
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-meals
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Food/Meats A
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-meals
+LICENSE: OGA-BY 3.0 (Original art CC0)
+
+Objects/Small Items/Food/Mushrooms
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-food
+LICENSE: OGA-BY 3.0 (Original art CC0)
+
+Objects/Small Items/Food/Seafood A
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-food
+LICENSE: OGA-BY 3.0 (Original art CC0)
+
+Objects/Small Items/Food/Tea, Coffee, Medicinal Herbs
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-food
+LICENSE: OGA-BY 3.0 (Original art CC0)
+
+Objects/Small Items/Food/Vegetables A
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-meals
+LICENSE: OGA-BY 3.0 (Original art CC0)
+
+Objects/Small Items/Kitchen Clutter A
+ARTIST(S): Lanea Zimmerman (Sharm), Hyptosis, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+SOURCE: https://opengameart.org/content/mage-city-arcanos
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Laptop
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Lighting, Table
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Loose Paper
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Lumber
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Pillows
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Presents
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Rotary Phones
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Tabletop Portraits（資料夾共用名單）
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-tailor
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Richard Kettering (Jetrel), BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/rpg-item-set
+SOURCE: https://opengameart.org/content/lpc-meals
+LICENSE: OGA-BY 3.0 (Original art CC0)
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-fireplace
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-fireplace
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Hyptosis, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+SOURCE: https://opengameart.org/content/mage-city-arcanos
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-tailor
+LICENSE: OGA-BY 3.0
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-blacksmith
+LICENSE: OGA-BY 3.0
+
+Objects/Small Items/Tools, Carpentry
+ARTIST(S): BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-woodshop
+LICENSE: OGA-BY 3.0
+
+Objects/Wall Items/Christmas Wall Decor
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Wall Items/Curtains
+ARTIST(S): Lanea Zimmerman (Sharm), BlueCarrot16
+SOURCE: https://opengameart.org/content/lpc-upholstery
+LICENSE: OGA-BY 3.0
+
+Objects/Wall Items/Lighting, Wall
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Wall Items/Mailboxes (tiling)
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Wall Items/Mirrors
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Objects/Wall Items/Paintings, Landscape
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Objects/Wall Items/Posters
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Structure/Doors/32x48px Doors/12 Panel Door A（資料夾共用名單）
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-animated-doors
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-arabic-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-animated-doors
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Structure/Doors/32x48px Doors/Doorframe A
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Structure/Fences/Ornamental Fence B
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Structure/Fences/Plain Fence A
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Structure/Floor/Diamond Tile A
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Structure/Floor/Diamond Tile B
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+
+Structure/Floor/Diamond Tile C
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+
+Structure/Floor/Geometric Carpet C（資料夾共用名單）
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Structure/Floor/Gritty Dirt
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+LICENSE: OGA-BY 3.0
+
+Structure/Floor/Herringbone A
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Structure/Floor/Subfloor
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Structure/Floor/Tile A
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Structure/Floor/Tile B
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Structure/Floor/Tile C
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Structure/Floor/Wood Floor A
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Structure/Floor/Wood Floor B
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Structure/Misc/Fountain A
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-arabic-elements
+LICENSE: OGA-BY 3.0
+
+Structure/Misc/Pool A
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-arabic-elements
+LICENSE: OGA-BY 3.0
+
+Structure/Misc/Trellis A
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Structure/Signs/Sign Backgrounds A
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+
+Structure/Signs/Sign Icons A
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+
+Structure/Stairs/Formal Interior Stairs A
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+LICENSE: OGA-BY 3.0
+
+Structure/Wall Borders/Plain Edged Border
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Structure/Walls/Painted Walls
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Structure/Walls/Siding, Plain
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Structure/Windows/Ornamental Windows A
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+LICENSE: OGA-BY 3.0
+
+Structure/Windows/Window Awnings A
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-adobe-building-set
+LICENSE: OGA-BY 3.0
+
+Terrain/flowers
+ARTIST(S): Lanea Zimmerman (Sharm), Hyptosis, Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/lpc-interior-castle-tiles
+SOURCE: https://opengameart.org/content/lots-of-free-2d-tiles-and-sprites-by-hyptosis
+LICENSE: OGA-BY 3.0
+
+Terrain/plants_autumn
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling), Hyptosis
+SOURCE: https://opengameart.org/content/lots-of-free-2d-tiles-and-sprites-by-hyptosis
+LICENSE: OGA-BY 3.0
+
+Terrain/plants_spring
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling), Hyptosis
+SOURCE: https://opengameart.org/content/lots-of-free-2d-tiles-and-sprites-by-hyptosis
+LICENSE: OGA-BY 3.0
+
+Terrain/plants_summer
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling), Hyptosis
+SOURCE: https://opengameart.org/content/lots-of-free-2d-tiles-and-sprites-by-hyptosis
+LICENSE: OGA-BY 3.0
+
+Terrain/plants_winter
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling), Hyptosis
+SOURCE: https://opengameart.org/content/lots-of-free-2d-tiles-and-sprites-by-hyptosis
+LICENSE: OGA-BY 3.0
+
+Terrain/terrain_autumn
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+
+Terrain/terrain_spring
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+
+Terrain/terrain_summer
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+
+Terrain/terrain_winter
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+
+Terrain/tilled_soil
+ARTIST(S): Eliza Wyatt (DeathsDarling)
+LICENSE: OGA-BY 3.0
+
+Terrain/trees_autumn
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+
+Terrain/trees_spring
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+
+Terrain/trees_summer
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0
+
+Terrain/trees_winter
+ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+LICENSE: OGA-BY 3.0

@@ -5,12 +5,6 @@ Object.assign(OUT_NAME,{gro:"農務",dlv:"配送",med:"醫療",aer:"航太"});
 Object.assign(OUT_COLOR,{gro:"#9cc26a",dlv:"#e8a868",med:"#7cc6be",aer:"#969fdb"});
 Object.assign(PX.ROLE_HUE,{farmer:"leaf",drv:"orange",vetd:"green",rkt:"purple"});
 Object.assign(PX.ALIAS,{gro:"sprout",dlv:"truck",med:"paw",aer:"rocket"});
-Object.assign(PX.ART,{
-  sprout:"G 7 6 2 6,g 2 3 5 3,g 3 2 3 1,G 4 5 4 2,g 9 1 5 3,g 10 4 3 1,G 8 4 3 2,N 2 12 12 2,n 3 11 10 1,N 4 14 8 1",
-  truck:"o 1 4 9 7,y 1 4 9 1,w 3 6 5 3,B 10 6 5 5,b 11 7 3 2,k 1 11 14 1,k 3 11 3 3,k 10 11 3 3,m 4 12 1 1,m 11 12 1 1",
-  paw:"n 5 8 6 5,n 4 10 8 3,N 5 13 6 1,n 2 5 3 3,n 5 2 3 4,n 9 2 3 4,n 12 5 2 3,H 6 9 4 3",
-  rocket:"r 7 1 2 2,w 6 3 4 8,m 9 3 1 8,B 7 5 2 2,r 4 8 2 4,r 10 8 2 4,k 6 11 4 1,o 6 12 4 2,y 7 12 2 3"
-});
 PX.HEAD.unshift([/^農場/,"sprout"],[/^物流/,"truck"],[/^醫院/,"paw"],[/^太空/,"rocket"]);
 function n4Opt(A,f){return A.map(function(x,i){return [i,x.n,f?f(x,i):x.d];});}
 function n4Say(L,t){return L.say?'<p class="advice">'+(t||"")+esc(L.say)+'</p>':"";}

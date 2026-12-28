@@ -58,6 +58,9 @@
 - 以前版本的存檔都可以直接讀，會自動補上商戰、佈局和園區資料。以前的固定房間會自動換成牆、門和辦公桌，家具會補齊，座位、位置和效果不變，租金也照舊。
 - 存檔放在瀏覽器裡。換電腦前，先在選單用「匯出存檔檔案」。
 
+## 素材
+人物、建材和大部分家具來自 Liberated Pixel Cup（LPC）和其他開源素材，採用 OGA-BY 3.0 或 CC0 授權。作者和來源在 `assets/lpc/CREDITS.txt` 和 `assets/lpc/CREDITS-scene.txt`，遊戲裡的「設定 → 素材作者」也看得到。
+
 ## 開發者
 `tools/sim.js` 是不開畫面的平衡測試，會讓簡單的電腦玩家跑幾局：
 
@@ -88,9 +91,11 @@ AI 公司的專屬框架：數字和名稱在 `js/data-ai2.js`（單價、研發
 建造系統在 `js/build-core.js`（牆、房間偵測、走路）、`js/sys-space.js`（土地、租金、座位、舊存檔轉換）、`js/ui-build.js`（建造模式）、`js/pixel-build.js` 和 `js/pixel-space.js`（畫面）。家具和房間需求在 `js/data-furn.js`，房間效果和辦公室分數在 `js/sys-furn.js`，樓梯電梯在 `js/sys-stairs.js`，擴建紀錄在 `js/sys-grow.js`，新手教學在 `js/ui-tutor.js`。`node tools/test-build.js` 專門測這一塊。
 園區在 `js/sys-campus.js`（資料和規則）、`js/pixel-campus.js`（大樓的圖）、`js/ui-campus.js`（地圖和面板）。
 
-像素畫面分成三個檔案，都只負責畫面，不影響數值：
+像素畫面主要在這幾個檔案，都只負責畫面，不影響數值：
 - `js/pixel.js`、`css/pixel.css`：色票、人物、螢幕、左側功能列、財務圖表
 - `js/pixel-scene.js`：地板、牆、家具、戶外
+- `js/pixel-lpc.js`：人物，圖在 `js/data-lpc.js`
+- `js/pixel-set.js`：從圖集拿出建材和家具，圖在 `js/data-scene.js`；介面小圖示在 `js/data-icon.js`
 - `js/pixel-ui.js`、`css/pixel-ui.css`：上方控制列、右側面板、彈出視窗
 
 2.0 起，新介面會用到像素畫面的程式，所以 `pixel` 開頭的檔案不能再拿掉。

@@ -45,67 +45,19 @@ PX.frames=function(){
   document.documentElement.style.setProperty("--f-paper","url("+s.toDataURL()+")");
 };
 
-/* ---------- 圖示：16×16，格式同 PX.ICONS，另外自動加 1px 深棕描邊 ---------- */
-Object.assign(PX.ICON_COL,{K:PX.PAL.grey[5],h:PX.PAL.pink[2],H:PX.PAL.pink[1],e:PX.EDGE,t:PX.PAL.wood[1]});
-PX.ART=Object.assign({},PX.ICONS,{
-  sun:"y 7 0 2 3,y 7 13 2 3,y 0 7 3 2,y 13 7 3 2,y 2 2 2 2,y 12 2 2 2,y 2 12 2 2,y 12 12 2 2,o 5 4 6 8,o 4 5 8 6,y 5 5 6 6,Y 5 5 3 2",
-  cal:"w 1 3 14 12,r 1 3 14 4,R 1 6 14 1,K 4 1 2 4,K 10 1 2 4,o 3 9 2 2,m 7 9 2 2,m 11 9 2 2,m 3 12 2 2,m 7 12 2 2,m 11 12 2 2",
-  folder:"n 1 3 6 3,y 1 5 14 9,Y 1 6 14 2,y 2 8 13 5,n 1 13 14 1,Y 2 4 4 1",
-  bulb:"y 5 1 6 1,y 4 2 8 6,y 5 8 6 2,Y 5 2 3 4,w 5 3 2 2,o 7 6 2 4,m 6 10 4 1,d 6 11 4 1,m 6 12 4 1,d 7 13 2 1",
-  mail:"w 1 3 14 11,m 1 13 14 1,r 1 3 2 2,r 3 5 2 2,r 5 7 2 2,r 7 8 2 2,r 9 7 2 2,r 11 5 2 2,r 13 3 2 2",
-  brief:"N 5 2 6 1,N 5 3 1 2,N 10 3 1 2,n 1 5 14 9,t 1 5 14 1,N 1 9 14 1,N 1 13 14 1,y 7 8 2 3",
-  clock:"n 5 1 6 1,n 3 2 10 1,n 2 3 12 2,n 1 5 14 6,n 2 11 12 2,n 3 13 10 1,n 5 14 6 1,w 5 3 6 1,w 4 4 8 1,w 3 5 10 6,w 4 11 8 1,w 5 12 6 1,k 7 4 2 5,k 9 7 3 2",
-  heart:"r 2 3 4 1,r 10 3 4 1,r 1 4 14 4,r 2 8 12 2,r 4 10 8 2,r 6 12 4 1,r 7 13 2 1,H 3 4 2 2,R 11 8 3 1,R 9 10 3 1",
-  up:"G 7 1 2 1,G 6 2 4 1,G 5 3 6 1,G 4 4 8 1,G 3 5 10 1,G 2 6 12 2,G 5 8 6 6,g 7 2 1 1,g 6 3 1 1,g 5 4 2 1,g 4 5 2 1,g 3 6 2 1,g 5 8 2 6",
-  crown:"y 1 4 2 9,y 13 4 2 9,y 7 2 2 11,y 3 7 2 6,y 11 7 2 6,y 5 5 2 8,y 9 5 2 8,Y 2 8 12 1,n 1 12 14 2,r 7 9 2 2,B 4 9 1 2,B 11 9 1 2",
-  land:"G 1 4 14 9,g 1 4 14 2,g 3 8 3 1,g 9 7 3 1,g 5 11 3 1,n 1 13 14 1,N 1 14 14 1,N 11 2 1 5,c 8 1 6 3",
-  tree:"B 6 1 4 4,b 6 1 4 1,d 7 5 2 3,d 3 7 10 1,d 3 8 1 2,d 12 8 1 2,G 1 10 5 4,g 1 10 5 1,o 10 10 5 4,Y 10 10 5 1",
-  bank:"m 7 1 2 1,m 5 2 6 1,m 3 3 10 1,m 1 4 14 2,w 2 6 3 6,w 7 6 2 6,w 11 6 3 6,d 4 6 1 6,d 8 6 1 6,d 13 6 1 6,m 1 12 14 2,d 1 14 14 1",
-  trophy:"y 4 1 8 6,y 5 7 6 2,y 1 2 3 1,y 1 3 1 3,y 2 6 2 1,y 12 2 3 1,y 14 3 1 3,y 12 6 2 1,Y 5 2 2 5,n 7 9 2 3,N 4 12 8 3,n 4 12 8 1",
-  news:"w 1 2 12 12,m 13 5 2 9,k 3 4 8 2,B 3 7 4 4,d 8 7 3 1,d 8 9 3 1,d 8 11 3 1,d 3 12 8 1",
-  flag:"N 3 1 2 14,r 5 2 9 7,R 5 8 9 1,H 5 2 9 1,w 8 4 3 3",
-  book:"B 2 1 12 13,b 2 1 12 1,K 2 1 2 13,w 6 3 6 4,d 7 4 4 1,w 3 13 11 1,B 2 14 12 1,y 10 8 2 5",
-  card:"w 1 3 14 11,b 1 3 14 2,m 1 13 14 1,s 3 6 4 3,B 3 9 4 3,d 9 7 4 1,d 9 9 4 1,d 9 11 3 1",
-  star:"y 7 1 2 3,y 6 4 4 2,y 1 6 14 2,y 2 8 12 1,y 3 9 10 2,y 3 11 4 2,y 9 11 4 2,y 2 13 3 1,y 11 13 3 1,Y 7 3 1 3,Y 3 6 5 1",
-  wind:"N 2 1 2 14,o 4 2 3 6,w 7 3 3 5,o 10 3 3 4,o 13 4 1 2,Y 4 2 3 1,n 1 14 4 1",
-  gear:"w 7 1 2 14,w 1 7 14 2,w 3 3 2 2,w 11 3 2 2,w 3 11 2 2,w 11 11 2 2,w 5 4 6 8,w 4 5 8 6,m 5 11 6 1,m 11 5 1 6,m 7 14 2 1,m 14 7 1 2,m 12 12 1 1,B 6 7 4 2,B 7 6 2 4",
-  pen:"H 12 1 2 1,h 11 2 4 2,m 9 3 3 3,k 8 4 3 3,k 7 5 3 3,k 6 6 3 3,k 5 7 3 3,k 4 8 3 3,K 9 4 1 1,K 7 6 1 1,K 5 8 1 1,s 3 10 3 2,s 2 12 2 1,k 1 13 2 2",
-  code:"K 1 2 14 10,B 2 3 12 8,w 4 5 2 1,w 3 6 2 2,w 4 8 2 1,w 10 5 2 1,w 11 6 2 2,w 10 8 2 1,Y 8 4 1 2,Y 7 6 1 3,m 6 12 4 1,d 4 13 8 1",
-  mega:"o 1 6 3 5,o 4 5 3 7,o 7 4 3 9,o 10 2 2 13,Y 4 5 3 1,Y 7 4 3 1,w 12 1 2 14,N 4 12 3 3",
-  headset:"K 4 1 8 2,K 2 3 3 3,K 11 3 3 3,G 1 6 4 6,G 11 6 4 6,g 1 6 2 4,g 11 6 2 4,K 12 12 2 2,K 8 13 5 2,r 7 13 2 2",
-  desk:"K 4 1 9 6,B 5 2 7 4,d 8 7 1 1,n 1 8 14 3,t 1 8 14 1,N 2 11 2 4,N 12 11 2 4",
-  meeting:"n 3 5 10 6,t 3 5 10 1,N 3 10 10 1,P 3 1 3 3,P 10 1 3 3,P 3 12 3 3,P 10 12 3 3,w 5 7 2 2,w 9 7 2 2",
-  coffee:"w 2 6 9 8,m 2 13 9 1,w 11 7 3 1,w 13 8 1 3,w 11 11 3 1,N 3 6 7 2,m 4 1 1 4,m 8 1 1 4,o 4 9 5 2",
-  sofa:"G 3 3 10 6,g 3 3 10 1,G 1 6 3 7,G 12 6 3 7,g 1 6 3 1,g 12 6 3 1,g 4 9 8 2,G 4 11 8 2,N 2 13 2 2,N 12 13 2 2",
-  server:"d 2 1 12 6,d 2 9 12 6,m 2 1 12 1,m 2 9 12 1,g 4 4 2 1,o 7 4 1 1,K 10 3 3 2,g 4 12 2 1,o 7 12 1 1,K 10 11 3 2",
-  camera:"K 5 2 6 2,K 1 4 14 10,d 1 4 14 2,w 6 6 4 6,w 5 7 6 4,B 6 7 4 4,b 6 7 2 2,r 12 7 2 1",
-  food:"m 7 2 2 2,m 5 4 6 1,m 3 5 10 2,m 2 7 12 4,w 4 6 4 2,d 1 11 14 2,n 2 13 12 1",
-  phone:"K 4 1 8 14,b 5 3 6 9,B 5 8 6 4,w 6 4 2 2,m 7 13 2 1",
-  game:"P 3 4 10 3,P 1 6 14 5,P 1 11 4 3,P 11 11 4 3,p 3 4 10 1,w 4 6 1 3,w 3 7 3 1,y 11 6 1 1,r 12 8 1 1",
-  cart:"N 1 2 3 1,N 3 3 1 7,B 4 4 11 4,b 4 4 11 1,B 5 8 9 2,N 4 11 10 1,K 5 13 2 2,K 11 13 2 2",
-  chat:"w 1 2 14 9,w 3 11 4 3,m 1 10 14 1,B 4 6 2 2,B 7 6 2 2,B 10 6 2 2",
-  cloud:"b 5 3 6 3,b 3 5 10 3,b 1 7 14 5,b 2 12 12 1,w 5 4 4 2,w 3 7 3 2,B 2 11 12 1",
-  chip:"d 4 1 2 14,d 7 1 2 14,d 10 1 2 14,d 1 4 14 2,d 1 7 14 2,d 1 10 14 2,G 3 3 10 10,g 3 3 10 1,K 6 6 4 4",
-  spark:"p 6 1 2 12,p 1 6 12 2,p 4 4 6 6,w 6 5 2 4,w 5 6 4 2,y 12 10 2 5,y 11 12 4 1",
-  lock:"d 5 1 6 2,d 4 2 2 6,d 10 2 2 6,y 2 7 12 8,Y 2 7 12 1,n 2 14 12 1,k 7 9 2 4",
-  plus:"n 6 1 4 14,n 1 6 14 4",
-  coin:"y 5 1 6 1,y 3 2 10 2,y 2 4 12 8,y 3 12 10 2,y 5 14 6 1,Y 5 2 5 1,Y 3 4 2 6,n 11 4 2 8,n 6 13 6 1,o 7 4 2 8,Y 9 5 1 6",
-  check:"G 12 3 3 3,G 10 5 3 3,G 8 7 3 3,G 6 9 3 3,G 4 9 3 3,G 2 7 3 3,g 12 3 2 1,g 2 7 2 1"
-});
+/* ---------- 圖示：現成素材 js/data-icon.js（tools/icon-pack.py 產生），這裡只負責上色 ---------- */
 PX.ALIAS={people:"staff",money:"money",flask:"lab",box:"prod",project:"proj",chart:"market",target:"goal",logo:"sun",tech:"gear",des:"pen",mkt:"mega",sup:"headset",sal:"brief"};
-/* 合併成一段 SVG。viewBox 18×18：四周各留 1 格給描邊 */
+/* 圖示是一張 16×16 的圖，做成 SVG。上色的格子如果下面就是外框，用深一點的顏色，看起來有厚度 */
 PX.svg=function(k,attr){
-  var key="svg_"+k;
+  k=ICN[k]?k:ICN[PX.ALIAS[k]]?PX.ALIAS[k]:"star";var key="svg_"+k;
   if(!PX.cache[key]){
-    var g={},out="";
-    PX.ART[k].split(",").forEach(function(q){q=q.split(" ");var x=+q[1],y=+q[2];for(var j=0;j<+q[4];j++)for(var i=0;i<+q[3];i++)g[(x+i)+","+(y+j)]=PX.ICON_COL[q[0]];});
-    for(var y=-1;y<17;y++)for(var x=-1;x<17;x++){
-      var c=g[x+","+y]||(g[(x-1)+","+y]||g[(x+1)+","+y]||g[x+","+(y-1)]||g[x+","+(y+1)]?PX.EDGE:"");if(!c)continue;
-      var w=1;while(x+w<17&&(g[(x+w)+","+y]||(g[(x+w-1)+","+y]||g[(x+w+1)+","+y]||g[(x+w)+","+(y-1)]||g[(x+w)+","+(y+1)]?PX.EDGE:""))===c)w++;
-      out+='<rect x="'+(x+1)+'" y="'+(y+1)+'" width="'+w+'" height="1" fill="'+c+'"/>';x+=w-1;}
+    var o=ICN[k],lo=PX.tone(o[0]).lo,g=[],out="",x,y,w,c;
+    for(y=0;y<16;y++){var v=parseInt(o[1].substr(y*8,8),16);g[y]=[];for(x=15;x>=0;x--){g[y][x]=v%4;v=Math.floor(v/4);}}
+    function col(x,y){return g[y][x]===1?PX.EDGE:g[y][x]===2?y<15&&g[y+1][x]!==2&&y>7?lo:o[0]:"";}
+    for(y=0;y<16;y++)for(x=0;x<16;x+=w){w=1;c=col(x,y);while(x+w<16&&col(x+w,y)===c)w++;if(c)out+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="1" fill="'+c+'"/>';}
     PX.cache[key]=out;
   }
-  return '<svg '+(attr||"")+' viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true">'+PX.cache[key]+'</svg>';
+  return '<svg '+(attr||"")+' viewBox="-1 -1 18 18" shape-rendering="crispEdges" aria-hidden="true">'+PX.cache[key]+'</svg>';
 };
 PX.ui=function(k,cls){return PX.svg(k,'class="px-i'+(cls?" "+cls:"")+'"');};
 /* 單色小符號（控制列用）：每列一個字串，做成 CSS 變數 */
@@ -147,8 +99,7 @@ bar=function(v,max,color){
 
 /* ---------- 掛上去 ---------- */
 (function(){
-  var init0=UI.init,hud0=UI.hud,icon0=icon,home0=PANELS.home;
-  icon=function(k,cls){var a=PX.ALIAS[k]||k,h=PX.ART[a]?PX.ui(a):icon0(k,cls);return cls&&PX.ART[a]?h.replace('class="px-i"','class="px-i '+cls+'"'):h;};
+  var init0=UI.init,hud0=UI.hud,home0=PANELS.home;
   PANELS.home=function(){
     return home0().replace(/(<span class="tag" style="[^"]*">)(技術|設計|行銷|服務|業績|施工|經紀|模型|現場) /g,function(_,a,n){
       var k=Object.keys(OUT_NAME).filter(function(q){return OUT_NAME[q]===n;})[0];return a+PX.ui(PX.ALIAS[k])+n+" ";})

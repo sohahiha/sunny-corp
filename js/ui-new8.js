@@ -5,11 +5,6 @@ Object.assign(OUT_NAME,{hse:"帶看",tune:"音樂",trip:"帶團",toyw:"玩具"})
 Object.assign(OUT_COLOR,{hse:"#dba277",tune:"#d387ab",trip:"#74b6d4",toyw:"#e0b453"});
 Object.assign(PX.ROLE_HUE,{hagt:"orange",muse:"pink",guide:"blue",toym:"gold"});
 Object.assign(PX.ALIAS,{hse:"key",tune:"note",trip:"flag",toyw:"toybear"});
-Object.assign(PX.ART,{
-  key:"y 2 3 6 7,y 1 4 8 5,N 4 5 2 3,y 9 6 6 2,o 9 7 6 1,o 11 8 2 2,o 14 8 1 3,H 2 4 1 3",
-  note:"p 5 2 2 10,p 13 1 2 9,p 5 1 10 3,P 5 4 10 1,p 2 10 5 4,p 10 9 5 4,H 3 11 1 1,H 11 10 1 1",
-  toybear:"n 2 1 4 4,n 10 1 4 4,N 3 2 2 2,N 11 2 2 2,n 3 3 10 8,N 5 6 1 2,N 10 6 1 2,w 6 8 4 3,N 7 8 2 1,n 4 11 8 4,w 6 12 4 3"
-});
 PX.HEAD.unshift([/^房屋仲介/,"key"],[/^音樂唱片/,"note"],[/^旅行社/,"flag"],[/^玩具工廠/,"toybear"]);
 function n8Sel(a,id,opts,cur,label){return sel(a,opts.map(function(o){return [id+":"+o[0],o[1]];}),id+":"+cur,label);}
 function n8Act(name,fn,ok,snd){act(name,function(v){return fn.apply(null,String(v).split(":"));},ok,snd);}

@@ -80,10 +80,10 @@ function drawMan(c,p){
   var o=look(p),X=Math.round(p.x*32),Y=Math.round(p.y*32),d=p.dir,sit=p.sit;
   o.dir=d===0?"up":d===2?"down":"side";o.act=p.moving?"walk":sit&&d===0?"type":"idle";o.f=p.moving?Math.floor(p.walk*9)%4:o.act==="type"?Math.floor(U.t*4+p.id*1.7)%4:sit?0:Math.floor(U.t*1.4+p.id*.6)%2;
   if(!sit){c.fillStyle=PX.SHADE;c.fillRect(X-7,Y+7,14,3);c.fillRect(X-5,Y+10,10,1);}
-  PX.put(c,PX.person(o),X-12,sit?(d===0?Y-27:Y-25):Y-22,d===3);
-  if(!p.seat&&!U.S.off)U.top.push(function(){PX.put(c,PX.bubble("!"),X+6,Y-38);});
-  else if(p.st==="rest")U.top.push(function(){PX.put(c,PX.bubble("cof"),X+6,Y-38);});
-  if(U.sel&&U.sel.k==="staff"&&U.sel.id===p.id)U.top.push(function(){PX.corners(c,X-15,Y-27,30,40,7,2,PX.PAL.gold[2]);});
+  if(sit&&o.act==="idle")o.act="sit";PX.man(c,o,X,Y,d===3);
+  if(!p.seat&&!U.S.off)U.top.push(function(){PX.put(c,PX.bubble("!"),X+8,Y-56);});
+  else if(p.st==="rest")U.top.push(function(){PX.put(c,PX.bubble("cof"),X+8,Y-56);});
+  if(U.sel&&U.sel.k==="staff"&&U.sel.id===p.id)U.top.push(function(){PX.corners(c,X-18,Y-41,36,54,7,2,PX.PAL.gold[2]);});
 }
 function drawItem(c,it,on,role){parts(it,on,role).forEach(function(q){PX.put(c,q[0],it.x*32+q[1]-q[0].width/2,it.y*32+q[2]-q[0].height,!!q[3]);});}
 function drawAll(){

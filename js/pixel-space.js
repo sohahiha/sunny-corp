@@ -34,16 +34,14 @@ PX.home=function(){
 PX.hang=function(k,F){
   var r=G.rooms[k];if(!r||r.build)return;var R=PX.roomRect(k),b=SP.reg[k].box,t=r.type;
   function wall(s,x,dy){PX.onWall(F,s,x,b[1],dy);}
-  function rug(key,w,h,x,y,fn){if(w>R.w-8||h>R.h-24)return;VS.rug.push({s:PX.sprite("rug_"+key+w+"x"+h,w,h,fn,null),x:Math.round(x-w/2),y:Math.round(Math.min(y,R.y+R.h-h/2-4)-h/2)});}
-  var B=PX.PAL,mx=R.x+R.w/2,my=R.y+R.h/2+10;
-  function round(c,rx,ry,x,y){rug(t+"r",rx*2+4,ry*2+4,x,y,function(p){PX.roundRug(p,rx+2,ry+2,rx,ry,c);});}
-  function rect(c,w,h,x,y){rug(t,w,h,x,y,function(p){PX.rug(p,0,0,w,h,c);});}
+  function rug(hue,w,h,x,y){if(w>R.w-8||h>R.h-24)return;VS.rug.push({s:PX.rug(hue,w,h),x:Math.round(x-w/2),y:Math.round(Math.min(y,R.y+R.h-h/2-4)-h/2)});}
+  var mx=R.x+R.w/2,my=R.y+R.h/2+10;
   if(t==="boss"){wall(PX.item("frame"),R.x+154,-7);wall(PX.item("map"),R.x+177,-9);}
   if(t==="meeting"||t==="classroom")wall(PX.item("white"),t==="meeting"?R.x+12:mx-42,-16);
   if(t==="hr")wall(PX.item("frame"),R.x+R.w-26,-6);
-  if(t==="lounge")round([B.leaf[2],B.leaf[1]],46,20,mx,my+8);
-  if(t==="nursery")round([B.pink[1],B.gold[1]],48,20,mx,my+6);
-  if(t==="library"||t==="museum")rect([B.gold[2],B.red[0],B.red[1]],120,46,mx,R.y+R.h-39);
+  if(t==="lounge")rug("green",96,48,mx,my+8);
+  if(t==="nursery")rug("orange",96,48,mx,my+6);
+  if(t==="library"||t==="museum")rug("gold",120,48,mx,R.y+R.h-39);
   if(t==="museum"||t==="board"){wall(PX.item("paint"),mx-15,-7);wall(PX.item("frame"),mx+40,-7);wall(PX.item("frame"),mx-60,-7);}
   if(ROOMS[t].office)wall(PX.item("frame"),R.x+18,-8);
 };

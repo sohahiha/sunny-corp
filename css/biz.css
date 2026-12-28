@@ -117,3 +117,6 @@
 .ai-mb{display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:center}
 /* 帳目的細項：縮排、字小一點 */
 :is(.px,.sheet) .settle tr.fin-sub td{padding:1px 2px 5px;font-size:13px;opacity:.85} :is(.px,.sheet) .settle tr.fin-sub td:first-child{padding-left:16px} :is(.px,.sheet) .settle tr.fin-sub td:last-child{font-size:13px;font-weight:500}
+
+/* 員工大頭照（LPC） */
+img.face{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}.num:has(img.face),.ic:has(img.face){overflow:hidden;padding:0}

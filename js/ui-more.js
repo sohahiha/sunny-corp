@@ -134,6 +134,8 @@ UI.keys=function(e){
 /* ---------- 選單：紀錄、分享、模組、設定 ---------- */
 UI.VIEWS={};
 function mHead(t,b){return '<div class="menu-head"><button class="btn ghost sm" data-act="menuView" data-v="'+(b||"main")+'" style="margin:0" aria-label="返回">←</button><h2>'+t+'</h2></div>';}
+UI.VIEWS.cred=function(){return mHead("素材作者","settings")+sub("遊戲裡的人物、建材和家具用 Liberated Pixel Cup（LPC）的開源素材組成，並改過顏色和裁切；貓狗、食物、路牌、工地用品、螢幕圖表和介面圖示來自 OpenGameArt 與 itch.io。素材採用 OGA-BY 或 CC0 授權，改過的圖以 OGA-BY 3.0 授權釋出。")+
+  '<p class="sub">'+LPCD.au.concat(SCN.au||[]).filter(function(a,i,A){return A.indexOf(a)===i;}).map(esc).join("、")+'</p><p class="sub"><a href="assets/lpc/CREDITS.txt" target="_blank" rel="noopener">人物素材的作者和來源</a>・<a href="assets/lpc/CREDITS-scene.txt" target="_blank" rel="noopener">建材、家具和圖示的作者和來源</a>・<a href="https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator" target="_blank" rel="noopener">素材網站</a>・<a href="https://static.opengameart.org/OGA-BY-3.0.txt" target="_blank" rel="noopener">OGA-BY 3.0</a></p>';};
 function codeBox(c){return '<textarea class="code" readonly rows="3" aria-label="分享碼">'+c+'</textarea><div class="btnrow">'+btn("複製","copyCode","","sm")+'</div>';}
 ACT.copyCode=function(v,el){var t=el.closest(".btnrow").previousElementSibling;t.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t.value);toast("複製好了");};
 var _menu=UI.menu;
@@ -141,7 +143,7 @@ UI.menu=function(v){
   _menu(v);v=v||"main";var b=$("menuBody");
   if(v==="main"){var l=b.querySelector(".menu-list");if(l)l.insertAdjacentHTML("beforeend",'<button class="menu-btn" data-act="menuView" data-v="rec">紀錄與排行</button><button class="menu-btn" data-act="menuView" data-v="share">分享與參訪</button><button class="menu-btn" data-act="menuView" data-v="mods">模組與文字包</button>');}
   if(v==="settings")b.insertAdjacentHTML("beforeend",'<div class="mini strong">文字大小</div><div class="diff seg4">'+[[.9,"小"],[1,"標準"],[1.15,"大"],[1.3,"特大"]].map(function(x){return '<button type="button" class="'+(SETTINGS.font===x[0]?"on":"")+'" data-act="font" data-v="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>'+
-    [["cb","色盲友善配色","好壞改用藍色與橘色，並加上符號"],["hc","加強對比","文字更深、框線更清楚"],["calm","減少動畫","停止天氣、航線與轉場動畫"],["low","低效能模式","畫面更新變慢，省電、舊電腦較順"],["cues","音效文字提示","有音效時同時顯示文字"],["tuto","新手提示","第一次遇到新功能時提醒"]].map(function(x){return '<label class="chk"><input type="checkbox" data-opt="'+x[0]+'"'+(SETTINGS[x[0]]?" checked":"")+'><span>'+x[1]+'<small>'+x[2]+'</small></span></label>';}).join("")+'<div class="btnrow">'+btn("重看教學","tipReset","","ghost sm")+'</div>');
+    [["cb","色盲友善配色","好壞改用藍色與橘色，並加上符號"],["hc","加強對比","文字更深、框線更清楚"],["calm","減少動畫","停止天氣、航線與轉場動畫"],["low","低效能模式","畫面更新變慢，省電、舊電腦較順"],["cues","音效文字提示","有音效時同時顯示文字"],["tuto","新手提示","第一次遇到新功能時提醒"]].map(function(x){return '<label class="chk"><input type="checkbox" data-opt="'+x[0]+'"'+(SETTINGS[x[0]]?" checked":"")+'><span>'+x[1]+'<small>'+x[2]+'</small></span></label>';}).join("")+'<div class="btnrow">'+btn("重看教學","tipReset","","ghost sm")+btn("素材作者","menuView","cred","ghost sm")+'</div>');
   if(v==="help")b.insertAdjacentHTML("beforeend",sub("更多快捷鍵：/ 搜尋、[ 和 ] 切換分頁、Esc 關閉視窗、Tab 在按鈕之間移動。")+sub("上市之後還有五個階級。到「組織」顧好主管與文化，到「全球」進軍海外，到「集團」做併購與子公司，最後可以培養接班人、交棒給下一代。"));
   if(v==="save"&&G.started)b.insertAdjacentHTML("beforeend",sub("世界種子："+(G.seed||"—")+"・存檔版本 "+SAVE_VER));
 };
