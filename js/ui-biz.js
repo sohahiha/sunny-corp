@@ -33,7 +33,7 @@ function bizStory(k){return "";}      // 行業故事的進度，在 ui-saga.js
 function bizBody(){
   var ks=bizKeys(),h="";if(!bizL(UI.bz))UI.bz=G.biz.main||ks[0]||null;
   if(G.biz.todo.length)h+=card("等你決定",G.biz.todo.map(function(a){var x=askText(a),d=a.until-G.day;var p=G.projects.filter(function(q){return q.id===a.ref;})[0];return item(esc(x.title),(p?esc(p.client+"・"+p.name):BIZ[a.line].name)+"<br>"+(d>0?"還有 "+d+" 天，沒處理會用第一個做法":"今天要決定"),btn("處理","bzAsk",a.id,"sm"));}).join(""));
-  if(!ks.length)return h+card("公司的事業",sub("現在公司只做軟體。你可以加開別種事業，例如建造、網紅經紀、AI 公司或開餐廳，每一種都有自己的玩法。也可以完全不理它，照原本的方式玩。")+'<div class="btnrow">'+btn("看看能開什麼","bzOpenDlg","","")+'</div>');
+  if(!ks.length)return h+card("公司的事業",sub("現在公司只做軟體。你可以加開別種事業，例如建造工程、AI 公司、開餐廳或旅宿，每一種都有自己的玩法。也可以完全不理它，照原本的方式玩。")+'<div class="btnrow">'+btn("看看能開什麼","bzOpenDlg","","")+'</div>');
   if(ks.length>1)h+='<div class="chip-row bz-lines">'+ks.map(function(k){return '<button class="'+(k===UI.bz?"on":"")+'" data-act="bz" data-v="'+k+'">'+BIZ[k].name+" "+bizL(k).lv+" "+lamp(bizLamp(k))+'</button>';}).join("")+'</div>';
   var k=UI.bz,L=bizL(k),B=BIZ[k],nx=BIZ_XP[L.lv],n=bizProj(k).length,off=G.offers.filter(function(o){return o.biz===k;}).length;
   h+=card(B.name,'<div class="statline">'+stat2("等級",L.lv+" 級")+stat2("上月收入",bzM(L.last))+stat2("這個月",bzM(L.inc))+'</div>'+

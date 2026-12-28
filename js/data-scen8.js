@@ -7,7 +7,7 @@ Object.assign(START_STYLES,{
   foreman:{name:"工地主任",ic:"hammer",team:["eng","des"],skill:[46,45],first:"site",tag:"工地安全、看得到五天天氣",d:"在工地帶過二十幾個人，最知道下雨天會少賺多少。",
     pro:"建造工程的安全從 75 開始、天氣預報多看 2 天",con:"技術類的案子報酬 −10%",fx:{safe:75,wxn:2,tech:.9,biz:"build"}},
   manager:{name:"藝人經紀人",ic:"star",team:["mkt","des"],skill:[46,44],first:"campaign",tag:"第一位藝人就有 8,000 粉",d:"帶過兩位歌手和一隻會跳舞的狗，三個都還會寄卡片給你。",
-    pro:"開網紅經紀時，第一位藝人就有 8,000 位粉絲，信任 +15",con:"每位主管少帶 1 個人；開發新產品的工作量 +5%",fx:{fans:8000,span:-1,dev:1.05,biz:"talent"}},
+    pro:"開電競戰隊時，粉絲信任 +15",con:"每位主管少帶 1 個人；開發新產品的工作量 +5%",fx:{span:-1,dev:1.05,biz:"esport"}},
   scholar:{name:"AI 研究員",ic:"chip",team:["eng","eng","des"],skill:[48,42,36],first:"site",tag:"送 2 櫃機器、研究 +15%",d:"論文寫了六篇，其中一篇有人看完。",
     pro:"開 AI 公司時送 2 個機櫃；研究點數 +15%",con:"不太會跟人聊天，客戶的信任成長 −20%",fx:{gpu:2,res:1.15,trust:.8,biz:"aico"}},
   cart:{name:"餐車老闆",ic:"food",team:["des","sup"],skill:[44,46],first:"cs",tag:"第二家店 −30%、士氣 +4",d:"一台餐車開了六年，記得每一位熟客不吃什麼。",
@@ -25,7 +25,6 @@ Object.assign(START_STYLES,{
 var ERA_COLD={aiage:["consult"],device:["film"],robo:["food"],greenage:["shop"]};
 SCENARIOS.push(
   {id:"hands",name:"一雙手起家",d:"只有 $30,000 和三位工地的老朋友。先從小工程做起。",goal:"第 4 年結束前，把自己蓋的房子全部賣完一次",set:{money:30000},line:"build",test:function(){return !!G.stats.devDone;},limit:4},
-  {id:"faded",name:"過氣天團",d:"五個人以前站在最大的舞台上，現在很累，也很久沒有說話了。",goal:"第 3 年結束前，讓其中三位回到 10 萬粉絲",set:{money:150000,rep:20,brand:18},line:"talent",test:function(){var L=bizL("talent");return !!L&&L.art.filter(function(a){return a.fans>=1e5;}).length>=3;},limit:3},
   {id:"gpucold",name:"算力寒冬",d:"全世界都在搶機器，一個機櫃的價錢變成三倍。",goal:"第 4 年結束前，同時有 250 位上線客戶",set:{money:120000},line:"aico",test:function(){var L=bizL("aico");return !!L&&L.live.length>=250;},limit:4},
   {id:"summer",name:"最後一個夏天",d:"海邊的小旅館，房東說秋天就要收回去了。",goal:"第 1 年 8 月結束前，累計賺到 $60,000",set:{money:90000,rep:14},line:"inn",test:function(){return (G.stats.profit||0)>=60000;},limit:1,until:8},
   {id:"allsorts",name:"什麼都做一點",d:"可以同時做 8 種事業，但是每一種最高只能到 3 級。",goal:"第 5 年結束前，完成 5 件整包案",set:{stage:2,money:420000,rep:36,staff:12,res:["agile","design"]},lines:["build","food","film"],test:function(){return (G.stats.pack||0)>=5;},limit:5},
@@ -36,7 +35,7 @@ SCENARIOS.push(
   var i=ENDINGS.findIndex(function(e){return e.id==="world";});
   ENDINGS.splice(i<0?0:i,0,
     {id:"builder",name:"城市的作者",d:"建造做到 5 級，蓋過 30 棟。走在路上，每個轉角都是你們的作品",t:function(){var L=bizL("build");return !!L&&L.lv>=5&&L.n>=30;}},
-    {id:"launch",name:"他們都從這裡出發",d:"教育或網紅做到 5 級，有 20 位以上的人從這裡成名",t:function(){return ["edu","talent"].some(function(k){var L=bizL(k);return !!L&&L.lv>=5;})&&(G.stats.famous||0)+Math.floor(((bizL("edu")||{}).grad||0)/400)>=20;}},
+    {id:"launch",name:"他們都從這裡出發",d:"教育學院做到 5 級，有 20 位以上的人從這裡成名",t:function(){return ["edu"].some(function(k){var L=bizL(k);return !!L&&L.lv>=5;})&&(G.stats.famous||0)+Math.floor(((bizL("edu")||{}).grad||0)/400)>=20;}},
     {id:"kindai",name:"讓機器替人著想",d:"AI 公司做到 5 級，很少出錯，也沒有人因為它丟掉工作",t:function(){var L=bizL("aico");return !!L&&L.lv>=5&&L.live.length>=10&&sum(L.live,function(c){return c.e;})/L.live.length<.015&&!G.stats.fired;}},
     {id:"hundred",name:"百業集團",d:"八種事業，全部都做到 4 級以上",t:function(){return bizKeys().length>=8&&bizKeys().every(function(k){return bizL(k).lv>=4;});}});
 })();

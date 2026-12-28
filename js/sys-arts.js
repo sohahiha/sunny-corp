@@ -111,7 +111,7 @@ function cyW(L,i){return L.wk[i]/100*Math.min(1,.25+covOf("tech")*.8);}
 function cyWork(i,d){
   var w=bizL("cyber").wk,v=clamp(w[i]+d,0,100),o=[0,1,2].filter(function(x){return x!==i;}),R=100-v,t=w[o[0]]+w[o[1]];w[i]=v;w[o[0]]=clamp(t?Math.round(R*w[o[0]]/t/5)*5:Math.round(R/2/5)*5,0,R);w[o[1]]=R-w[o[0]];return "";
 }
-function cyNew(name,f,s,d){var sc=Math.round(clamp(54+gauss()*14,20,90)),L=bizL("cyber"),t=L?L.tier:1;return {c:name,f:Math.round(f*(1+(CYL[t].m-1)*realRamp())*(sc<42?1.2:1)/50)*50,s:s,d:d,sc:sc,t:realRamp()>0?t:1,wv:0};}
+function cyNew(name,f,s,d){var sc=Math.round(clamp(54+gauss()*14,20,90)),L=bizL("cyber"),t=L?L.tier:1;return {c:name,f:Math.round(f*(1+(CYL[t].m-1)*realRamp())*(sc<42?1.2:1)/50)*50,s:s,d:d,sc:sc,t:realRamp()>0?t:1,wv:0,mat:sc>=62?2:sc>=45?1:0,matUp:0};}
 /* 這位客戶多容易出事 */
 function cyRisk(L,c){return clamp(1.55-c.sc/100,.6,1.4)*(1-.4*cyW(L,1)*(bizL("aico")?1.2:1));}
 function cyTired(L){return L.dw>=4&&L.on>=staffOf("eng").length;}
@@ -127,7 +127,7 @@ function cyPer(L){return 5+(L.spec==="fast"?2:0)+(combo("aico","cyber")?1:0)+Mat
 function cyCan(L){return Math.floor(L.on*cyPer(L)*Math.min(1,.25+covOf("tech")*.8));}
 function cySign(L,name){if(L.cl.length>=CYCAP[L.lv]||L.cl.some(function(c){return c.c===name;}))return false;if(L.tier!==1&&realRamp()>0&&L.tier===2&&chance(.45))return false;L.cl.push(cyNew(name,cyFee(),70,G.day));HOOK.log("「"+name+"」簽下月費合約，每月 "+fmtMoney(L.cl[L.cl.length-1].f),"good");return true;}
 BZ.cyber={
-  init:function(L,start){L.cl=[];L.on=1;L.res=0;L.miss=0;L.wk=[40,30,30];L.tier=1;L.dw=0;L.rest=0;L.dr=0;L.drD=-999;if(start)for(var i=0;i<2;i++)L.cl.push({c:clientName(0),f:1500,s:72,d:0,sc:55,t:1,wv:0});},
+  init:function(L,start){L.cl=[];L.on=1;L.res=0;L.miss=0;L.wk=[40,30,30];L.tier=1;L.dw=0;L.rest=0;L.dr=0;L.drD=-999;if(start)for(var i=0;i<2;i++)L.cl.push({c:clientName(0),f:1500,s:72,d:0,sc:55,t:1,wv:0,mat:1,matUp:0});},
   fix:function(L){L.cl=L.cl.filter(function(c){return c&&isFinite(c.f);});L.cl.forEach(function(c){if(!(c.sc>=0&&c.sc<=100))c.sc=55;if(!CYL[c.t])c.t=1;c.wv=c.wv?1:0;});if(!CYL[L.tier])L.tier=1;if(L.wk.length!==3||L.wk.some(function(v){return !(v>=0&&v<=100);})||L.wk[0]+L.wk[1]+L.wk[2]!==100)L.wk=[40,30,30];},
   why:function(L){var l=L.cl.filter(function(c){return c.sc<40;}).sort(function(a,b){return a.sc-b.sc;})[0];return cyTired(L)?"待命的人已經 "+L.dw+" 週沒有輪休，出事時容易失手。":l?"「"+l.c+"」的安全分數只有 "+Math.round(l.sc)+"，最容易出事。":"";},
   goal:function(L){return L.res>0;},

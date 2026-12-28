@@ -1,0 +1,28 @@
+/* ================= 右邊側欄收放 =================
+   右欄左邊緣有收放把手：點一下收起右欄、地圖變寬；收起後把手留在
+   畫面右邊緣，點一下展開。狀態存 localStorage，讀檔不重置。
+   建造模式面板在右欄時一樣可收，展開回來還是建造面板（節點沒搬）。
+   把手 z-index 60：低於中央大視窗 90、事件報紙 100，不擋彈窗。 */
+#sideFold{position:fixed;right:348px;top:50%;transform:translateY(-50%);z-index:60;
+  width:26px;height:88px;padding:0;border:2px solid var(--ui-edge,#3b2417);border-right:0;
+  border-radius:10px 0 0 10px;background:var(--panel,#fdf6e3);color:var(--ui-ink,#2f1a0e);
+  font:900 15px/1 var(--ui-font,inherit);cursor:pointer;
+  box-shadow:-3px 3px 0 rgba(59,36,23,.25);writing-mode:vertical-rl;letter-spacing:.15em}
+#sideFold:hover{background:#fff3d6}
+#sideFold:focus-visible{outline:3px solid #2a78b8;outline-offset:1px}
+@media (max-width:1080px) and (min-width:861px){#sideFold{right:300px}}
+/* 收起：右欄隱藏，地圖吃滿寬度 */
+body.side-fold main{grid-template-columns:70px minmax(0,1fr)}
+@media (max-width:1080px) and (min-width:861px){body.side-fold main{grid-template-columns:62px minmax(0,1fr)}}
+body.side-fold aside.side{display:none}
+body.side-fold #sideFold{right:0}
+/* 拍照模式本來就隱藏右欄，把手也藏 */
+body.photo #sideFold{display:none!important}
+/* 手機：右欄在地圖下方，把手改成右下角小按鈕，收起就整段隱藏 */
+@media (max-width:860px){
+  #sideFold{right:10px;top:auto;bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:none;width:auto;height:44px;padding:0 14px;border:2px solid var(--ui-edge,#3b2417);
+    border-radius:99px;writing-mode:horizontal-tb;letter-spacing:.05em;font-size:13px;
+    box-shadow:0 3px 0 rgba(59,36,23,.25)}
+  body.side-fold #sideFold{right:10px}
+}

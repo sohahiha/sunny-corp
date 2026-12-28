@@ -44,7 +44,7 @@ function tkStart(k){
   return e;
 }
 var TKERR="",_spNew=newGame;newGame=function(o){
-  _spNew(o);if(!tkOf(o)||!v2L(o.co)||v2L(o.co).open)return G;
+  TKERR="";_spNew(o);if(!tkOf(o)||!v2L(o.co)||v2L(o.co).open)return G;
   var e;own(function(){var h=HOOK.sfx;HOOK.sfx=function(){};try{e=tkStart(o.co);}finally{HOOK.sfx=h;}});
   if(e){TKERR=o.co+" "+e;var c=Object.assign({},o,{bare:true});c.seed=G.seed;return newGame(c);}      // 萬一擺不下（例如模組改過家具），就改成從空地開始，不要卡住
   return G;

@@ -18,7 +18,7 @@ function furnLock(id){var T=BD.ITEMS[id];return T.deco&&DECO[T.deco].war&&!(G.st
 /* ---------- 建造模式：家具盤、地板盤 ---------- */
 Object.assign(BM,{cat:"work",item:"desk",floor:2,whole:true,hold:null});
 /* 家具分類；「行業」只有新玩法的公司看得到，而且排在最前面 */
-function furnCats(){return v2co()?[["ind","行業"]].concat(FURN_CATS):FURN_CATS;}
+function furnCats(){if(!v2co())return FURN_CATS;return [["ind","行業"]].concat(FURN_CATS).filter(function(c){return FURN_KEYS.some(function(id){return BD.ITEMS[id].cat===c[0]&&furnOk(id);});});}
 /* 目前選的房間，有指定用途才會多一頁「這間要的」 */
 BM.room=function(){var k=OFF.sel,r=k&&SP.reg[k]&&floorOf(k)===curFloor()&&G.rooms[k];return r&&r.type!=="open"?k:null;};
 BM.list=function(){

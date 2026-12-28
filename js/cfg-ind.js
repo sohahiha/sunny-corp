@@ -3,8 +3,12 @@
    接在所有 data-*.js 後面。只會增加新的代號，不動原本的內容，所以軟體設計和其他公司跟以前一樣。
    新玩法只給「新開的公司」：開局的主業線會記 L.v2=1。舊存檔的線沒有這個記號，照舊規則玩。
    CFG_NEW 列出哪些行業有新玩法；測試可以清空它，用來檢查舊玩法。 */
-var CFG_NEW={inn:1,food:1,farm:1};
-var NEW_IND=["inn","food","farm"];
+var CFG_NEW={inn:1,food:1,farm:1,build:1,ship:1,toy:1,esport:1,cyber:1,edu:1,vet:1,space:1};
+var NEW_IND=["inn","food","farm","build","ship","toy","esport","cyber","edu","vet","space"];
+/* 2026-12-28：只保留 13 種職業。刪除網紅經紀、活動展演、選物電商、企業顧問、影視動畫、房屋仲介、音樂唱片、旅行社的入口（開局、多事業線、說明、對手生成）；底層程式保留，舊存檔主業照常運作。 */
+var CO_CUT={talent:1,event:1,shop:1,consult:1,film:1,realty:1,music:1,tour:1};
+CO_KEYS=CO_KEYS.filter(function(k){return !CO_CUT[k];});
+BIZ_KEYS=BIZ_KEYS.filter(function(k){return !CO_CUT[k];});
 /* 這條線如果是新玩法就回傳它 */
 function v2L(k){var L=G&&G.biz&&G.biz.lines&&G.biz.lines[k];return L&&L.v2?L:null;}
 /* 公司本業是新玩法的話，回傳行業代號；不是就回傳空字串 */

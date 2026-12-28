@@ -16,7 +16,7 @@ module.exports=function(group,t,boot){
     t("認證要條件都達成才能申請，兩年後到期",q('L.rv=80;!ihCtGo("host")&&(function(){for(var i=0;i<15;i++){L.rv=80;L.dk=[];DAYS(1);A7();}return L.ct.host>G.day+600;})()&&(L.ct.host=G.day+1,DAYS(2),A7(),!L.ct.host)'),q('ihCtBlock(L,"host")+JSON.stringify(L.ctW)'));
     t("評價高、價錢低，搶到的客人比較多；降價的同業會搶客人",q('L.rv=85;memoClear();var h=ihRival(L);L.rv=40;var l=ihRival(L);L.rv=60;var m=ihRival(L);L.nb.forEach(function(b){b.war=3;});var w=ihRival(L);L.nb.forEach(function(b){b.war=0;});h>m&&m>l&&w<m&&l>=.86&&h<=1.1'),q('[h,m,l,w].join()'));
     t("去住過才看得到同業的入住率，也能談互相介紹",q('ihNaGo(0,"look")===""&&!!ihNaBlock(L,L.nb[0],"look")&&(L.nb[0].rel=40,L.rv=70,ihNaGo(0,"pact")===""&&L.nb[0].pact===12)'),q('ihNaBlock(L,L.nb[0],"pact")'));
-    t("換供應商，成本和評價跟著變",q('var g0=ihGoal(L),l0=ihLinen(L);ihSuSet("lin",2);ihGoal(L)>g0&&ihLinen(L)>l0&&(ihSuSet("ota",0),ihFee(L)===.12)'));
+    t("換供應商，成本和評價跟著變",q('var g0=ihGoal(L),l0=ihLinen(L);ihSuSet("lin",2);ihGoal(L)>g0&&ihLinen(L)>l0&&(ihSuSet("ota",0),Math.abs(ihFee(L)-.12*.85)<1e-9)'));
     t("談價錢八週一次，最多便宜兩成",q('for(var i=0;i<60;i++){L.nd.ota=-99;ihNeg("ota");}L.ne.ota<=.2&&L.ne.ota>.1&&!!ihNeg("ota")'),q('L.ne.ota'));
     t("客訴流程讓評價少掉一半",q('ihHurt(L,-6)===-6&&(L.io.done.cplt=1,ihHurt(L,-6)===-3&&ihHurt(L,4)===4)'));
     t("評價五個分項都在 5～99",q('ihDims(L).every(function(x){return x[1]>=5&&x[1]<=99;})'));

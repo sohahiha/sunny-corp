@@ -1,5 +1,5 @@
 "use strict";
-/* ================= 四種新公司的操作畫面：農場、物流、寵物醫院、太空 =================
+/* ================= 四種新公司的操作畫面：農場、物流、醫院、太空 =================
    規則在 sys-farm.js、sys-ship.js、sys-vet.js、sys-orbit.js，這裡只畫畫面、接按鈕。 */
 Object.assign(OUT_NAME,{gro:"農務",dlv:"配送",med:"醫療",aer:"航太"});
 Object.assign(OUT_COLOR,{gro:"#9cc26a",dlv:"#e8a868",med:"#7cc6be",aer:"#969fdb"});
@@ -11,7 +11,7 @@ Object.assign(PX.ART,{
   paw:"n 5 8 6 5,n 4 10 8 3,N 5 13 6 1,n 2 5 3 3,n 5 2 3 4,n 9 2 3 4,n 12 5 2 3,H 6 9 4 3",
   rocket:"r 7 1 2 2,w 6 3 4 8,m 9 3 1 8,B 7 5 2 2,r 4 8 2 4,r 10 8 2 4,k 6 11 4 1,o 6 12 4 2,y 7 12 2 3"
 });
-PX.HEAD.unshift([/^農場/,"sprout"],[/^物流/,"truck"],[/^寵物醫院/,"paw"],[/^太空/,"rocket"]);
+PX.HEAD.unshift([/^農場/,"sprout"],[/^物流/,"truck"],[/^醫院/,"paw"],[/^太空/,"rocket"]);
 function n4Opt(A,f){return A.map(function(x,i){return [i,x.n,f?f(x,i):x.d];});}
 function n4Say(L,t){return L.say?'<p class="advice">'+(t||"")+esc(L.say)+'</p>':"";}
 
@@ -63,20 +63,20 @@ act("lgPol",lgPol);act("lgFix",lgFixSet);act("lgAuto",function(){return lgAuto()
 act("lgMove",function(v){var a=v.split(":");return lgMove(a[0],a[1],+a[2]);});
 ACT.lgSell=function(i){var v=bizL("ship").v[+i];if(!v)return;confirmBox("賣掉這台"+VEH[v.t].n+"？","可以拿回 "+fmtMoney(lgCost(v.t)*.45*(1-v.w/150))+"。",function(){var e=lgSellV(+i);memoClear();toast(e||"賣掉了");UI.render();});};
 
-/* ================= 寵物醫院 ================= */
+/* ================= 醫院 ================= */
 UIB.vet=function(L){
   var c=vtCalc(L),rc=vtRmCost(L),bc=vtBedCost(L);
-  var h=card("寵物醫院",'<div class="statline">'+stat2("診間",L.rm+"/"+VTCAP[L.lv])+stat2("住院",L.inp.length+"/"+L.bed)+stat2("常客",fmtNum(Math.round(L.reg)))+'</div>'+pline("評價",L.rv)+pline("候診室",Math.min(100,L.wait*70),L.wait>1.15?"太擠了":L.wait>.85?"剛好滿":"很輕鬆",fatColor(Math.min(100,L.wait*70)))+(L.say?'<p class="advice">最新評論：「'+esc(L.say)+'」</p>':"")+
+  var h=card("醫院",'<div class="statline">'+stat2("診間",L.rm+"/"+VTCAP[L.lv])+stat2("住院",L.inp.length+"/"+L.bed)+stat2("常客",fmtNum(Math.round(L.reg)))+'</div>'+pline("評價",L.rv)+pline("候診室",Math.min(100,L.wait*70),L.wait>1.15?"太擠了":L.wait>.85?"剛好滿":"很輕鬆",fatColor(Math.min(100,L.wait*70)))+(L.say?'<p class="advice">最新評論：「'+esc(L.say)+'」</p>':"")+
     sub("這週大約有 "+Math.round(c.come)+" 隻動物要來，看得完 "+Math.round(vtCanSee(L))+" 隻。")+
-    '<div class="btnrow">'+btn("加一間診間 "+fmtMoney(rc),"vtRoom","","sm",L.rm>=VTCAP[L.lv]||G.money<rc)+btn("加一個住院籠位 "+fmtMoney(bc),"vtBed","","ghost sm",L.bed>=VTBED[L.lv]||G.money<bc)+'</div>'+
-    bzTog("夜間急診",L.lv<2?"事業 2 級才能開":"新客人多 15%，重病的動物比較多，獸醫師會比較累","vtNight","",L.nt)+bzHead("看診的價錢")+bzPick("vtPr","",n4Opt(VTPR,function(x){return "×"+x.m;}),L.pr));
-  h+=card("寵物醫院的住院病房",(L.inp.length?L.inp.map(function(p){return '<div class="item"><span class="who"><b>「'+esc(p.n)+"」"+VTK[p.k].n+'</b><small>'+esc(p.il)+"・主人是"+esc(p.o)+"・住了 "+p.w+' 週</small>'+bar(p.hp,100,lvlColor(p.hp))+'</span></div>';}).join("")+sub("身體好到 82 就可以回家。照現在的照顧，每週大約 +"+Math.max(0,Math.round(vtHeal(L)))+"。"):sub("現在沒有動物住院，籠子裡的毯子都洗好了。"))+
+    '<div class="btnrow">'+btn("加一間診間 "+fmtMoney(rc),"vtRoom","","sm",L.rm>=VTCAP[L.lv]||G.money<rc)+btn("加一個住院床位 "+fmtMoney(bc),"vtBed","","ghost sm",L.bed>=VTBED[L.lv]||G.money<bc)+'</div>'+
+    bzTog("夜間急診",L.lv<2?"事業 2 級才能開":"新客人多 15%，重症病人比較多，醫師會比較累","vtNight","",L.nt)+bzHead("看診的價錢")+bzPick("vtPr","",n4Opt(VTPR,function(x){return "×"+x.m;}),L.pr));
+  h+=card("醫院的住院病房",(L.inp.length?L.inp.map(function(p){return '<div class="item"><span class="who"><b>「'+esc(p.n)+"」"+VTK[p.k].n+'</b><small>'+esc(p.il)+"・主人是"+esc(p.o)+"・住了 "+p.w+' 週</small>'+bar(p.hp,100,lvlColor(p.hp))+'</span></div>';}).join("")+sub("身體好到 82 就可以回家。照現在的照顧，每週大約 +"+Math.max(0,Math.round(vtHeal(L)))+"。"):sub("現在沒有病人住院，病床的被單都洗好了。"))+
     bzHead("晚上誰來照顧")+bzPick("vtCare","",VTCARE.map(function(x,i){return [i,x.n,x.c?"每隻每週 "+fmtMoney(n4Cost(x.c*opsMul())):x.d];}),L.care));
-  h+=card("寵物醫院的設備",Object.keys(VTEQ).map(function(k){var E=VTEQ[k],e=vtEqBlock(k);return item(E.n,E.d,L.eq[k]?"已經有了":L.lv<E.lv?"事業 "+E.lv+" 級":btn(fmtMoney(vtEqCost(k)),"vtEq",k,"sm",!!e,e));}).join("")+sub("設備會讓診療費提高，住院的動物也好得比較快。"));
-  if(L.fr.length)h+=card("寵物醫院的老朋友",L.fr.map(function(p){return item("「"+esc(p.n)+"」"+VTK[p.k].n,"主人是"+esc(p.o)+"・來過 "+p.v+" 次",p.y+" 歲");}).join(""));
+  h+=card("醫院的設備",Object.keys(VTEQ).map(function(k){var E=VTEQ[k],e=vtEqBlock(k);return item(E.n,E.d,L.eq[k]?"已經有了":L.lv<E.lv?"事業 "+E.lv+" 級":btn(fmtMoney(vtEqCost(k)),"vtEq",k,"sm",!!e,e));}).join("")+sub("設備會讓醫療收入提高，住院病人也好得比較快。"));
+  if(L.fr.length)h+=card("醫院的老朋友",L.fr.map(function(p){return item("「"+esc(p.n)+"」"+VTK[p.k].n,"主人是"+esc(p.o)+"・來過 "+p.v+" 次",p.y+" 歲");}).join(""));
   return h;
 };
-act("vtRoom",vtRoom,"新診間可以用了","good");act("vtBed",vtBedAdd,"多了一個住院籠位","good");act("vtNight",vtNightSet);act("vtPr",vtPrice);act("vtCare",vtCareSet);act("vtEq",vtBuyEq,"設備裝好了","good");
+act("vtRoom",vtRoom,"新診間可以用了","good");act("vtBed",vtBedAdd,"多了一個住院床位","good");act("vtNight",vtNightSet);act("vtPr",vtPrice);act("vtCare",vtCareSet);act("vtEq",vtBuyEq,"設備裝好了","good");
 
 /* ================= 太空 ================= */
 UIB.space=function(L){

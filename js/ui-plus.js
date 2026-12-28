@@ -152,7 +152,7 @@ ACT.autoCap=function(v){G.auto.cap=+v;UI.render();};
 /* ================= 員工 ================= */
 var _staff=PANELS.staff,_hireP=hirePanel;
 hirePanel=function(){
-  return card("招募管道",CH_REC.map(function(c){return item(c.name,c.desc,c.id==="job"?"<small>每週免費</small>":btn(fmtMoney(recruitCost(c.id)),"recruit",c.id,"sm",G.day-G.recDay<5||G.money<recruitCost(c.id)||c.id==="alumni"&&!G.alumni.length));}).join("")+sub("使用管道會換掉目前的名單，五天內只能用一次。"))+_hireP();
+  return card("招募管道",CH_REC.map(function(c){return item(c.name,c.desc,c.id==="job"?"<small>每週免費</small>":btn(fmtMoney(recruitCost(c.id)),"recruit",c.id,"sm",G.day-G.recDay<5||G.money<recruitCost(c.id)||c.id==="alumni"&&!G.alumni.length,G.day-G.recDay<5?"五天內只能用一次":c.id==="alumni"&&!G.alumni.length?"還沒有離職的老同事":G.money<recruitCost(c.id)?"資金不足":""));}).join("")+sub("使用管道會換掉目前的名單，五天內只能用一次。"))+_hireP();
 };
 act("recruit",recruitBy,"新的應徵者名單來了","good");
 var STAFF_SORT={skill:["能力",function(s){return s.skill;}],mor:["士氣低到高",function(s){return -s.mor;}],wage:["薪水",function(s){return s.wage;}],pot:["潛力空間",function(s){return s.pot-s.skill;}],perf:["績效",function(s){return perfOf(s);}]},

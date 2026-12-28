@@ -227,7 +227,7 @@ PX.SETS.gbed=function(it){return [[PX.soil("gbed",1),32,31]].concat(cropRows(it,
 /* 作物長大、客房的床變了，場景就重畫 */
 var _iKey=staticKey;staticKey=function(){
   var k=v2co(),L=k&&v2L(k);if(!L||k==="food")return _iKey();
-  return _iKey()+"|"+(k==="farm"?(G.wx==="rain"?"r":"")+L.f.map(function(f){return (f.c||f.st||"-")+(f.c?f.st==="ripe"?4:PX.cropSt(f.g):"")+(f.net?"n":"");}).join(","):innKeys().map(PX.bedSt).join("")+ihIn(L).length);
+  return _iKey()+"|"+(k==="farm"?(G.wx==="rain"?"r":"")+L.f.map(function(f){return (f.c||f.st||"-")+(f.c?f.st==="ripe"?4:PX.cropSt(f.g):"")+(f.net?"n":"");}).join(","):k==="inn"?innKeys().map(PX.bedSt).join("")+ihIn(L).length:"");
 };
 
 /* ================= 制服 =================

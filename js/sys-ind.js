@@ -22,20 +22,45 @@ var _inDesk=SP.deskOk;SP.deskOk=function(P,k,id){
 };
 /* 只能放在室外的東西：農田、招牌、停車格 */
 var _inCan=BD.canPut;BD.canPut=function(B,D,m,it){var T=BD.ITEMS[it.t];return T.yard&&BD.cells(it).some(function(c){return c>=0&&D.id[c];})?"要放在室外的空地上":_inCan(B,D,m,it);};
-function furnOk(id){var T=BD.ITEMS[id];return !T.ind||T.ind.indexOf(v2co())>=0;}
+/* 家具庫只列這一行用得到的：自己的專屬家具、自己空間（need/plus/auto）和開局小店會用到的，
+   加上一般辦公/休息/裝飾。別的行業（包括已刪除的網紅、影視、房屋仲介、音樂唱片、旅行社）的專用家具不列，
+   除非自己的空間需求表裡有它（例如資安的機房要用機櫃、電競要用電競桌）。 */
+var IND_FURN_NO={draft:1,editd:1,helmet:1,cardw:1,standee:1,mirror:1,speaker:1,piano:1,stove:1,esdesk:1,
+  seedbed:1,harvest:1,parcels:1,routemap:1,examt:1,petcage:1,mctrl:1,rockmod:1,
+  keywall:1,housemod:1,mixdesk:1,vinyl:1,travmap:1,luggage:1,toybench:1,toyshelf:1,
+  srv:1,ac:1,ups:1,bench:1,screens:1,tool:1,print3:1,tester:1,camera:1,light:1,bdrop:1,toys:1};
+var _indFurnSet={};
+function indFurnSet(k){
+  if(_indFurnSet[k])return _indFurnSet[k];var o={},C=CFG[k];
+  function add(s){if(s)s.split(" ").forEach(function(t){o[t.split(/[:*]/)[0]]=1;});}
+  C.furniture.forEach(function(x){o[x.id]=1;});
+  C.rooms.forEach(function(x){add(x.need);add(x.plus);add(x.auto);
+    var q=RNEED[x.id];if(q)q.need.concat(q.plus).forEach(function(n){o[n.id]=1;});});
+  if(C.start.shop){C.start.shop.rooms.forEach(function(r){add(r.put);});
+    (C.start.shop.items||[]).forEach(function(q){o[q[0]]=1;});}
+  if(k==="inn"&&typeof IHFCAT!=="undefined")IHFCAT.forEach(function(c){c[2].forEach(function(t){
+    if(RNEED[t])RNEED[t].need.concat(RNEED[t].plus).forEach(function(n){o[n.id]=1;});});});
+  return _indFurnSet[k]=o;
+}
+function furnOk(id){
+  var T=BD.ITEMS[id],k=v2co();
+  if(T.ind)return T.ind.indexOf(k)>=0;
+  if(!k)return true;
+  return !IND_FURN_NO[id]||!!indFurnSet(k)[id]||swOn()&&!!indFurnSet("soft")[id];
+}
 var _inPlan=SP.plan;SP.plan=function(f,kind,a,c,d,e){
   var P=_inPlan(f,kind,a,c,d,e),T,F,k,it;
   if(kind==="item"||kind==="move"){
     T=BD.ITEMS[a];if(kind==="move"){it=P.add[0];T=it&&BD.ITEMS[it.t];}F=SP.fl[f];
     if(T&&T.seat&&P.ok){k=F.key[F.D.id[kind==="move"?d*BD.W+c:d*BD.W+c]];if(k)SP.deskOk(P,k,kind==="move"?it.t:a);}
-    if(T&&!furnOk(kind==="move"?it.t:a))BD.fail(P,"這是別的行業用的");if(T&&T.yard&&f>1)BD.fail(P,"只能放在一樓的空地上");
+    if(T&&kind==="item"&&!furnOk(a))BD.fail(P,"這是別的行業用的");if(T&&T.yard&&f>1)BD.fail(P,"只能放在一樓的空地上");
   }
   return P;
 };
 
 /* ---------- 職位和房間：只開放這一行用得到的，加上其他事業線的 ---------- */
 function indOther(f){return bizKeys().some(function(k){return k!==v2co()&&f(BIZ[k],k);});}
-var _inRoles=openRoles;openRoles=function(){var l=_inRoles();return !v2co()||swOn()?l:l.filter(function(r){return !!indRole(r)||indOther(function(B){return B.team.indexOf(r)>=0;})||!!ROLES[r].unlock&&BIZ_OUTS.indexOf(ROLES[r].out)>=0;});};
+var _inRoles=openRoles;openRoles=function(){var l=_inRoles();return !v2co()||swOn()?l:l.filter(function(r){return !!indRole(r)||indOther(function(B){return B.team.indexOf(r)>=0;});});};
 var _inRoomBiz=roomBiz;roomBiz=function(t){var R=ROOMS[t],k=v2co();return R.ind?R.ind===k:_inRoomBiz(t)&&(!k||swOn()||!!R.biz||!!indRoom(t));};
 var _inCanRoom=canBuildRoom;canBuildRoom=function(k,t){var R=ROOMS[t];return R&&R.ind&&R.ind!==v2co()?"這是"+BIZ[R.ind].name+"用的":R&&!roomBiz(t)&&!R.biz?"要先開軟體設計事業線":_inCanRoom(k,t);};
 var _inRoleW=roleW;roleW=function(r){var x=indRole(r);return x?x.w||.6:_inRoleW(r);};
@@ -76,7 +101,7 @@ function indZero(k){var o={day:0};IN2[k].stat.forEach(function(x){o[x]=0;});retu
 var _inOffice=startOffice;startOffice=function(){
   var k=v2co();if(!k){_inOffice();return;}var B=BD.create(0),q;
   [YARD_HOME].concat(CFG[k].start.land||[]).forEach(function(id){q=yardOf(id);BD.addLand(B,q.x,q.y,q.w,q.h);});q=yardOf(YARD_HOME);
-  SP.put(B,{inn:"innsign",food:"foodsign",farm:"farmsign"}[k],q.x,q.y+q.h-1);SP.put(B,k==="farm"?"scarec":"bush",q.x+q.w-1,q.y+q.h-1);
+  SP.put(B,{inn:"innsign",food:"foodsign",farm:"farmsign",build:"buildsign",ship:"shipsign",toy:"toysign",esport:"essign",cyber:"cysign",edu:"edsign",vet:"hpsign",space:"scsign"}[k],q.x,q.y+q.h-1);SP.put(B,k==="farm"?"scarec":"bush",q.x+q.w-1,q.y+q.h-1);
   G.bd={v:1,old:0,f:[0,SP.finish(B)],k:{},n:1};G.rooms={};
 };
 var _inSeed=seedCands;seedCands=function(){var k=v2co();if(!k){_inSeed();return;}bizCands(CFG[k].start.team.concat(CFG[k].start.need).filter(function(r,i,a){return a.indexOf(r)===i;}));};
@@ -192,7 +217,12 @@ function indFix(k,L){
   Object.keys(L.lic).forEach(function(id){if(!CFG[k].licenses.some(function(x){return x.id===id;}))delete L.lic[id];});Object.keys(L.licW).forEach(function(id){if(!CFG[k].licenses.some(function(x){return x.id===id;})||!isFinite(L.licW[id]))delete L.licW[id];});CFG[k].licenses.forEach(function(x){if(x.auto)L.lic[x.id]=1;});
 }
 /* 稽查：開張兩個月以後，大約每一季一次 */
-var INSP={inn:["消防和衛生稽查","兩位稽查員走進來，手上拿著一疊表格。其中一位先去看滅火器，另一位在聞毛巾。"],food:["衛生稽查","衛生單位的人來了。他打開冰箱，看了一眼溫度計，在本子上寫了一個字。"],farm:["農藥抽檢","檢查員拿走三把菜，放進有編號的袋子。他說兩天就會有結果。"]};
+var INSP={inn:["消防和衛生稽查","兩位稽查員走進來，手上拿著一疊表格。其中一位先去看滅火器，另一位在聞毛巾。"],food:["衛生稽查","衛生單位的人來了。他打開冰箱，看了一眼溫度計，在本子上寫了一個字。"],farm:["農藥抽檢","檢查員拿走三把菜，放進有編號的袋子。他說兩天就會有結果。"],
+build:["工地安全檢查","勞檢員戴著安全帽走進來，先看鷹架，再翻工安訓練紀錄。"],
+ship:["貨運安全稽查","監理站的人來了。他抽查車輛保養紀錄和司機的工時表。"],
+toy:["玩具安全抽檢","檢驗員拿走幾件玩具，說要送去驗小零件和塗料。"],
+cyber:["資安稽核","稽核員打開監控紀錄，逐筆核對應變時間。"],
+edu:["補習班稽查","教育局的人來了。他先數教室座位，再看消防安檢申報。"]};
 function indInsp(k,L){if(!L.insp)L.insp=G.day+own(function(){return irand(56,84);});if(G.day<L.insp)return;L.insp=G.day+own(function(){return irand(80,120);});bizAsk(k,"insp",null,3);}
 function inspP(k,L){return clamp(IN2[k].insp(L),.1,.97);}
 ASK.insp={safe:0,rush:1,title:function(a){return INSP[a.line][0];},text:function(a){return INSP[a.line][1];},ch:function(a,L){

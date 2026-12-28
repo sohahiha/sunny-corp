@@ -5,7 +5,7 @@ module.exports=function(group,t,run){
   group("new4",function(){
     t("四種公司的資料都齊全",run('NEW4.every(function(k){var B=BIZ[k];return B&&BZ[k]&&BZ[k].init&&BZ[k].goal&&B.lv.length===5&&Object.keys(B.spec).length===2&&SAGA[k]&&RIV2[k].length===2&&XJOB[k]&&XEVE[k]&&ROOM_KEYS.some(function(r){return ROOMS[r].biz&&ROOMS[r].biz.indexOf(k)>=0;})&&PROT.filter(function(p){return p.biz===k;}).length===2&&DIS_KEYS.some(function(d){return DIS[d].hit.indexOf(k)>=0;})&&BIZEV.filter(function(e){return e[0]===k&&e[4]!=="v2";}).length===5&&CONTRACT_TYPES.filter(function(c){return c.biz===k&&!c.v2&&!c.xm;}).length===9;})'));
     K4.forEach(function(k){t(k+" 已經開業的公司也能加開",run('newGame({name:"a",color:"sun",style:"tech",diff:"normal",seed:8,co:"soft"});G.stage=4;G.money=1e8;memoClear();var e=openLine("'+k+'");D4(60);e===""&&!!bizL("'+k+'")&&scan(G,"G",0,[]).join()===""'),run('e'));});
-    t("新的代號沒有蓋掉原本的東西",run('ROOMS.clinic.name==="諮商與醫務室"&&ROOMS.petroom.name==="診療室"&&[ROOM_KEYS,FURN_KEYS,ROLE_KEYS,LAYS_KEYS,CO_KEYS,ACH.map(function(a){return a[0];}),CONTRACT_TYPES.map(function(c){return c.id;})].every(function(l){return l.every(function(k,i){return l.indexOf(k)===i;});})'));
+    t("新的代號沒有蓋掉原本的東西",run('ROOMS.clinic.name==="諮商與醫務室"&&ROOMS.petroom.name==="診間"&&[ROOM_KEYS,FURN_KEYS,ROLE_KEYS,LAYS_KEYS,CO_KEYS,ACH.map(function(a){return a[0];}),CONTRACT_TYPES.map(function(c){return c.id;})].every(function(l){return l.every(function(k,i){return l.indexOf(k)===i;});})'));
     // 農場
     run('var L=N4("farm",3);');t("過了季節不能種",run('G.month=7;faPlant(L,faField(70),"cabb")!==""&&faPlant(L,faField(70),"leaf")===""'));
     t("土壤累了長得慢、品質差，毛豆會把土壤養回來",run('var a=faField(80),b=faField(30);a.c=b.c="spud";faSpeed(L,a)>faSpeed(L,b)&&faGoalQ(L,a)>faGoalQ(L,b)&&(b.c="bean",faClear(L,b),b.so>45)'));
@@ -20,7 +20,7 @@ module.exports=function(group,t,run){
     t("車越舊越會遲到，大保養會變好",run('L.pol=0;L.v[0].w=90;var a=lgCalc(L,"city").ot,e=lgService();L.v[0].off=0;e===""&&lgCalc(L,"city").ot>a+.05'));
     t("自動排路線不會把車放到不能跑的地方",run('L.lv=5;L.v=[];VEH_KEYS.forEach(function(k){for(var i=0;i<4;i++)L.v.push(lgNew(k,""));});lgAuto(L);L.v.every(function(v){return !v.r||lgRun(v,v.r);})&&L.v.filter(function(v){return v.r;}).length>12'),run('L.v.filter(function(v){return v.r;}).length'));
     t("車有上限，最後一台不能賣",run('L=N4("ship",1);for(var i=0;i<9;i++)lgBuy("moto");var n=L.v.length;while(L.v.length>1)lgSellV(0);n===LGCAP[1]&&lgSellV(0)!==""&&L.v.length===1'));
-    // 寵物醫院
+    // 醫院（vet 舊線規則，舊存檔沿用）
     run('L=N4("vet",3);');t("候診室三隻裡面剛好一隻最急，每次都是",run('var ok=1;for(var i=0;i<300;i++){G.biz.todo=[];vtTriage(L);var r=ASKED("vttri").ref;if(r.l.length!==3||r.l.filter(function(x){return VTCASE[x][2]===3;}).length!==1)ok=0;}G.biz.todo=[];ok')===1);
     t("先看對評價會升，看錯會降",run('function TR(good){L.rv=60;L.inp=[];vtTriage(L);var a=ASKED("vttri"),b=0;a.ref.l.forEach(function(x,i){if(VTCASE[x][2]===3)b=i;});askDo(a.id,good?b:(b+1)%3);return L.rv;}TR(1)>60&&TR(0)<60&&L.inp.length===1'));
     t("照顧得越好，住院的動物好得越快",run('L.care=0;var a=vtHeal(L);L.care=2;var b=vtHeal(L);L.eq.xray=1;b>a&&vtHeal(L)>b'));

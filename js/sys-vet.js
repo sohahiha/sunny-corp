@@ -1,7 +1,7 @@
 "use strict";
-/* ================= 寵物醫院：誰先看、住院、老朋友 =================
-   L.rm 幾間診間、L.bed 幾個住院籠位、L.reg 常客數、L.rv 評價、L.wait 候診的擁擠程度（1 是剛好滿）
-   L.inp 住院的動物 {n 名字, k 種類, o 主人, il 生什麼病, hp 身體 0～100, w 住幾週}、L.fr 老朋友 {n,k,o,y 幾歲,v 來過幾次} */
+/* ================= 醫院：誰先看、住院、老朋友 =================
+   L.rm 幾間診間、L.bed 幾個住院床位、L.reg 常客數、L.rv 評價、L.wait 候診的擁擠程度（1 是剛好滿）
+   L.inp 住院病人 {n 名字, k 種類, o 主人, il 生什麼病, hp 身體 0～100, w 住幾週}、L.fr 老朋友 {n,k,o,y 幾歲,v 來過幾次} */
 function vtPet(k,o){var k2=k||pick(["dog","dog","cat","cat","rab","bird","turt","hog","ham"]),T=VTK[k2];return {n:pick(VTNAME),k:k2,o:o||pick(VTOWN),y:Math.max(1,Math.round(T.life*rand(.1,.75))),v:1};}
 function vtSick(hp){var p=vtPet();return {n:p.n,k:p.k,o:p.o,y:p.y,il:pick(VTILL),hp:Math.round(hp||rand(30,58)),w:0,v:1};}
 function vtNight(L){return L.nt&&L.lv>=2;}
@@ -31,8 +31,8 @@ BZ.vet={
     var goal=clamp(58+(roleSkill("vetd")-45)*.35+VTPR[L.pr].rv+(L.spec==="home"?6:0)+(covOf("med")-.8)*26-Math.max(0,c.wait-1)*34-L.bad*4+vtEqSum(L,"h")*.6,8,97);L.rv=clamp(L.rv+(goal-L.rv)*.14,5,99);L.bad*=.75;
     L.reg=clamp(L.reg+vtNew(L)*Math.min(1,c.see/Math.max(1,c.come))*(L.rv/100)*.62-L.reg*(L.spec==="home"?.009:.017)*(1+Math.max(0,60-L.rv)*.05),5,9e4);
     vtWard(L);
-    // 重病的動物：有籠位就住下來
-    var n=c.see*.042*(vtNight(L)?1.6:1);for(n=Math.floor(n)+(chance(n%1)?1:0);n>0;n--){if(L.inp.length<L.bed)L.inp.push(vtSick());else{L.turn=(L.turn||0)+1;if(chance(.3))HOOK.log("住院籠位滿了，有一隻動物只好轉去別家","bad");break;}}
+    // 重症病人：有籠位就住下來
+    var n=c.see*.042*(vtNight(L)?1.6:1);for(n=Math.floor(n)+(chance(n%1)?1:0);n>0;n--){if(L.inp.length<L.bed)L.inp.push(vtSick());else{L.turn=(L.turn||0)+1;if(chance(.3))HOOK.log("住院床位滿了，有一隻動物只好轉去別家","bad");break;}}
     if(vtNight(L)&&chance(.5))staffOf("vetd").forEach(function(s){s.fat=clamp(s.fat+3,0,100);});
     if(G.day>=L.triD&&c.wait>.45&&!faAsked("vttri")){L.triD=G.day+irand(12,20);vtTriage(L);}
     if(chance(.28))L.say=pick(VTSAY[L.rv>=56?"good":"bad"]);
@@ -43,13 +43,13 @@ BZ.vet={
     var o=L.fr.filter(function(q){return q.y>=VTK[q.k].life;})[0];if(o&&G.day>=L.oldD){L.oldD=G.day+150;bizAsk("vet","vtold",{n:o.n,k:o.k},5);}
   },
   why:function(L){
-    if(L.wait>1.15)return "候診室太擠了，有些客人等不下去。多一間診間，或多找一位獸醫師。";var w=L.inp.filter(function(p){return p.hp<30;})[0];if(w)return "住院的「"+w.n+"」情況不太好。";
-    if(L.inp.length>=L.bed)return "住院籠位滿了，重病的動物只好轉去別家。";return covOf("med")<.65?"獸醫師不夠，看得慢，住院的動物也好得慢。":"";
+    if(L.wait>1.15)return "候診室太擠了，有些客人等不下去。多一間診間，或多找一位醫師。";var w=L.inp.filter(function(p){return p.hp<30;})[0];if(w)return "住院的「"+w.n+"」情況不太好。";
+    if(L.inp.length>=L.bed)return "住院床位滿了，重症病人只好轉去別家。";return covOf("med")<.65?"醫師不夠，看得慢，住院病人也好得慢。":"";
   },
   busy:function(L){return L.inp.length?"還有動物在住院，等牠們回家":"";},
   fx:function(L,q){if(q.rv)L.rv=clamp(L.rv+q.rv,0,99);if(q.reg)L.reg=Math.max(5,L.reg+q.reg);}
 };
-/* 住院的動物每週的變化 */
+/* 住院病人每週的變化 */
 function vtWard(L){
   var h=vtHeal(L);L.inp.slice().forEach(function(p){
     p.w++;p.hp=Math.round(clamp(p.hp+h+gauss()*11-(p.y>=VTK[p.k].life?7:0),0,100));
@@ -89,7 +89,7 @@ function vtRmCost(L){return Math.round(n4Cost(24000*Math.pow(1.17,L.rm-1)*opsMul
 function vtBedCost(L){return Math.round(n4Cost(2600*Math.pow(1.05,L.bed)*opsMul(.7))/100)*100;}
 function vtEqCost(k){return Math.round(n4Cost(VTEQ[k].c*opsMul(.55))/100)*100;}
 function vtRoom(){var L=bizL("vet"),c=vtRmCost(L);if(L.rm>=VTCAP[L.lv])return "最多 "+VTCAP[L.lv]+" 間診間，事業升級才能再加";if(G.money<c)return "資金不足";bizPay("vet",c,"新診間");L.rm++;bizXp("vet",3);return "";}
-function vtBedAdd(){var L=bizL("vet"),c=vtBedCost(L);if(L.bed>=VTBED[L.lv])return "最多 "+VTBED[L.lv]+" 個籠位，事業升級才能再加";if(G.money<c)return "資金不足";bizPay("vet",c,"住院籠位");L.bed++;return "";}
+function vtBedAdd(){var L=bizL("vet"),c=vtBedCost(L);if(L.bed>=VTBED[L.lv])return "最多 "+VTBED[L.lv]+" 個籠位，事業升級才能再加";if(G.money<c)return "資金不足";bizPay("vet",c,"住院床位");L.bed++;return "";}
 function vtEqBlock(k){var L=bizL("vet"),E=VTEQ[k];if(!E||L.eq[k])return "已經有了";if(L.lv<E.lv)return "事業 "+E.lv+" 級才能買";return G.money<vtEqCost(k)?"資金不足":"";}
 function vtBuyEq(k){var e=vtEqBlock(k);if(e)return e;bizPay("vet",vtEqCost(k),"設備");bizL("vet").eq[k]=1;bizXp("vet",2);return "";}
 function vtPrice(v){if(VTPR[v])bizL("vet").pr=+v;return "";}

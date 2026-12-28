@@ -17,7 +17,7 @@ CFG.farm={
         {t:"收成第一塊田",x:"按「收成賣掉」就會拿到錢，也可以先放進冷藏倉庫，等價錢好再賣。",go:"proj:biz",ok:function(L){return L.m.cut>0||!faRipe(L).length;}},
         {t:"等下一塊田長大",x:"時間開始走了。空出來的田會自動再種，作物每天會長大。看好行情和天氣再收。",run:1,go:"proj:biz",keep:"知道了"}]}},
   roles:[
-    {id:"farmer",layer:"core",w:2.4,wear:"straw"},
+    {id:"farmer",layer:"core",w:2.4,wear:"straw",hue:"leaf"},
     {id:"agron",layer:"core",w:1.6,pay:1.15,wear:"coat",hue:"leaf",skills:{seed:"育苗",bug:"病蟲害",soil:"土壤",data:"數據"},name:"栽培技師",short:"栽培",color:"#9cc25a",out:"cul",outName:"栽培",ic:"flask",desc:"育苗、看病蟲害。作物的品質看他"},
     {id:"picker",layer:"core",w:2.2,pay:.7,wear:"scarf",hue:"orange",skills:{fast:"速度",eye:"分級",care:"輕放",lift:"搬運"},name:"採收工人",short:"採收",color:"#e9964c",out:"har",outName:"採收",ic:"cart",desc:"採收、分級、裝箱。人手夠，撞壞和爛掉的就少"},
     {id:"fwh",layer:"support",w:1,pay:.85,wear:"cap",hue:"blue",skills:{cold:"冷藏",fifo:"先進先出",count:"盤點",lift:"搬運"},name:"農產倉管",short:"倉管",color:"#6f9fd0",out:"fwo",outName:"倉管",ic:"box",desc:"放在冷藏倉庫的貨，壞得比較慢",when:"蓋好冷藏倉庫",cov:function(){return 42;},when2:function(){return roomsOf("coldw").length>0;}},

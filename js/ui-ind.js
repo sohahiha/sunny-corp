@@ -4,7 +4,7 @@
    只有 L.v2=1 的公司會走到這裡，舊存檔看到的還是原本的卡片。
    內容：開張準備、空間、證照、三個行業的經營畫面、開軟體事業線、一步一步教我蓋房間、開局說明。 */
 NEW_IND.forEach(function(k){
-  CFG[k].roles.forEach(function(x){if(!x.name)return;OUT_NAME[x.out]=x.outName;OUT_COLOR[x.out]=x.color;PX.ROLE_HUE[x.id]=x.hue;PX.ALIAS[x.out]=x.ic;});
+  CFG[k].roles.forEach(function(x){if(x.hue)PX.ROLE_HUE[x.id]=x.hue;if(!x.name)return;OUT_NAME[x.out]=x.outName;OUT_COLOR[x.out]=x.color;PX.ALIAS[x.out]=x.ic;});
   CFG[k].tutorial.tips.forEach(function(x){if(!x.when)return;TIPS.push([x.id,x.t,x.x,x.when]);CFG_TIP[x.id]=k;});
 });
 PX.HEAD.unshift([/^開張準備/,"flag"],[/^空間・/,"hammer"],[/^證照/,"book"],[/^昨晚的客房/,"bed"],[/^昨天的兩個尖峰/,"dish"],[/^客房一覽/,"bed"],[/^早餐與訂房/,"bell"],[/^人手和價位/,"staff"],[/^分店/,"dish"],[/^軟體設計事業線/,"gear"]);
@@ -83,7 +83,7 @@ function spaceRow(k,x){
   return item(R.name+(l.length?" ×"+l.length:""),R.desc+(bad.length?'<br><span class="bad-t">'+bad.length+" 間還不能用："+(G.rooms[bad[0]].build?"裝修中":roomShut(bad[0])||"缺"+missText(roomMiss(bad[0],t)))+'</span>':""),(l.length?btn("去看看","focusRoom",(bad[0]||l[l.length-1]),"ghost sm"):"")+btn("幫我蓋 "+bzM(c),"indMore",t,"sm",G.money<c),icBox(R.ic,R.tone));
 }
 function spaceCard(k){
-  var l=CFG[k].rooms.filter(function(x){return x.name;}),it={farm:["field","tractor","sprnk"],inn:["parkc"],food:[]}[k];
+  var l=CFG[k].rooms.filter(function(x){return x.name;}),it={farm:["field","tractor","sprnk"],inn:["parkc"]}[k]||[];
   return card("空間・"+CFG[k].info.name,l.map(function(x){return spaceRow(k,x);}).join("")+(it.length?bzHead("室外")+it.map(function(id){var T=BD.ITEMS[id],n=indItem(id);return item(T.name+(n?" ×"+n:""),({field:"一塊是 3×2 格，種露天作物",tractor:"田長得更快，要的農夫比較少",sprnk:"不下雨的時候，作物也長得快",parkc:"開車來的客人有地方停"})[id],btn("放一個 "+bzM(T.cost),"indPut",id,"sm",G.money<T.cost),'<span class="pic" style="width:46px">'+PX.furnImg(id,44,30)+'</span>');}).join(""):"")+
     '<div class="btnrow">'+btn("自己動手蓋","buildOn","box","ghost sm")+btn("買旁邊的地","buildOn","land","ghost sm")+'</div>'+sub("「幫我蓋」會自己找空地、圍牆、裝門、擺好必要的家具。想要更好的房間，點房間看還能加什麼。"));
 }
@@ -160,7 +160,7 @@ UI2.farm=function(L){
   if(L.stock.length)h+=card("農場的冷藏倉庫",longList("faS",L.stock.map(function(s,i){return [s,i];}),function(x){var s=x[0];return item(CROP[s.c].n,"品質 "+Math.round(s.q)+"・放了 "+(G.day-s.d)+" 天・行情 "+pct(L.px[s.c]||1),btn("賣 "+fmtMoney(faStockVal(L,s)),"faOut",x[1],"sm"));},8)+sub("放越久越不值錢。稻米和茶葉可以放很久，草莓和空心菜不行。"));
   return h;
 };
-NEW_IND.forEach(function(k){var old=UIB[k];UIB[k]=function(L){return L.v2?(L.open?UI2[k](L)+spaceCard(k)+licCard(k,L):spaceCard(k)):old(L);};});
+NEW_IND.forEach(function(k){var old=UIB[k];UIB[k]=function(L){return L.v2?(L.open?(UI2[k]?UI2[k](L):old(L))+spaceCard(k)+licCard(k,L):spaceCard(k)):old(L);};});
 var _idBody=bizBody;bizBody=function(){var h=_idBody(),k=v2co();return k&&UI.bz===k?openCard(k)+h:h;};
 var _idHome=PANELS.home;PANELS.home=function(){return openCard(v2co())+_idHome();};
 

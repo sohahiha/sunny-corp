@@ -1,5 +1,5 @@
 "use strict";
-/* ================= 四種新公司：農場、物流快遞、寵物醫院、太空公司（資料） =================
+/* ================= 四種新公司：農場、物流快遞、醫院、太空公司（資料） =================
    純資料，不碰 DOM。接在 data-biz.js 和 data-real.js 後面，把四條事業線加進原本的表裡。
    規則在 sys-farm.js、sys-ship.js、sys-vet.js、sys-orbit.js；畫面在 ui-new4.js；像素圖在 pixel-new4.js；故事在 data-saga2.js。 */
 
@@ -11,7 +11,7 @@
   }
   add("farmer","農夫","農夫","#7fae4e","gro","農務","sprout","播種、顧土壤、開農機，產出農務點數",["farm","農場"]);
   add("drv","司機","司機","#d98b3e","dlv","配送","truck","開車、搬貨、認路，產出配送點數",["ship","物流"]);
-  add("vetd","獸醫師","獸醫","#5fb0a8","med","醫療","paw","看診、開刀、安撫緊張的毛孩，產出醫療點數",["vet","寵物醫院"]);
+  add("vetd","醫師","醫師","#5fb0a8","med","醫療","paw","看診、開刀、安撫緊張的病人，產出醫療點數",["vet","醫院"]);
   add("rkt","火箭工程師","火箭","#7d86c9","aer","航太","rocket","造引擎、算軌道、做測試，產出航太點數",["space","太空"]);
 })();
 Object.assign(SKILLS,{farmer:{grow:"栽培",soil:"土壤",mach:"農機",sell:"產銷"},drv:{city:"市區",long:"長途",load:"裝卸",fix:"修車"},vetd:{intr:"內科",surg:"外科",calm:"安撫",care:"照護"},rkt:{eng:"引擎",stru:"結構",navi:"導航",test:"測試"}});
@@ -25,9 +25,9 @@ Object.assign(BIZ,{
   ship:{name:"物流快遞",ic:"truck",tone:"#fbdcb4",team:["drv","drv","sup"],skill:[47,42,42],money:-5000,first:"lg_move",hard:1,min:1,d:"買車、排路線、把東西準時送到。等裝滿再出發，還是準時就走？",
     start:"一台小貨車、一台機車和兩條路線",goal:"連續四週，準時率都在九成以上",eco:{boom:1.08,slow:.96,crisis:.9},era:["mobile","robo"],
     lv:["一台小貨車","社區車隊","區域物流","全國物流","路的主人"],spec:{fast:["準時達","準時率 +5%，運費 +8%"],full:["滿載高手","每台車多載 18%，油錢 −20%"]}},
-  vet:{name:"寵物醫院",ic:"paw",tone:"#cbe9e2",team:["vetd","vetd","sup"],skill:[47,42,42],money:-10000,first:"vt_shot",hard:0,min:1,d:"牠們不會說哪裡痛。候診室滿了，要先看誰？",
-    start:"一間診間、兩個住院籠位和幾位老朋友",goal:"把一隻住院的動物治好，送牠回家",eco:{boom:1.03,slow:1,crisis:.97},era:["mobile","greenage"],
-    lv:["巷口診所","動物醫院","專科醫院","動物醫學中心","所有毛孩的家"],spec:{home:["家庭獸醫","常客很少離開，評價 +6"],er:["急重症中心","住院收入 +30%，重病的動物好得比較快"]}},
+  vet:{name:"醫院",ic:"paw",tone:"#cbe9e2",team:["vetd","vetd","sup"],skill:[47,42,42],money:-10000,first:"vt_shot",hard:0,min:1,d:"門診、急診、住院。候診區滿了，要先看誰？",
+    start:"一間診間、兩個住院床位和幾位老朋友",goal:"把一隻住院病人治好，送牠回家",eco:{boom:1.03,slow:1,crisis:.97},era:["mobile","greenage"],
+    lv:["小型診所","醫院","區域醫院","醫學中心","大家的醫院"],spec:{home:["家庭醫師","常客很少離開，評價 +6"],er:["急重症中心","住院收入 +30%，重症病人好得比較快"]}},
   space:{name:"太空公司",ic:"rocket",tone:"#d5d6f0",team:["rkt","rkt","eng"],skill:[48,44,40],money:15000,first:"sc_part",hard:3,min:2,d:"造火箭，幫客戶把衛星送上去。今天發射，還是再檢查一次？",
     start:"一枚蓋到一半的探空火箭，和一顆學校做的衛星",goal:"第一次發射成功",eco:{boom:1.08,slow:.98,crisis:.92},era:["spaceage","robo"],
     lv:["車庫火箭隊","發射團隊","火箭公司","太空公司","星星的鄰居"],spec:{reuse:["火箭會回家","火箭零件的錢 −35%"],safe:["一顆螺絲都不放過","發射成功率 +6%"]}}
@@ -91,8 +91,8 @@ var LGFIX=[{n:"壞了再修",c:.3,w:1.6},{n:"定期保養",c:1,w:1},{n:"勤勞�
 var LGCAR=["一個三層的結婚蛋糕，婚禮在兩個小時後","三百顆雞蛋","一台直立鋼琴","一位阿嬤要給孫子的十二罐醬菜","四十張考卷，明天早上要考","一隻要去參加比賽的石獅子","一整箱寫著「輕放」的東西，裡面有鈴鐺聲"];
 var LGSAY=["有一位客人每次都說不用找零，每次都剛好。","司機說，那條巷子的狗終於認得他了。","有人在包裹上寫：「謝謝你爬樓梯。」","今天所有的紅綠燈都是綠的。司機說，他不敢告訴別人。"];
 
-/* ================= 寵物醫院 ================= */
-var VTCAP=[0,1,2,4,7,12],VTBED=[0,2,4,8,14,24];                      // 診間、住院籠位上限
+/* ================= 醫院 ================= */
+var VTCAP=[0,1,2,4,7,12],VTBED=[0,2,4,8,14,24];                      // 診間、住院床位上限
 var VTPR=[{n:"便宜",m:.86,rv:5,come:1.28},{n:"一般",m:1,rv:0,come:1},{n:"比較貴",m:1.18,rv:-8,come:.7}],VTUP=[0,1,1.6,2.4,3.3,4.4];
 var VTCARE=[{n:"白天照顧",c:0,h:0,d:"晚上只有監視器"},{n:"晚上有人巡房",c:26,h:6,d:"每隻每週多一點人事費"},{n:"整夜陪著",c:60,h:11,d:"貴，好得最快"}];
 var VTEQ={xray:{n:"X 光機",c:16000,lv:1,h:2,f:.05,d:"看得到骨頭，也看得到吞下去的襪子"},echo:{n:"超音波",c:30000,lv:2,h:3,f:.05,d:"心臟和肚子裡的寶寶"},op:{n:"手術室",c:70000,lv:3,h:5,f:.08,d:"大手術不用再轉院"},ct:{n:"電腦斷層",c:200000,lv:4,h:5,f:.1,d:"最貴的機器，也最安靜的病人"}};
@@ -158,9 +158,9 @@ var SCGOOD=["它越來越小，變成一顆星星。沒有人先坐下來。","�
   F("tech","mctrl","任務控制台",3200,2);F("show","rockmod","火箭模型",600,1);
   function R(k,o,min,good,need,plus){ROOMS[k]=o;ROOM_KEYS.push(k);function P(s,d){return s.split(" ").map(function(x){var a=x.split(/[:*]/);return {id:a[0],n:+a[1]||d};});}RNEED[k]={min:min,good:good,need:P(need,1),plus:P(plus,4)};}
   R("greenroom",{name:"育苗溫室",office:true,roles:["farmer"],bonus:.2,cost:10000,up:320,stage:0,biz:["farm"],tone:"#dcebbd",ic:"sprout",desc:"農夫產出 +20%，作物品質 +3，效果越高加越多"},[12,3,4],54,"desk:2 seedbed","seedbed*3 harvest*3 shelf cabinet whiteb*1 cooler*1 d_plant");
-  R("dispatch",{name:"調度室",office:true,roles:["drv"],bonus:.2,cost:10000,up:340,stage:0,biz:["ship"],tone:"#fbdcb4",ic:"truck",desc:"司機產出 +20%，準時率 +1%，效果越高加越多"},[12,3,4],54,"desk:2 routemap","routemap*1 parcels*3 printer*2 screens*1 cabinet cooler*1 whiteb*1 d_plant");
-  R("petroom",{name:"診療室",office:true,roles:["vetd"],bonus:.2,cost:12000,up:380,stage:0,biz:["vet"],tone:"#cbe9e2",ic:"paw",desc:"獸醫師產出 +20%，住院的動物好得比較快"},[12,3,4],54,"desk:2 examt","examt*2 petcage*3 cabinet fridge*1 sofa*2 cooler*1 armchair d_plant");
-  R("cleanroom",{name:"火箭組裝室",office:true,roles:["rkt"],bonus:.2,cost:18000,up:580,stage:0,biz:["space"],tone:"#d5d6f0",ic:"rocket",desc:"火箭工程師產出 +20%，發射成功率 +1.5%，效果越高加越多"},[15,3,4],60,"desk:2 mctrl","mctrl*2 rockmod*2 screens*2 tool*1 whiteb*2 cabinet ac*1 d_plant");
+  R("dispatch",{name:"調度室",office:true,roles:["drv","dispat"],bonus:.2,cost:10000,up:340,stage:0,biz:["ship"],tone:"#fbdcb4",ic:"truck",desc:"調度員和司機在這裡排路線。司機產出 +20%，準時率 +1%"},[12,3,4],54,"desk:2 routemap","routemap*1 parcels*3 printer*2 screens*1 cabinet cooler*1 whiteb*1 d_plant");
+  R("petroom",{name:"診間",office:true,roles:["vetd","hpns"],bonus:.2,cost:12000,up:380,stage:0,biz:["vet"],tone:"#cbe9e2",ic:"paw",desc:"醫師產出 +20%，住院病人好得比較快"},[12,3,4],54,"desk:2 examt","examt*2 petcage*3 cabinet fridge*1 sofa*2 cooler*1 armchair d_plant");
+  R("cleanroom",{name:"火箭組裝室",office:true,roles:["rkt","scasm"],bonus:.2,cost:18000,up:580,stage:0,biz:["space"],tone:"#d5d6f0",ic:"rocket",desc:"火箭工程師產出 +20%，發射成功率 +1.5%，效果越高加越多"},[15,3,4],60,"desk:2 mctrl","mctrl*2 rockmod*2 screens*2 tool*1 whiteb*2 cabinet ac*1 d_plant");
   var N={leafy:{name:"早上採，中午吃",a:["greenroom"],b:["testkit","canteen"],out:.05},dock:{name:"貨不用繞路",a:["dispatch"],b:["warehouse"],out:.05},nap:{name:"牠也想休息",a:["petroom"],b:["lounge"],out:.05},orbit:{name:"算完就能裝",a:["cleanroom"],b:["lab","proto"],out:.05}};
   Object.keys(N).forEach(function(id){LAYS[id]=N[id];LAYS_KEYS.push(id);N[id].a.forEach(function(a){N[id].b.forEach(function(b){[a+"|"+b,b+"|"+a].forEach(function(p){(LAY_PAIR[p]=LAY_PAIR[p]||[]).push(id);});});});});
   ["greenroom","dispatch","petroom","cleanroom"].forEach(function(a){LAY_OFFICE.push(a);[a+"|pantry","pantry|"+a].forEach(function(p){(LAY_PAIR[p]=LAY_PAIR[p]||[]).push("coffee");});});

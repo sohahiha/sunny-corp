@@ -17,9 +17,9 @@ module.exports=function(group,t){
   var ONLY={inn:["ihall","guest","linen"],food:["kitch","dining"],farm:["nursr"]};
   group("ind",function(){
     var A=boot(),q=A.q;
-    t("三個行業都有自己的設定檔",q('NEW_IND.join()')==="inn,food,farm"&&q('NEW_IND.every(function(k){return !cfgCheck(k).length;})'));
+    t("十一個行業都有自己的設定檔",q('NEW_IND.length')===11&&q('NEW_IND.every(function(k){return !cfgCheck(k).length;})'));
     t("沒有蓋掉原本的客戶產業清單",q("IND_KEYS.length>5&&IND_KEYS.every(function(k){return !!INDS[k];})"));
-    t("三個行業的空間、職位、家具都不一樣",q('var a=[];NEW_IND.forEach(function(k){CFG[k].rooms.concat(CFG[k].roles,CFG[k].furniture).forEach(function(x){if(x.name)a.push(x.name);});});a.length===a.filter(function(n,i){return a.indexOf(n)===i;}).length'),q('a.filter(function(n,i){return a.indexOf(n)!==i;}).join()'));
+    t("各行業的空間、職位、家具都不一樣",q('var a=[];NEW_IND.forEach(function(k){CFG[k].rooms.concat(CFG[k].roles,CFG[k].furniture).forEach(function(x){if(x.name)a.push(x.name);});});a.length===a.filter(function(n,i){return a.indexOf(n)===i;}).length'),q('a.filter(function(n,i){return a.indexOf(n)!==i;}).join()'));
     ["inn","food","farm"].forEach(function(k){
       q('var K="'+k+'";NG(K);');
       t(k+" 新公司先準備，不能直接開張",q('!!v2L(K)&&!v2L(K).open&&!!indOpenBlock(K)'));
