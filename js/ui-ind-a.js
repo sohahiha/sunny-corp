@@ -122,7 +122,7 @@ TABX.toy.lab.fn=function(){
   var P=tyPlan(L);
   return v+card("玩具研發",TYST.map(function(s,i){var cost=tyLnCost(L,i);
       return item((i+1)+". "+s.n+(P.btl===i?"（卡在這裡）":""),"忙碌程度 "+pct(P.use[i]),
-        L.m[i]+"/"+TYLN[L.lv]+" 台 "+btn("加一台 "+fmtMoney(cost),"tyLn",i,"sm",L.m[i]>=TYLN[L.lv]||G.money<cost));
+        L.mac[i]+"/"+TYLN[L.lv]+" 台 "+btn("加一台 "+fmtMoney(cost),"tyLn",i,"sm",L.mac[i]>=TYLN[L.lv]||G.money<cost));
     }).join("")+bzHead("檢查")+bzPick("tyQc","",n4Opt(TYQC),L.qc)+
     sub("現在大約每 1,000 個有 "+Math.round(tyBadRate(L)*1000)+" 個是壞的。品檢室和品檢員會讓壞玩具再少一點。"))+
     (L.lv>=3?card("盲盒",bzHead("抽到隱藏版的機會")+bzPick("tyBox","",n4Opt(TYBOX),L.box)+sub("只影響盲盒公仔。越難抽，賣得越多，名聲也越危險。")):"")+

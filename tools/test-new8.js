@@ -39,7 +39,7 @@ module.exports=function(group,t,run){
     run('L=N8("toy",3);');t("每種玩具都有合的主題和特色，也有不合的",run('TYK_K.every(function(k){var a=TYFIT.t[k],b=TYFIT.f[k],v=function(o){return Object.keys(o).map(function(q){return o[q];});};return Object.keys(a).every(function(q){return TYT[q];})&&Object.keys(b).every(function(q){return TYF[q];})&&Math.max.apply(null,v(a))>=10&&Math.min.apply(null,v(a))<0&&Math.max.apply(null,v(b))>=11&&Math.min.apply(null,v(b))<0;})'));
     t("試玩會講的是最不對的那一件事",run('function TT(tt,f){L.d={k:"doll",t:tt,f:f,z:0,sf:80,rd:0,say:"",wh:"",ok:0};tyTest();return L.d.wh;}TT("work","soft")==="t"&&TT("cat","change")==="f"&&TT("cat","soft")==="ok"'),run('[TT("work","soft"),TT("cat","change"),TT("cat","soft")].join()'));
     t("合的搭配比較好玩",run('tyFun({k:"doll",t:"cat",f:"soft",z:0})>tyFun({k:"doll",t:"work",f:"change",z:0})+30'));
-    t("最慢的那一站決定全部，加對站才有用",run('L=N8("toy",3);L.t=[tyMake(L,{k:"blind",t:"store",f:"secret",sf:80},70)];L.m=[4,4,4];var a=tyPlan(L);L.m=[8,4,4];var b=tyPlan(L);L.m=[4,8,4];var c=tyPlan(L);a.btl===1&&b.n===a.n&&c.n>a.n*1.3'),run('[a.n,b.n,c.n,a.btl].join()'));
+    t("最慢的那一站決定全部，加對站才有用",run('L=N8("toy",3);L.t=[tyMake(L,{k:"blind",t:"store",f:"secret",sf:80},70)];L.mac=[4,4,4];var a=tyPlan(L);L.mac=[8,4,4];var b=tyPlan(L);L.mac=[4,8,4];var c=tyPlan(L);a.btl===1&&b.n===a.n&&c.n>a.n*1.3'),run('[a.n,b.n,c.n,a.btl].join()'));
     t("倉庫滿了會停下來",run('L.t[0].st=tyStore(L);tyPlan(L).n===0'));
     t("聖誕節賣得比平常多一倍以上，過時會賣得少",run('var x=L.t[0];x.st=0;G.month=6;var a=tyDem(L,x);G.month=12;var b=tyDem(L,x);x.w=60;b>a*2&&tyDem(L,x)<b*.6'));
     t("檢查越仔細，壞的越少",run('L.qc=0;var a=tyBadRate(L);L.qc=1;var b=tyBadRate(L);L.qc=2;a>b&&b>tyBadRate(L)'));

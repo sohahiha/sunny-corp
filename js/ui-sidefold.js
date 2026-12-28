@@ -19,7 +19,7 @@ function sideFoldApply(fold){
     b.title=fold?"展開右邊側欄":"收起右邊側欄，地圖變寬";
   }
   /* 地圖 canvas 只聽 window resize，收放後主動重算尺寸與鏡頭 */
-  if(typeof resizeCanvas==="function")resizeCanvas();
+  if(typeof resizeCanvas==="function"&&cv)resizeCanvas();      // 剛載入時地圖還沒建好，main.js 會自己算
 }
 function sideFoldToggle(){
   var fold=!document.body.classList.contains("side-fold");
