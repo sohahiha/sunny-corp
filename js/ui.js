@@ -224,7 +224,7 @@ UI.renderNewProduct=function(){
   var rb=rivalTop(o.cat),tr=G.trend&&G.trend.hot===o.cat?'<span class="good-t">正夯！市場 +35%</span>':G.trend&&G.trend.cold===o.cat?'<span class="bad-t">退燒中，市場 −25%</span>':"市場平穩",nx=sty("see",0)&&G.trendNext;
   if(nx&&(nx.hot===o.cat||nx.cold===o.cat))tr+=nx.hot===o.cat?'・<span class="good-t">下一季會正夯</span>':'・<span class="bad-t">下一季會退燒</span>';
   var team=avgTeamSkill();
-  $("productBody").innerHTML='<div class="kicker">新產品企劃</div><h1 id="prodTitle" style="font-size:25px">要做什麼產品？</h1>'+
+  $("productBody").innerHTML='<div class="kicker">新產品企劃</div><h1 id="prodTitle" style="font-size:24px">要做什麼產品？</h1>'+
     '<label class="name-row">產品名稱<input id="npName" type="text" maxlength="10" value="'+esc(o.name)+'" autocomplete="off"><button type="button" class="btn ghost sm" data-act="npRand" style="margin:0">換一個</button></label><p class="sub bad-t" id="npDup" role="status" hidden></p>'+
     '<div class="mini strong">類型</div><div class="spec-grid np-cats">'+cats+'</div>'+
     '<div class="mini strong">目標客群</div><div class="diff seg4">'+auds+'</div>'+
@@ -516,7 +516,7 @@ ACT.evChoice=function(v){
   UI.render();
 };
 function confirmBox(title,text,yes){
-  $("eventBody").innerHTML='<div class="kicker">確認</div><h1 id="eventTitle" style="font-size:23px">'+esc(title)+'</h1><p>'+esc(text)+'</p><div class="btnrow">'+btn("取消","cbNo","","ghost")+btn("確定","cbYes","","danger")+'</div>';
+  $("eventBody").innerHTML='<div class="kicker">確認</div><h1 id="eventTitle" style="font-size:24px">'+esc(title)+'</h1><p>'+esc(text)+'</p><div class="btnrow">'+btn("取消","cbNo","","ghost")+btn("確定","cbYes","","danger")+'</div>';
   UI.cb=yes;openOverlay("eventOverlay");
 }
 ACT.cbYes=function(){closeOverlay("eventOverlay");var f=UI.cb;UI.cb=null;if(f)f();};

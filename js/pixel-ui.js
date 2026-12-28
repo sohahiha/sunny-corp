@@ -2,47 +2,31 @@
 /* ================= 像素介面：上方控制列、右側面板、彈出視窗 =================
    只換外觀：外框、圖示、進度條格子。文字、數值、順序與按鈕行為都沿用 ui.js。
    在 pixel.js 之後載入；樣式在 css/pixel-ui.css。 */
-PX.UI={paper:"#fff7e3",paper2:"#f8e9c8",honey:"#fde8b4",edge:PX.EDGE,line:"#dcbb84"};
+PX.UI={ink:"#22323f",paper:"#f7f9f8",line:"#c3cdd3"};
 
-/* ---------- 九宮格外框：一格 = 2px，四角兩階切角，右下硬影 ----------
-   o: fill 底色, hi 上緣亮, lo 下緣暗, edge 描邊, shade 影子, down 按下（整塊往右下移一格、影子消失） */
+/* ---------- 九宮格外框：一格 = 2px，四角各缺一格，沒有影子 ----------
+   o: fill 底色, hi 上緣亮, lo 下緣暗, edge 描邊 */
 PX.nine=function(name,o){
-  var n=12,s=document.createElement("canvas"),c=s.getContext("2d"),x,y,d=o.down?1:0,m=n-1,edge=o.edge||PX.UI.edge;
-  s.width=s.height=n*2;
-  function q(a,b,col){if(col){c.fillStyle=col;c.fillRect(a*2,b*2,2,2);}}
-  function has(a,b){if(a<0||b<0||a>=m||b>=m)return false;var e=Math.min(a,m-1-a),f=Math.min(b,m-1-b);return e+f>=2;}
-  function rim(a,b){return has(a,b)&&!(has(a-1,b)&&has(a+1,b)&&has(a,b-1)&&has(a,b+1));}
-  if(!d&&o.shade)for(y=0;y<m;y++)for(x=0;x<m;x++)if(has(x,y))q(x+1,y+1,o.shade);
-  for(y=0;y<m;y++)for(x=0;x<m;x++){if(!has(x,y))continue;
-    q(x+d,y+d,rim(x,y)?edge:rim(x,y-1)||rim(x-1,y)&&o.ring?o.hi:rim(x,y+1)||rim(x+1,y)&&o.ring?o.lo:o.fill);}
+  var n=12,m=n-1,s=document.createElement("canvas"),c=s.getContext("2d");s.width=s.height=n*2;
+  function q(x,y,w,h,col){c.fillStyle=col;c.fillRect(x*2,y*2,w*2,h*2);}
+  q(1,0,n-2,n,o.edge||PX.UI.ink);q(0,1,n,n-2,o.edge||PX.UI.ink);
+  q(1,1,n-2,n-2,o.fill);q(1,1,n-2,1,o.hi);q(1,m-1,n-2,1,o.lo);
   document.documentElement.style.setProperty("--f-"+name,"url("+s.toDataURL()+")");
 };
 PX.frames=function(){
-  var P=PX.PAL,U=PX.UI,W=P.wood,sh=W[2];
-  // 卡片與底板
-  PX.nine("card",{fill:U.paper,hi:"#ffffff",lo:U.line,shade:sh,ring:1});
-  PX.nine("honey",{fill:U.honey,hi:"#fff6d8",lo:"#e8c074",shade:sh,ring:1});
-  PX.nine("well",{fill:U.paper2,hi:U.line,lo:"#fffaf0",edge:W[3]});
-  PX.nine("mint",{fill:P.leaf[0],hi:"#f3fae6",lo:P.leaf[1],edge:P.leaf[3]});
-  PX.nine("wood",{fill:W[2],hi:"#e0b57c",lo:W[3],ring:1});
-  PX.nine("field",{fill:"#ffffff",hi:"#e6d4ae",lo:"#ffffff"});
-  PX.nine("dark",{fill:"#5a3a24",hi:"#7d5535",lo:"#452a18",shade:"rgba(47,30,20,.45)"});
-  // 按鈕：一般 / 懸停 / 按下 / 停用
-  function set(k,f,hi,lo,hf){
-    PX.nine(k,{fill:f,hi:hi,lo:lo,shade:sh});PX.nine(k+"-h",{fill:hf,hi:hi,lo:lo,shade:W[3]});PX.nine(k+"-d",{fill:lo,hi:U.edge,lo:lo,down:1});
+  // 按鈕：一般 / 懸停 / 按下
+  function set(k,f,hi,lo,hf,edge){
+    PX.nine(k,{fill:f,hi:hi,lo:lo,edge:edge});PX.nine(k+"-h",{fill:hf,hi:hi,lo:lo,edge:edge});PX.nine(k+"-d",{fill:lo,hi:lo,lo:lo,edge:edge});
   }
-  set("cream",U.paper,"#ffffff",W[1],"#ffe9ae");
-  set("green",P.leaf[3],P.leaf[2],"#275a30","#2f8a4a");
-  set("orange","#bf5420",P.orange[2],"#8f3c14","#d0601f");
-  set("red","#fbe0d6","#fff3ee","#e5a596","#f6c3b3");
-  PX.nine("on",{fill:"#f39a45",hi:P.orange[1],lo:"#cf6a22",down:1});
-  PX.nine("on-h",{fill:"#f8ad5e",hi:P.orange[0],lo:"#cf6a22",down:1});
-  PX.nine("off",{fill:"#eadcc0",hi:"#eadcc0",lo:"#eadcc0",edge:"#b89a6c"});
-  // 紙紋
-  var s=document.createElement("canvas"),c=s.getContext("2d"),r=PX.rng(77),i;s.width=s.height=128;
-  c.fillStyle=U.paper2;c.fillRect(0,0,128,128);
-  for(i=0;i<46;i++){c.fillStyle=i%2?"#f2dfb8":"#fdf2d8";c.fillRect(Math.floor(r()*62)*2,Math.floor(r()*64)*2,i%3?2:4,2);}
-  document.documentElement.style.setProperty("--f-paper","url("+s.toDataURL()+")");
+  set("cream","#ffffff","#ffffff","#c9d3d9","#e6eff4");
+  set("green","#2f7a4c","#4c9a68","#20593a","#37895a");
+  set("orange","#f0c030","#f9dc7c","#c8921a","#f7cf52");
+  set("red","#fbe3df","#fdf1ef","#e2aaa2","#f6cdc6");
+  set("bar","#34495a","#48606f","#283a48","#425a6d","#14202a");
+  PX.nine("on",{fill:"#f0c030",hi:"#c8921a",lo:"#f9dc7c"});
+  PX.nine("on-h",{fill:"#f7cf52",hi:"#c8921a",lo:"#f9dc7c"});
+  PX.nine("off",{fill:"#dfe5e8",hi:"#dfe5e8",lo:"#dfe5e8",edge:"#a3b0b8"});
+  PX.nine("field",{fill:"#ffffff",hi:"#d5dde2",lo:"#ffffff"});
 };
 
 /* ---------- 圖示：現成素材 js/data-icon.js（tools/icon-pack.py 產生），這裡只負責上色 ---------- */
@@ -51,9 +35,9 @@ PX.ALIAS={people:"staff",money:"money",flask:"lab",box:"prod",project:"proj",cha
 PX.svg=function(k,attr){
   k=ICN[k]?k:ICN[PX.ALIAS[k]]?PX.ALIAS[k]:"star";var key="svg_"+k;
   if(!PX.cache[key]){
-    var o=ICN[k],lo=PX.tone(o[0]).lo,g=[],out="",x,y,w,c;
+    var o=ICN[k],ink=PX.UI.ink,lo=PX.tone(o[0]).lo,g=[],out="",x,y,w,c;
     for(y=0;y<16;y++){var v=parseInt(o[1].substr(y*8,8),16);g[y]=[];for(x=15;x>=0;x--){g[y][x]=v%4;v=Math.floor(v/4);}}
-    function col(x,y){return g[y][x]===1?PX.EDGE:g[y][x]===2?y<15&&g[y+1][x]!==2&&y>7?lo:o[0]:"";}
+    function col(x,y){return g[y][x]===1?ink:g[y][x]===2?y<15&&g[y+1][x]!==2&&y>7?lo:o[0]:"";}
     for(y=0;y<16;y++)for(x=0;x<16;x+=w){w=1;c=col(x,y);while(x+w<16&&col(x+w,y)===c)w++;if(c)out+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="1" fill="'+c+'"/>';}
     PX.cache[key]=out;
   }
@@ -66,14 +50,14 @@ PX.glyph=function(name,rows,col){
   document.documentElement.style.setProperty("--g-"+name,'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+rows[0].length+' '+rows.length+'" shape-rendering="crispEdges">'+r+'</svg>')+'")');
 };
 PX.glyphs=function(){
-  var e=PX.EDGE;
+  var e="#e8eef2",d=PX.UI.ink;
   PX.glyph("pause",["        "," ##  ## "," ##  ## "," ##  ## "," ##  ## "," ##  ## "," ##  ## ","        "],e);
-  PX.glyph("play",[" ##     "," ####   "," ##### "+" "," #######"," #######"," ###### "," ####   "," ##     "],e);
-  PX.glyph("skip",["#   #   ","##  ##  ","### ### ","########","########","### ### ","##  ##  ","#   #   "],"#fff7e3");
+  PX.glyph("play",[" ##     "," ####   "," ##### "+" "," #######"," #######"," ###### "," ####   "," ##     "],d);
+  PX.glyph("skip",["#   #   ","##  ##  ","### ### ","########","########","### ### ","##  ##  ","#   #   "],d);
   PX.glyph("sound",["   ##   # ","  #g# #  #"," #gg#  # #","##gg#  # #","##gg#  # #"," #gg#  # #","  #g# #  #","   ##   # "],e);
   PX.glyph("mute",["   ##     ","  # #     "," #  # #  #","##  #  ## ","##  #  ## "," #  # #  #","  # #     ","   ##     "],e);
   PX.glyph("menu",["        ","########","        ","########","        ","########","        ","        "],e);
-  PX.glyph("add",["        ","   ##   ","   ##   "," ###### "," ###### ","   ##   ","   ##   ","        "],"#fff7e3");
+  PX.glyph("add",["        ","   ##   ","   ##   "," ###### "," ###### ","   ##   ","   ##   ","        "],"#f3f8fc");
 };
 
 /* ---------- 區塊標題 → 圖示 ---------- */

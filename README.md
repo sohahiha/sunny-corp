@@ -59,7 +59,7 @@
 - 存檔放在瀏覽器裡。換電腦前，先在選單用「匯出存檔檔案」。
 
 ## 素材
-人物、建材和大部分家具來自 Liberated Pixel Cup（LPC）和其他開源素材，採用 OGA-BY 3.0 或 CC0 授權。作者和來源在 `assets/lpc/CREDITS.txt` 和 `assets/lpc/CREDITS-scene.txt`，遊戲裡的「設定 → 素材作者」也看得到。
+人物、建材和大部分家具來自 Liberated Pixel Cup（LPC）和其他開源素材，採用 OGA-BY 3.0 或 CC0 授權。作者和來源在 `assets/lpc/CREDITS.txt` 和 `assets/lpc/CREDITS-scene.txt`，遊戲裡的「設定 → 素材作者」也看得到。標題和數字的像素字型是 Cubic 11（作者 ACh-K，SIL OFL 1.1），授權在 `assets/font/OFL.txt`。
 
 ## 開發者
 `tools/sim.js` 是不開畫面的平衡測試，會讓簡單的電腦玩家跑幾局：

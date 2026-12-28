@@ -164,7 +164,7 @@ function drawCars(c){
 }
 
 /* ---------- 名牌與告示：用螢幕大小畫，縮放時文字都清楚 ---------- */
-PX.FONT="'Noto Sans TC',sans-serif";
+PX.FONT="'Noto Sans TC',sans-serif";PX.FONT_PX="12px 'Cubic 11','Noto Sans TC',sans-serif";
 PX.onScreen=function(c,x,y,f){var z=CAM.z,s=(z*DPR>=2?1.5:1)/z;c.save();c.translate(Math.round(x*z)/z,Math.round(y*z)/z);c.scale(s,s);c.textAlign="center";c.textBaseline="middle";f();c.restore();};
 PX.sign=function(c,x,y,text,o){         // 木牌
   var W=PX.PAL.wood;o=o||{};
@@ -178,13 +178,12 @@ PX.sign=function(c,x,y,text,o){         // 木牌
 /* wide 是房間的寬度：放不下就只寫名字，連名字都放不下就先不畫，點到才顯示 */
 PX.plate=function(c,x,y,text,sub,edge,full,wide){
   PX.onScreen(c,x,y,function(){
-    c.textAlign="left";c.font="700 12.5px "+PX.FONT;var tw=Math.ceil(c.measureText(text).width),sw=0;
-    c.font="700 12px "+PX.FONT;if(sub)sw=Math.ceil(c.measureText(sub).width)+12;
+    c.textAlign="left";c.font=PX.FONT_PX;var tw=Math.ceil(c.measureText(text).width),sw=0;
+    c.font=PX.FONT_PX;if(sub)sw=Math.ceil(c.measureText(sub).width)+12;
     if(wide){var z=CAM.z/(CAM.z*DPR>=2?1.5:1);if(tw+sw+22>wide*z+14){sub="";sw=0;full=false;}if(tw+22>wide*z+46)return;}
     var w=2*Math.ceil((tw+sw+22)/2),L=-w/2;
-    PX.box(c,L,-25,w,25,edge,PX.PAL.gold[0],PX.PAL.wood[1]);
-    if(full){c.fillStyle=PX.PAL.gold[2];c.fillRect(L+tw+17,-20,sw-3,14);c.fillRect(L+tw+18,-21,sw-5,16);}
-    c.fillStyle=PX.EDGE;c.font="700 12.5px "+PX.FONT;c.fillText(text,L+11,-12.5);
-    if(sub){c.font="700 12px "+PX.FONT;if(!full)c.fillStyle=PX.PAL.wood[4];c.fillText(sub,L+tw+21,-12.5);}
+    c.fillStyle="#22323f";c.fillRect(L,-24,w,22);c.fillStyle=edge;c.fillRect(L,-4,w,2);
+    c.fillStyle="#ffffff";c.font=PX.FONT_PX;c.fillText(text,L+11,-13.5);
+    if(sub){c.font=PX.FONT_PX;c.fillStyle=full?"#f0c030":"#b3c3ce";c.fillText(sub,L+tw+21,-13.5);}
   });
 };

@@ -5,33 +5,33 @@
 /* 工序：左邊名稱、右邊進度 */
 .px-ui :is(aside.side,.sheet) .bz-ph{display:flex;align-items:center;gap:8px;margin-top:4px;padding-top:2px;padding-bottom:4px} .bz-ph>span{flex:0 0 46%} .bz-ph .bar{flex:1} .bz-ph:disabled{opacity:.62;cursor:default}
 /* 三天天氣 */
-.bz-wx{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 10px} .bz-wx div{text-align:center;background:#fffaf0;box-shadow:inset 0 0 0 2px var(--ui-edge,#3b2417);padding:4px 2px} .bz-wx small{display:block;font-size:11.5px;color:var(--ui-sub,#6b4a2e)} .bz-wx b{font-size:13.5px}
-.bz-wx .wx-rain,.bz-wx .wx-storm{background:#cfe0f2} .bz-wx .wx-sun{background:#fdeec6} .bz-wx .wx-storm{background:#c9bfe6}
+.bz-wx{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 10px} .bz-wx div{text-align:center;background:#f8fbfd;box-shadow:inset 0 0 0 2px var(--ui-edge,#22323f);padding:4px 2px} .bz-wx small{display:block;font-size:11.5px;color:var(--ui-sub,#3d5669)} .bz-wx b{font-size:13.5px}
+.bz-wx .wx-rain,.bz-wx .wx-storm{background:#cfe0f2} .bz-wx .wx-sun{background:#e7f0f7} .bz-wx .wx-storm{background:#c9bfe6}
 .bz-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0} .bz-slots .psel{width:100%;min-width:0}
 .px-ui .bz-menu button small,.px-ui .chip-row button small{display:block;font-size:11px;font-weight:500;opacity:.85}
 .bz-clue{margin:4px 0} .px-ui :is(aside.side,.sheet) .bz-look{display:inline-block;width:auto;margin-right:4px;min-height:38px}
 /* 一年的人潮 */
-.bz-months{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:62px;margin:4px 0} .bz-months div{text-align:center} .bz-months i{display:block;background:#8fc3e6;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .bz-months .on i{background:#f0b840} .bz-months small{font-size:11px;line-height:1.3}
+.bz-months{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:62px;margin:4px 0} .bz-months div{text-align:center} .bz-months i{display:block;background:#8fc3e6;box-shadow:inset 0 0 0 1px var(--ui-edge,#22323f)} .bz-months .on i{background:#f0c030} .bz-months small{font-size:11px;line-height:1.3}
 .proj .price small{font-size:12px;margin-left:6px}
 #coGrid{grid-template-columns:repeat(5,1fr)} #coGrid .spec-card{min-height:0}
 @media (max-width:760px){#coGrid{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:420px){#coGrid{grid-template-columns:repeat(2,1fr)}}
 /* 客戶的故事：四集走到哪裡 */
-.jb-dots{display:inline-flex;gap:3px;vertical-align:middle;margin-right:4px} .jb-dots i{width:9px;height:9px;background:#e6d6b8;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .jb-dots .on{background:#6fae6a}
+.jb-dots{display:inline-flex;gap:3px;vertical-align:middle;margin-right:4px} .jb-dots i{width:9px;height:9px;background:#d2d9de;box-shadow:inset 0 0 0 1px var(--ui-edge,#22323f)} .jb-dots .on{background:#6fae6a}
 .px-ui .bz-wrap .statline>div b{font-size:15px;letter-spacing:-.4px}
 /* 行業故事 */
 .sg-top{display:flex;align-items:center;gap:10px;margin:6px 0 10px} .sg-top .ic{flex:none} .sg-who{flex:1;min-width:0} .sg-top b,.sg-top small{display:block} .sg-top .jb-dots{flex:none;margin:0}
-.sg-text{line-height:1.75} .sg-pick{margin:4px 0;padding-left:10px;border-left:4px solid #e97b34;font-weight:700}
+.sg-text{line-height:1.75} .sg-pick{margin:4px 0;padding:6px 10px;background:#fdf0c4;font-weight:700}
 
 /* 這個月的帳、紅黃綠燈（一定配文字，不只靠顏色） */
-.rl{white-space:nowrap;font-weight:600} .rl i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .rl-g i{background:#6fae6a} .rl-y i{background:#f0b840} .rl-r i{background:#d9534f}
+.rl{white-space:nowrap;font-weight:600} .rl i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--ui-edge,#22323f)} .rl-g i{background:#6fae6a} .rl-y i{background:#f0c030} .rl-r i{background:#d9534f}
 .bz-lines .rl{font-size:11px} .ac-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px} .ac-top .chip-row{margin:0}
-.ac-l{display:grid;grid-template-columns:96px 1fr 76px;align-items:center;gap:8px;min-height:26px;font-size:13.5px} .ac-l b{text-align:right} .ac-l i{display:block;height:9px;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .ac-l i.in{background:#8fc79a} .ac-l i.out{background:#e9a08f}
-.ac-sum{border-top:2px solid var(--ui-edge,#3b2417);margin-top:4px;padding-top:2px} .ac-sum i{box-shadow:none;visibility:hidden}
+.ac-l{display:grid;grid-template-columns:96px 1fr 76px;align-items:center;gap:8px;min-height:26px;font-size:13.5px} .ac-l b{text-align:right} .ac-l i{display:block;height:9px;box-shadow:inset 0 0 0 1px var(--ui-edge,#22323f)} .ac-l i.in{background:#8fc79a} .ac-l i.out{background:#e9a08f}
+.ac-sum{border-top:2px solid var(--ui-edge,#22323f);margin-top:4px;padding-top:2px} .ac-sum i{box-shadow:none;visibility:hidden}
 #eventBody>p{white-space:pre-line}
 /* 玩法說明 */
 .gu-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin:4px 0 14px}
-.gu-pick button{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 8px 4px 5px;border:1px solid var(--line);border-radius:10px;background:var(--card,#fffdf8);font:inherit;font-size:13px;font-weight:700;color:inherit;text-align:left;cursor:pointer}
+.gu-pick button{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 8px 4px 5px;border:1px solid var(--line);border-radius:10px;background:var(--card,#fcfdfe);font:inherit;font-size:13px;font-weight:700;color:inherit;text-align:left;cursor:pointer}
 .gu-pick button.on{outline:2px solid var(--ink);outline-offset:-1px}
 .gu-pick .ic{width:28px;height:28px;flex:none;border-radius:8px;display:grid;place-items:center}
 .gu-head{margin-top:4px}
@@ -47,15 +47,15 @@
 .pk-steps b{display:block;font-size:14px}
 .pk-steps small,.pk-net small{font-size:12px}
 .pk-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin:6px 0 10px}
-.pk-wall button{height:44px;border:3px solid #9c6838;border-radius:4px;display:grid;place-items:center;cursor:pointer;padding:0}
-.pk-wall button.pack{border-color:#c5872a}
+.pk-wall button{height:44px;border:3px solid #5b7283;border-radius:4px;display:grid;place-items:center;cursor:pointer;padding:0}
+.pk-wall button.pack{border-color:#c8921a}
 .pk-wall button.pub{border-color:#c65b4c}
 .pk-net{display:flex;gap:8px;align-items:baseline;padding:4px 0}
 /* 圖紙模式 */
 .dw{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:760px){.dw{grid-template-columns:minmax(0,1fr)}}
-.dw-cv{display:block;width:100%;height:auto;margin:0 auto;image-rendering:pixelated;touch-action:none;cursor:crosshair;box-shadow:0 0 0 3px var(--ui-edge,#3b2417)}
-.dw-t i,.dw-need i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)}
+.dw-cv{display:block;width:100%;height:auto;margin:0 auto;image-rendering:pixelated;touch-action:none;cursor:crosshair;box-shadow:0 0 0 3px var(--ui-edge,#22323f)}
+.dw-t i,.dw-need i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--ui-edge,#22323f)}
 .dw-f{margin-top:6px}
 .dw-score{display:flex;gap:12px;align-items:center;margin:8px 0}
 .dw-score>b{font-size:34px;line-height:1;min-width:84px} .dw-score>b small{font-size:13px}
@@ -64,52 +64,52 @@
 .dw-need{display:grid;gap:6px;margin:6px 0} .dw-need>div{padding:6px 8px;border:1px solid var(--line);border-radius:6px} .dw-need>div.ok{background:#e6f2dc} .dw-need b,.dw-need small{display:block} .dw-need small{font-size:12px;line-height:1.5}
 /* 海報、比賽畫面 */
 .tm-posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px} .tm-posters button{padding:0;border:0;background:none;cursor:pointer} .tm-posters img,.tm-big img{display:block;width:100%;image-rendering:auto} .tm-big{max-width:220px;margin:0 auto 10px}
-.tm-es{display:block;width:100%;height:auto;image-rendering:pixelated;box-shadow:0 0 0 3px var(--ui-edge,#3b2417);margin-bottom:10px}
+.tm-es{display:block;width:100%;height:auto;image-rendering:pixelated;box-shadow:0 0 0 3px var(--ui-edge,#22323f);margin-bottom:10px}
 .tm-line{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
 /* 小螢幕：視窗下面有一排按鈕時，「關閉」自己佔一行，不要被擠成直的 */
 @media (max-width:640px){#productFoot .btnrow{flex:1 1 100%} #productFoot:has(.btnrow){flex-wrap:wrap} #productFoot .btnrow+.big-btn{flex:1 1 100%}}
 
 /* 指標面板 */
-.px-ui aside.side .kp-good{background:#d3eab9} .px-ui aside.side .kp-bad{background:#f6c3b4}
+.px-ui aside.side .kp-good{background:#d3eab9} .px-ui aside.side .kp-bad{background:#cad2d9}
 .kp-v{font-weight:700;white-space:nowrap} .kp-no{opacity:.6;font-weight:400}
 
 /* 旅宿、餐飲、農場的事業頁 */
 .in-doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:10px 0 6px}
-.in-room{display:grid;justify-items:center;gap:3px;padding:5px 0 4px;min-height:48px;border:2px solid var(--ui-edge,#3b2417);border-radius:0;font:700 12px/1.1 inherit;color:#3b2417;cursor:pointer}
-.in-room i{display:block;width:16px;height:22px;background:#a56a3c;box-shadow:inset 0 0 0 2px #6b3f24,inset -5px 0 0 -2px #84502c;position:relative} .in-room i::after{content:"";position:absolute;right:3px;top:11px;width:2px;height:2px;background:#f8da8a}
-.in-room.in-s,.in-k.in-s{background:#f8da8a} .in-room.in-e,.in-k.in-e{background:#fff7e3} .in-room.in-d,.in-k.in-d{background:#f6c3b4}
+.in-room{display:grid;justify-items:center;gap:3px;padding:5px 0 4px;min-height:48px;border:2px solid var(--ui-edge,#22323f);border-radius:0;font:700 12px/1.1 inherit;color:#22323f;cursor:pointer}
+.in-room i{display:block;width:16px;height:22px;background:#a56a3c;box-shadow:inset 0 0 0 2px #374e5f,inset -5px 0 0 -2px #84502c;position:relative} .in-room i::after{content:"";position:absolute;right:3px;top:11px;width:2px;height:2px;background:#f8da8a}
+.in-room.in-s,.in-k.in-s{background:#f8da8a} .in-room.in-e,.in-k.in-e{background:#f3f8fc} .in-room.in-d,.in-k.in-d{background:#cad2d9}
 .in-room:focus-visible{outline:3px solid #2f6fae;outline-offset:1px}
-.in-k{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)}
-.fd-peak{display:grid;gap:5px;margin:4px 0 10px} .fd-r{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px} .fd-r i{display:block;height:12px;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .fd-r b{text-align:right}
-.fa-pic{display:inline-grid;place-items:end center;width:28px;height:36px;margin-right:6px;flex:none;background:#8a6146;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .fa-pic img{image-rendering:pixelated}
-.tipbox.op{box-shadow:inset 0 0 0 2px #4c9746,4px 4px 0 0 rgba(47,30,20,.45)}
+.in-k{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--ui-edge,#22323f)}
+.fd-peak{display:grid;gap:5px;margin:4px 0 10px} .fd-r{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px} .fd-r i{display:block;height:12px;box-shadow:inset 0 0 0 1px var(--ui-edge,#22323f)} .fd-r b{text-align:right}
+.fa-pic{display:inline-grid;place-items:end center;width:28px;height:36px;margin-right:6px;flex:none;background:#50728a;box-shadow:inset 0 0 0 1px var(--ui-edge,#22323f)} .fa-pic img{image-rendering:pixelated}
+.tipbox.op{box-shadow:inset 0 0 0 2px #4c9746}
 .sw-row{margin:0 0 12px}
 /* 旅宿：房型與服務、在地市場 */
-.ih-pic{display:flex;gap:10px;align-items:flex-end;justify-content:center;padding:8px;margin:2px 0 8px;background:#e9c795;border:2px solid var(--ui-edge,#3b2417);box-shadow:inset 0 -14px 0 #c9945c}
-.ih-tags{margin:4px 0 8px;font-size:13px} .ih-seg{color:#3b2417;margin:2px 3px 2px 0}
-.ih-mix{display:grid;gap:6px;margin:4px 0 10px} .ih-mix>div{display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;align-items:center;font-size:13px} .ih-mix i{display:flex;height:16px;box-shadow:0 0 0 2px var(--ui-edge,#3b2417)} .ih-mix b{display:block;height:100%}
-.ih-dot{display:block;flex:none;width:12px;height:12px;box-shadow:0 0 0 2px var(--ui-edge,#3b2417)}
+.ih-pic{display:flex;gap:10px;align-items:flex-end;justify-content:center;padding:8px;margin:2px 0 8px;background:#e9c795;border:2px solid var(--ui-edge,#22323f);box-shadow:inset 0 -14px 0 #c9945c}
+.ih-tags{margin:4px 0 8px;font-size:13px} .ih-seg{color:#22323f;margin:2px 3px 2px 0}
+.ih-mix{display:grid;gap:6px;margin:4px 0 10px} .ih-mix>div{display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;align-items:center;font-size:13px} .ih-mix i{display:flex;height:16px;box-shadow:0 0 0 2px var(--ui-edge,#22323f)} .ih-mix b{display:block;height:100%}
+.ih-dot{display:block;flex:none;width:12px;height:12px;box-shadow:0 0 0 2px var(--ui-edge,#22323f)}
 .ih-me{background:#fbe6b0} .ih-chk{margin:3px 0;font-size:14px} .ih-sw{margin-bottom:8px}
 #toolbar .px-i{width:25px;height:25px} #toolbar button.ih-long span{font-size:12px;letter-spacing:-.6px}
 @media(max-width:860px){#toolbar button.ih-long span{font-size:10.5px;letter-spacing:-.8px;white-space:nowrap}}
 /* 旅宿的團體訂單 */
 .in-room.in-o,.in-k.in-o{background:#f0a868} .ih-kind{background:#f7d9ac}
 .ih-cal{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;text-align:center;margin:8px 0 6px} .ih-cal>div{min-width:0} .ih-cal small{display:block;font-size:10px;line-height:1.5;white-space:nowrap}
-.ih-cal i{display:flex;align-items:flex-end;height:44px;background:#fff7e3;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)} .ih-cal i b{display:block;width:100%;background:#f0a868} .ih-cal span{font-size:13px;font-weight:700} .ih-cal .we i{background:#fdeac4} .ih-cal .ov i b{background:#d9674f}
+.ih-cal i{display:flex;align-items:flex-end;height:44px;background:#f3f8fc;box-shadow:inset 0 0 0 1px var(--ui-edge,#22323f)} .ih-cal i b{display:block;width:100%;background:#f0a868} .ih-cal span{font-size:13px;font-weight:700} .ih-cal .we i{background:#e4edf4} .ih-cal .ov i b{background:#d9674f}
 /* 農場的季節行事曆和行情 */
 .ff-cal{display:grid;grid-template-columns:minmax(64px,auto) repeat(12,minmax(0,1fr));gap:3px;align-items:center;margin:6px 0 8px} .ff-cal span{font-size:12px;line-height:1.3;padding-right:4px} .ff-cal small{text-align:center;font-size:11px} .ff-cal small.on{font-weight:700;color:#b4472f}
-.ff-cal i{display:block;height:14px;background:#efe2c4;box-shadow:inset 0 0 0 1px #cdb288} .ff-cal i.y{background:#7fae4e;box-shadow:inset 0 0 0 1px #4f7a30} .ff-cal i.on{outline:2px solid #b4472f;outline-offset:-1px}
+.ff-cal i{display:block;height:14px;background:#dde4e9;box-shadow:inset 0 0 0 1px #a1bbce} .ff-cal i.y{background:#7fae4e;box-shadow:inset 0 0 0 1px #4f7a30} .ff-cal i.on{outline:2px solid #b4472f;outline-offset:-1px}
 .ff-px button small{display:block;font-size:11px}
 /* 旅宿的競爭和班表 */
-.ihc-vs{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:6px;padding:5px 4px;font-size:14px;border-bottom:1px solid #dcc59a} .ihc-vs b{text-align:right} .ihc-vs.on{background:#fbe6b0}
+.ihc-vs{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:6px;padding:5px 4px;font-size:14px;border-bottom:1px solid #c0c9cf} .ihc-vs b{text-align:right} .ihc-vs.on{background:#fbe6b0}
 .ihs-r{display:grid;grid-template-columns:62px repeat(7,minmax(0,1fr));gap:3px;align-items:center;margin:3px 0} .ihs-r>span{min-width:0;line-height:1.2} .ihs-r>span b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ihs-r>span small{font-size:11px;white-space:nowrap}
-.ihs-r button{min-width:0;height:36px;padding:0;border:0;border-radius:0;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417);font:700 14px/1 inherit;color:#3b2417;cursor:pointer} .ihs-r button:focus-visible{outline:3px solid #2f6fae;outline-offset:1px}
+.ihs-r button{min-width:0;height:36px;padding:0;border:0;border-radius:0;box-shadow:inset 0 0 0 1px var(--ui-edge,#22323f);font:700 14px/1 inherit;color:#22323f;cursor:pointer} .ihs-r button:focus-visible{outline:3px solid #2f6fae;outline-offset:1px}
 .ihs-h{margin-top:10px} .ihs-h small{text-align:center;font-size:12px} .ihs-h small.on{font-weight:700;color:#b4472f}
-.ihs-c>i{display:grid;place-items:center;height:24px;font:700 12px/1 inherit;font-style:normal;color:#3b2417;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)}
-.ihs-M{background:#f8da8a} .ihs-E{background:#f0a868} .ihs-N{background:#9fb4dc} .ihs-O{background:#fff7e3} .ihs-g{background:#cfe6a8} .ihs-y{background:#fbe6b0} .ihs-b{background:#f6c3b4}
-.ihs-k{margin:8px 0;font-size:13px} .ihs-k i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--ui-edge,#3b2417)}
+.ihs-c>i{display:grid;place-items:center;height:24px;font:700 12px/1 inherit;font-style:normal;color:#22323f;box-shadow:inset 0 0 0 1px var(--ui-edge,#22323f)}
+.ihs-M{background:#f8da8a} .ihs-E{background:#f0a868} .ihs-N{background:#9fb4dc} .ihs-O{background:#f3f8fc} .ihs-g{background:#cfe6a8} .ihs-y{background:#fbe6b0} .ihs-b{background:#cad2d9}
+.ihs-k{margin:8px 0;font-size:13px} .ihs-k i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--ui-edge,#22323f)}
 /* AI 公司：接案卡上的算式、頂列的三格 */
-.ai-q{margin:6px 0;padding:6px 8px;background:var(--soft);border-radius:8px;font-size:13px} .ai-q>div{display:flex;justify-content:space-between;gap:8px;line-height:1.55} .ai-q .ai-n{border-top:1px dashed rgba(90,60,40,.35);margin-top:2px;padding-top:2px;font-weight:700} .ai-q small{display:block;margin-top:3px;line-height:1.5}
+.ai-q{margin:6px 0;padding:6px 8px;background:var(--soft);border-radius:8px;font-size:13px} .ai-q>div{display:flex;justify-content:space-between;gap:8px;line-height:1.55} .ai-q .ai-n{border-top:1px dashed rgba(50,71,86,.35);margin-top:2px;padding-top:2px;font-weight:700} .ai-q small{display:block;margin-top:3px;line-height:1.5}
 .ai-hud{display:none} .ai-co .ai-hud{display:block} .ai-hud span{white-space:nowrap}
 @media(min-width:861px) and (max-width:1560px){.ai-co header .stat.good{display:none}.ai-co header .stat{min-width:52px}} @media(max-width:1240px){.ai-co .ai-hud.ai-w{display:none}} @media(max-width:1060px){.ai-co .ai-hud{display:none}}
 /* 模型工坊：評測報告、模型列表的按鈕 */
